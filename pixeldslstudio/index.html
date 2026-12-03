@@ -1679,6 +1679,19 @@ h = 20 + rand(i, 5) * 40
 c = i % 2 == 0 ? RED : BLUE
 rect(x, 182 - h, 17, h, c)</code>
 </div><div class="cheat-card">
+<h3>Math with coordinate tuples</h3>
+<p>Numeric math functions also accept a point <code>(x, y)</code>, a grid or handle anchor, or a variable containing a point. The function applies to each component separately and returns a new point. Scalar arguments in multi-argument math functions apply to both components; arguments keep their usual order and count.</p>
+<code>p = round(grid.center)
+q = floor(h.bottom(2, 3))
+r = ceil(h.c)
+rect(p, 6, 6, GOLD)
+box(round(grid.center(-8,-8)), 6, 6, GOLD)
+s = sin(rad((30, 90)))
+m = lerp((10, 20), (30, 40), 0.5)
+c = clamp((-2, 15), 0, (10, 12))</code>
+<p><code>round</code>, <code>floor</code>, <code>ceil</code>, <code>trunc</code>, <code>abs</code>, <code>sign</code>, <code>sqrt</code>, <code>pow</code>, <code>exp</code>, <code>log</code>/<code>log10</code>, <code>ln</code>, <code>log2</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>atan2</code>, <code>min</code>, <code>max</code>, <code>hypot</code>, <code>clamp</code>, <code>lerp</code>, <code>fract</code>, <code>deg</code>, <code>rad</code> all support this behavior. For a vector's scalar length, use <code>hypot(p.x, p.y)</code>; <code>hypot(p)</code> is component-wise. Ordinary arrays <code>[x, y]</code> are not points and are not mapped automatically. <code>rand</code>, <code>pick</code>, <code>range</code>, <code>rgb</code> and <code>rgba</code> retain their existing semantics.</p>
+<p>Rounding operates in logical DSL coordinates, with half values rounding toward positive infinity. Both result components must be finite. With AA enabled, fractional coordinates produce partial pixel coverage; rounding can align a shape at 1×. This does not change existing anchors, transform sampling or higher-resolution raster alignment.</p>
+</div><div class="cheat-card">
 <h3>Functions and parameter defaults</h3>
 <p>A fn always produces a value. Function parameters use the same trailing-default rules as object parameters.</p><p>Use explicit <code>return expression</code> in every branch, or implicit branch expressions. An implicit conditional may include an <code>else</code>, or omit it when a later final expression supplies the fallback for unmatched conditions.</p><p>Branches may also assign a shared result variable, initialized beforehand when it needs a default, then read that variable as the final expression. <code>none</code> is a falsey no-value literal.</p>
 <code>fn height(i, base = 20) =&gt; base + rand(i, 5) * 40
@@ -1975,7 +1988,7 @@ Arrays use `[value, ...]` and zero-based indexes. They must contain one value ty
 CONTROL FLOW AND EXPRESSIONS
 Blocks use balanced braces and may be multiline or compact on one line. Examples: `if cond { pixel(x,y,C) }`, `if cond { ... } else { ... }`, and `if a { ... } else if b { ... } elif c { ... } else { ... }`. The first true branch runs; later branches are skipped. `else` is optional for ordinary statement conditionals. `else if` and `elif` mean the same thing, and any number of branches may be chained. `for i in 0..10 { ... }` uses an exclusive end; use `..=` for an inclusive end. Optional step: `for i in 0..20 step 2 { ... }`. `while condition { ... }` repeats while its condition is true; update a variable inside the body so it eventually becomes false. Both loop types have safety limits. Steps may be positive or negative, but must be non-zero and move toward the range end (e.g. `for i in 10..0 step -1 { ... }`). Object bodies may contain `if`/`else`, `for`, `while`, and local assignments.
 
-A `fn` must produce one value. Function and object parameters may use trailing expression defaults: `fn shade(c = RED, amount = 0.5) => ...` and `obj car(c = #ff0000) { ... }`. Parameters are untyped; defaults may be the same kinds of values accepted by the body, including numbers, booleans, colors, quoted strings, points `(x,y)`, handles, function calls, or `none`. Omitted trailing arguments use defaults evaluated left-to-right; a default can use earlier parameters, but a required parameter cannot follow a defaulted one. Explicitly passing `none` supplies no value and does not activate the default. `none` is falsey; in `flip (condition ? x : none)`, it means no flip. The bare flip-axis identifiers `x` and `y` can be shadowed by parameters named `x` or `y`; prefer `px`/`py` coordinate names or quote an axis (`"x"`/`"y"`) in a conditional. Keep `ins`/`instance` handles and their recursively editable parts conceptually separate from ordinary parameter values; handles may be passed as values, but the `ins` handle itself remains the editable instance root. It may return explicitly with `return expression`; this immediately exits the function, so put a return in every branch that should produce a value and do not add a trailing result expression. Alternatively, conditional branches may end with value expressions; an `else` may be omitted when a following final expression supplies the fallback. A shared result variable assigned in branches and read as the final expression is also supported. A simple function may also consist of assignments followed by one final expression, or use the one-line `fn name(args) => expression` form. Nest braces correctly; separate multiple statements with semicolons when they share a line. Arithmetic: + - * / %. Comparisons: == != < <= > >=. Boolean: && || ! and and/or/not. Ternary: condition ? valueA : valueB. Use parentheses around compound expressions when needed. `WIDTH` and `HEIGHT` are numeric canvas dimensions. Constants: `PI` and `E` (case-insensitive). Math functions: `abs(x)`, `floor(x)`, `ceil(x)`, `trunc(x)`, `round(x)` (half values round toward positive infinity), `sign(x)`, `sqrt(x)`, `pow(x,y)`, `exp(x)`, `log(x)`/`log10(x)` (base 10), `ln(x)` (natural logarithm), `log2(x)`, `sin(x)`, `cos(x)`, `tan(x)`, `asin(x)`, `acos(x)`, `atan(x)`, `atan2(y,x)`, `min(a,...)`, `max(a,...)`, `hypot(a,...)`, `clamp(x,lo,hi)`, `lerp(a,b,t)`, `fract(x)`, `deg(x)` (radians to degrees), and `rad(x)` (degrees to radians). Trigonometric inputs and outputs use radians. `rand(index,seed)` is deterministic in [0,1); `pick(random,value1,weight1,...)` selects by positive weights, while `pick(random,value1,value2,...)` selects uniformly when the alternatives are nonnumeric values such as colors. `anchor(name,value)` stores a reusable scalar or point, and `anchor(name,x,y)` creates a point explicitly. `base_at(value)` (alias `baseat`) sets BASE; `base_at(x,y)` stores a point whose components are `BASE.x` and `BASE.y`. Use a scalar BASE for `bar`, which uses an inclusive bottom-row coordinate.
+A `fn` must produce one value. Function and object parameters may use trailing expression defaults: `fn shade(c = RED, amount = 0.5) => ...` and `obj car(c = #ff0000) { ... }`. Parameters are untyped; defaults may be the same kinds of values accepted by the body, including numbers, booleans, colors, quoted strings, points `(x,y)`, handles, function calls, or `none`. Omitted trailing arguments use defaults evaluated left-to-right; a default can use earlier parameters, but a required parameter cannot follow a defaulted one. Explicitly passing `none` supplies no value and does not activate the default. `none` is falsey; in `flip (condition ? x : none)`, it means no flip. The bare flip-axis identifiers `x` and `y` can be shadowed by parameters named `x` or `y`; prefer `px`/`py` coordinate names or quote an axis (`"x"`/`"y"`) in a conditional. Keep `ins`/`instance` handles and their recursively editable parts conceptually separate from ordinary parameter values; handles may be passed as values, but the `ins` handle itself remains the editable instance root. It may return explicitly with `return expression`; this immediately exits the function, so put a return in every branch that should produce a value and do not add a trailing result expression. Alternatively, conditional branches may end with value expressions; an `else` may be omitted when a following final expression supplies the fallback. A shared result variable assigned in branches and read as the final expression is also supported. A simple function may also consist of assignments followed by one final expression, or use the one-line `fn name(args) => expression` form. Nest braces correctly; separate multiple statements with semicolons when they share a line. Arithmetic: + - * / %. Comparisons: == != < <= > >=. Boolean: && || ! and and/or/not. Ternary: condition ? valueA : valueB. Use parentheses around compound expressions when needed. `WIDTH` and `HEIGHT` are numeric canvas dimensions. Constants: `PI` and `E` (case-insensitive). Math functions: `abs(x)`, `floor(x)`, `ceil(x)`, `trunc(x)`, `round(x)` (half values round toward positive infinity), `sign(x)`, `sqrt(x)`, `pow(x,y)`, `exp(x)`, `log(x)`/`log10(x)` (base 10), `ln(x)` (natural logarithm), `log2(x)`, `sin(x)`, `cos(x)`, `tan(x)`, `asin(x)`, `acos(x)`, `atan(x)`, `atan2(y,x)`, `min(a,...)`, `max(a,...)`, `hypot(a,...)`, `clamp(x,lo,hi)`, `lerp(a,b,t)`, `fract(x)`, `deg(x)` (radians to degrees), and `rad(x)` (degrees to radians). Trigonometric inputs and outputs use radians. Every listed numeric math function accepts scalar values as before, or point tuples `(x,y)` including grid/handle anchors, point variables, and point-valued expressions. With any point argument, it returns a new point by applying the same function independently to x and y; scalar arguments are broadcast to both components. Examples: `p = round(grid.center)`, `q = floor(h.bottom(2,3))`, `r = ceil(h.c)`, `rect(p,6,6,GOLD)`, `box(round(grid.center(-8,-8)),6,6,GOLD)`, `sin(rad((30,90)))`, `lerp((10,20),(30,40),0.5)`, `clamp((-2,15),0,(10,12))`. `hypot(p)` is component-wise; use `hypot(p.x,p.y)` for a scalar vector length. For placement use `draw thing() at p` or `draw thing() at (round(grid.center))`. Both tuple components must remain finite; ordinary arrays `[x,y]` are not tuples and are not automatically mapped. Rounding uses logical DSL coordinates and preserves anchor semantics; it can eliminate fractional AA coverage at 1×, but does not change the export coordinate mapping. `rand`, `pick`, `range`, `rgb`, and `rgba` are not component-wise math functions. `rand(index,seed)` is deterministic in [0,1); `pick(random,value1,weight1,...)` selects by positive weights, while `pick(random,value1,value2,...)` selects uniformly when the alternatives are nonnumeric values such as colors. `anchor(name,value)` stores a reusable scalar or point, and `anchor(name,x,y)` creates a point explicitly. `base_at(value)` (alias `baseat`) sets BASE; `base_at(x,y)` stores a point whose components are `BASE.x` and `BASE.y`. Use a scalar BASE for `bar`, which uses an inclusive bottom-row coordinate.
 
 DITHERING AND COLOR
 Dither patterns: CHECKER, BAYER2, BAYER4, BAYER8, CLUSTER, DIAGONAL, HORIZONTAL, VERTICAL, ATKINSON, FLOYD (alias FLOYDSTEINBERG), JARVIS, STUCKI, SIERRA, SIERRALITE. Coverage ranges 0..1 and controls the approximate share of color2. At 0.5 several patterns render as checkerboards; try 0.3–0.4 or 0.6–0.7 for other textures. Alpha colors composite in draw order using source-over. `transparent` is alpha zero, so drawing it does not erase existing pixels; use masks when you need transparent cutouts. FILL is order-dependent: draw boundaries first; it fills the 4-connected matching region on the current raster.
@@ -4118,6 +4131,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         static WHITESPACE_GLOBAL_RE = /\s/g;
         static PICK_CALL_RE = /\bPICK\s*\(/i;
         static RANGE_CALL_RE = /\brange\s*\(/i;
+        static TUPLE_MATH_OFFSETS = Symbol("tupleMathOffsets");
+        static TUPLE_MATH_CALL_RE = /^(?:abs|floor|ceil|trunc|round|sign|sqrt|pow|exp|log|log10|ln|log2|sin|cos|tan|asin|acos|atan|atan2|min|max|hypot|clamp|lerp|fract|deg|rad)\s*\(/i;
         static ARRAY_INDEX_PATH_RE = /^[A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]+\])+$/;
         static MEMBER_PATH_RE = /^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)(?:\s*\((.*)\))?$/;
         static MEMBER_EXPANSION_RE = /\b[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\b/g;
@@ -5550,16 +5565,55 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (args.length !== count) throw new Error(`${name.toLowerCase()} expects ${count} argument(s)`);
                 };
                 const n = index => number(args[index]);
-                if (Object.prototype.hasOwnProperty.call(unaryMath, name)) { requireCount(1); return unaryMath[name](n(0)); }
-                if (name === 'POW' || name === 'ATAN2') { requireCount(2); return name === 'POW' ? Math.pow(n(0), n(1)) : Math.atan2(n(0), n(1)); }
-                if (name === 'LERP') { requireCount(3); return n(0) + (n(1) - n(0)) * n(2); }
-                if (name === 'CLAMP') { requireCount(3); return n(1) <= n(2) ? Math.min(Math.max(n(0), n(1)), n(2)) : NaN; }
+                const applyMath = (operation, count) => {
+                    const hasPoint = args.some(value => value?.__pixelDslPoint === true);
+                    const scale = this.renderScale;
+                    const tupleError = message => {
+                        const error = new Error(`${name.toLowerCase()}: ${message}`);
+                        error.pixelDslTupleMath = true;
+                        throw error;
+                    };
+                    if (count !== undefined && args.length !== count) {
+                        if (hasPoint) tupleError(`expects ${count} argument(s)`);
+                        requireCount(count);
+                    } else if (!args.length) throw new Error(`${name.toLowerCase()} expects at least one argument`);
+                    if (!hasPoint) return operation(...args.map(number));
+                    const xs = [], ys = [];
+                    for (const value of args) {
+                        if (value?.__pixelDslPoint === true) {
+                            xs.push(value.x / scale); ys.push(value.y / scale);
+                        } else {
+                            const scalar = number(value);
+                            xs.push(scalar); ys.push(scalar);
+                        }
+                    }
+                    if (!xs.every(Number.isFinite) || !ys.every(Number.isFinite)) tupleError('point math requires finite numeric coordinates and scalar arguments');
+                    const x = operation(...xs), y = operation(...ys);
+                    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(x * scale) || !Number.isFinite(y * scale))
+                        tupleError('point math must produce two finite coordinates');
+                    return { __pixelDslPoint: true, x: x * scale, y: y * scale };
+                };
+                if (Object.prototype.hasOwnProperty.call(unaryMath, name)) {
+                    if (args.length === 1 && args[0]?.__pixelDslPoint !== true) return unaryMath[name](n(0));
+                    return applyMath(unaryMath[name], 1);
+                }
+                if (name === 'POW' || name === 'ATAN2') {
+                    if (args.length === 2 && !args.some(value => value?.__pixelDslPoint === true))
+                        return name === 'POW' ? Math.pow(n(0), n(1)) : Math.atan2(n(0), n(1));
+                    return applyMath(name === 'POW' ? Math.pow : Math.atan2, 2);
+                }
+                if (name === 'LERP') {
+                    if (args.length === 3 && !args.some(value => value?.__pixelDslPoint === true)) return n(0) + (n(1) - n(0)) * n(2);
+                    return applyMath((a, b, t) => a + (b - a) * t, 3);
+                }
+                if (name === 'CLAMP') {
+                    if (args.length === 3 && !args.some(value => value?.__pixelDslPoint === true))
+                        return n(1) <= n(2) ? Math.min(Math.max(n(0), n(1)), n(2)) : NaN;
+                    return applyMath((x, lo, hi) => lo <= hi ? Math.min(Math.max(x, lo), hi) : NaN, 3);
+                }
                 if (name === 'MIN' || name === 'MAX' || name === 'HYPOT') {
-                    if (!args.length) throw new Error(`${name.toLowerCase()} expects at least one argument`);
-                    const values = new Array(args.length);
-                    for (let i = 0; i < args.length; i++) values[i] = n(i);
-                    if (values.some(value => !Number.isFinite(value))) return NaN;
-                    return name === 'MIN' ? Math.min(...values) : name === 'MAX' ? Math.max(...values) : Math.hypot(...values);
+                    return applyMath((...values) => values.some(value => !Number.isFinite(value)) ? NaN
+                        : name === 'MIN' ? Math.min(...values) : name === 'MAX' ? Math.max(...values) : Math.hypot(...values));
                 }
                 if (name === 'RANGE') {
                     if (args.length < 1 || args.length > 3) throw new Error('range expects 1 to 3 arguments');
@@ -5576,7 +5630,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 }
                 throw new Error(`Unknown expression function '${rawName}'`);
             };
-            const build = ast => {
+            const build = (ast, inMath = false) => {
+                const child = value => build(value, inMath);
+                const localOffset = scope => inMath ? scope?.[PixelDSLInterpreter.TUPLE_MATH_OFFSETS] : null;
                 switch (ast.type) {
                     case 'literal': return () => ast.value;
                     case 'constant': return ast.name === 'width'
@@ -5587,7 +5643,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         return scope => scope && key in scope ? scope[key] : ast.name;
                     }
                     case 'array': {
-                        const items = ast.values.map(build);
+                        const items = ast.values.map(child);
                         return scope => {
                             const values = new Array(items.length);
                             for (let i = 0; i < items.length; i++) values[i] = items[i](scope);
@@ -5596,15 +5652,16 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         };
                     }
                     case 'point': {
-                        const x = build(ast.x), y = build(ast.y);
+                        const x = child(ast.x), y = child(ast.y);
                         return scope => {
                             const px = number(x(scope)), py = number(y(scope));
                             if (!Number.isFinite(px) || !Number.isFinite(py)) throw new Error('Point tuple coordinates must be finite numbers');
-                            return { __pixelDslPoint: true, x: px, y: py };
+                            return { __pixelDslPoint: true, x: px * this.renderScale, y: py * this.renderScale };
                         };
                     }
                     case 'call': {
-                        const args = ast.args.map(build);
+                        const mathArguments = inMath || PixelDSLInterpreter.TUPLE_MATH_CALL_RE.test(ast.name + '(');
+                        const args = ast.args.map(value => build(value, mathArguments));
                         return scope => {
                             const values = new Array(args.length);
                             for (let i = 0; i < args.length; i++) values[i] = args[i](scope);
@@ -5612,7 +5669,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         };
                     }
                     case 'index': {
-                        const target = build(ast.target), at = build(ast.index);
+                        const target = child(ast.target), at = child(ast.index);
                         return scope => {
                             const value = target(scope);
                             if (!Array.isArray(value)) throw new Error('Indexing requires an array value');
@@ -5620,7 +5677,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         };
                     }
                     case 'method': {
-                        const target = build(ast.target), args = ast.args.map(build), property = ast.name, lower = property.toLowerCase();
+                        const target = child(ast.target), args = ast.args.map(child), property = ast.name, lower = property.toLowerCase();
                         return scope => {
                             const value = target(scope), values = new Array(args.length);
                             for (let i = 0; i < args.length; i++) values[i] = args[i](scope);
@@ -5628,42 +5685,52 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                                 if (values.length > 2) throw new Error(`Anchor '${property}' accepts at most two offsets.`);
                                 const dx = values.length ? number(values[0]) : 0, dy = values.length > 1 ? number(values[1]) : 0;
                                 const [x, y] = this.anchorPoint(this.canvasWidth ?? this.width, this.canvasHeight ?? this.height, lower);
-                                return { __pixelDslPoint: true, x: x + dx, y: y + dy };
+                                const offset = localOffset(scope);
+                                return { __pixelDslPoint: true, x: x + dx * this.renderScale - (offset?.x ?? 0), y: y + dy * this.renderScale - (offset?.y ?? 0) };
                             }
                             if (value?.__pixelDslHandle === true && anchorNames.has(lower)) {
                                 if (values.length > 2) throw new Error(`Anchor '${property}' accepts at most two offsets.`);
                                 const dx = values.length ? number(values[0]) : 0, dy = values.length > 1 ? number(values[1]) : 0;
                                 const [x, y] = this.anchorPointForHandle(value, lower);
-                                return { __pixelDslPoint: true, x: value.left + x + dx, y: value.top + y + dy };
+                                const offset = value.__pixelDslVirtualHandle || value.__pixelDslMathPart ? null : localOffset(scope);
+                                return { __pixelDslPoint: true, x: value.left + x + dx * this.renderScale - (offset?.x ?? 0), y: value.top + y + dy * this.renderScale - (offset?.y ?? 0) };
                             }
                             return this.modernArrayMethod(value, property, values);
                         };
                     }
                     case 'property': {
-                        const target = build(ast.target), property = ast.name, lower = property.toLowerCase();
+                        const target = child(ast.target), property = ast.name, lower = property.toLowerCase();
                         return scope => {
                             const value = target(scope);
                             if (value?.__pixelDslPoint === true && (lower === 'x' || lower === 'y')) return value[lower] / this.renderScale;
                             if (typeof value === 'string' && value.toLowerCase() === 'grid' && anchorNames.has(lower)) {
                                 const [x, y] = this.anchorPoint(this.canvasWidth ?? this.width, this.canvasHeight ?? this.height, lower);
-                                return { __pixelDslPoint: true, x, y };
+                                const offset = localOffset(scope);
+                                return { __pixelDslPoint: true, x: x - (offset?.x ?? 0), y: y - (offset?.y ?? 0) };
+                            }
+                            if (inMath && value?.__pixelDslHandle === true && value.part) {
+                                if (value.instanceData) this.refreshModernInstance(value.instanceData);
+                                const member = this.readModernPartProperty(value.part, property, value.instanceData);
+                                if (member?.__pixelDslHandle === true) return { ...member, __pixelDslMathPart: true };
+                                if (member !== undefined) return member;
                             }
                             if (value?.__pixelDslHandle === true && anchorNames.has(lower)) {
                                 const [x, y] = this.anchorPointForHandle(value, lower);
-                                return { __pixelDslPoint: true, x: value.left + x, y: value.top + y };
+                                const offset = value.__pixelDslVirtualHandle ? null : localOffset(scope);
+                                return { __pixelDslPoint: true, x: value.left + x - (offset?.x ?? 0), y: value.top + y - (offset?.y ?? 0) };
                             }
                             if (lower === 'size' && Array.isArray(value)) return value.length;
                             throw new Error(`Unknown array property '${property}'`);
                         };
                     }
                     case 'unary': {
-                        const value = build(ast.value), operator = ast.operator;
+                        const value = child(ast.value), operator = ast.operator;
                         if (operator === '!') return scope => !truthy(value(scope));
                         if (operator === '+') return scope => number(value(scope));
                         return scope => -number(value(scope));
                     }
                     case 'binary': {
-                        const left = build(ast.left), right = build(ast.right), operator = ast.operator;
+                        const left = child(ast.left), right = child(ast.right), operator = ast.operator;
                         if (operator === '&&') return scope => { const a = left(scope), b = right(scope); return truthy(a) && truthy(b); };
                         if (operator === '||') return scope => { const a = left(scope), b = right(scope); return truthy(a) || truthy(b); };
                         if (['==','!=','===','!=='].includes(operator)) return operator === '==' || operator === '==='
@@ -5684,7 +5751,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         return scope => { const a = number(left(scope)), b = number(right(scope)); return Number.isFinite(a) && Number.isFinite(b) ? a - b : NaN; };
                     }
                     case 'ternary': {
-                        const condition = build(ast.condition), yes = build(ast.whenTrue), no = build(ast.whenFalse);
+                        const condition = child(ast.condition), yes = child(ast.whenTrue), no = child(ast.whenFalse);
                         return scope => {
                             const test = condition(scope), a = yes(scope), b = no(scope);
                             return truthy(test) ? a : b;
@@ -5710,7 +5777,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             try {
                 return this.evaluateCompiledDslExpression(compiled, scope);
             } catch (error) {
-                if (strict) throw error;
+                if (strict || error?.pixelDslTupleMath) throw error;
                 return NaN;
             }
         }
@@ -8635,7 +8702,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                                     } else {
                                         targetMatch = targetText.match(/^([A-Za-z_][A-Za-z0-9_]*)$/);
                                         if (targetMatch) target = { kind: 'pointVar', name: targetMatch[1] };
-                                        else blockError(lineNum, `Draw target must be a coordinate pair, point variable, grid anchor, or object anchor: '${targetText}'.`);
+                                        else if (PixelDSLInterpreter.TUPLE_MATH_CALL_RE.test(targetText)) target = { kind: 'pointExpr', expression: targetText };
+                                    else blockError(lineNum, `Draw target must be a coordinate pair, point variable, grid anchor, or object anchor: '${targetText}'.`);
                                     }
                                 }
                             }
@@ -8680,6 +8748,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                                 const point = targetText.match(/^\((.*)\)$/);
                                 if (!point) {
                                     if (PixelDSLInterpreter.IDENT_RE.test(targetText)) target = { kind: 'pointVar', name: targetText };
+                                    else if (PixelDSLInterpreter.TUPLE_MATH_CALL_RE.test(targetText)) target = { kind: 'pointExpr', expression: targetText };
                                     else blockError(lineNum, `Draw target must be a coordinate pair, point variable, grid anchor, or object anchor: '${targetText}'.`);
                                 } else {
                                     const vals = this.splitTopLevel(point[1]);
@@ -9863,8 +9932,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
             const call = /^place\s*\(/i.test(raw) ? this.parseCall(raw) : null;
             if (call && !call.rest && call.name.toLowerCase() === 'place') {
+                let firstScalar, firstScalarEvaluated = false;
                 const point = call.args.length >= 2
-                    ? this.modernCoordinatePoint(call.args[0], scope)
+                    ? this.modernCoordinatePoint(call.args[0], scope, this.instances, 0, 0, 0, value => { firstScalar = value; firstScalarEvaluated = true; })
                     : null;
                 let x, y, sourceIndex, anchorIndex;
 
@@ -9879,7 +9949,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (call.args.length !== 3 && call.args.length !== 4) {
                         throw new Error('place(point, handle[, anchor]) or place(x, y, handle[, anchor]) expected.');
                     }
-                    x = this.modernNumber(call.args[0], scope) * this.renderScale;
+                    const scalarNumber = typeof firstScalar === 'number' || typeof firstScalar === 'boolean'
+                        || (typeof firstScalar === 'string' && firstScalar.trim()) ? Number(firstScalar) : NaN;
+                    x = (firstScalarEvaluated ? scalarNumber : this.modernNumber(call.args[0], scope)) * this.renderScale;
                     y = this.modernNumber(call.args[1], scope) * this.renderScale;
                     sourceIndex = 2;
                     anchorIndex = 3;
@@ -10062,7 +10134,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             return String(value);
         }
 
-        modernCoordinatePoint(expression, scope = {}, handles = this.instances, offsetX = 0, offsetY = 0, depth = 0) {
+        modernCoordinatePoint(expression, scope = {}, handles = this.instances, offsetX = 0, offsetY = 0, depth = 0, mathScalar = null) {
             const text = String(expression ?? '').trim();
             if (!text || depth > 16) return null;
             const memberValue = this.resolveModernMemberPath(text, scope);
@@ -10075,6 +10147,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 const evaluated = this.modernEval(text, scope);
                 if (evaluated?.__pixelDslPoint === true && Number.isFinite(evaluated.x) && Number.isFinite(evaluated.y))
                     return { x: evaluated.x, y: evaluated.y };
+                if (mathScalar) { mathScalar(evaluated); return null; }
             }
 
             // Named point values can be passed through assignments and function parameters.
@@ -10083,11 +10156,19 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 if (stored && stored.__pixelDslPoint === true) return { x: stored.x, y: stored.y };
             }
 
+            if (mathScalar && PixelDSLInterpreter.TUPLE_MATH_CALL_RE.test(text)) {
+                const value = this.modernEval(text, scope);
+                if (value?.__pixelDslPoint === true && Number.isFinite(value.x) && Number.isFinite(value.y))
+                    return { x: value.x, y: value.y };
+                mathScalar(value);
+                return null;
+            }
+
             // Functions are expanded before checking for a point result. This also
             // supports functions that return a point tuple or forward a point parameter.
             const expanded = this.expandModernFunctions(text, 0, scope);
             if (expanded !== text) {
-                const point = this.modernCoordinatePoint(expanded, scope, handles, offsetX, offsetY, depth + 1);
+                const point = this.modernCoordinatePoint(expanded, scope, handles, offsetX, offsetY, depth + 1, mathScalar);
                 if (point) return point;
             }
 
@@ -10101,7 +10182,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     return Number.isFinite(x) && Number.isFinite(y)
                         ? { x: x * this.renderScale, y: y * this.renderScale } : null;
                 }
-                return this.modernCoordinatePoint(inner, scope, handles, offsetX, offsetY, depth + 1);
+                return this.modernCoordinatePoint(inner, scope, handles, offsetX, offsetY, depth + 1, mathScalar);
             }
 
             const match = text.match(PixelDSLInterpreter.MEMBER_PATH_RE);
@@ -10140,17 +10221,43 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const scanCount = Object.prototype.hasOwnProperty.call(fixedPairs, name)
                 ? fixedPairs[name]
                 : ['poly','polyout','stroke'].includes(name) ? Math.max(0, args.length - 1) : 0;
+            const expand = (argument, allowMath, evaluateScalar = false) => {
+                let scalar = argument, evaluated = false;
+                const storeScalar = value => {
+                    evaluated = true;
+                    if (typeof value === 'number') scalar = Number.isFinite(value) ? String(value)
+                        : Number.isNaN(value) ? '(0/0)' : value > 0 ? '(1/0)' : '(-1/0)';
+                    else if (typeof value === 'boolean') scalar = value ? 'true' : 'false';
+                    else if (typeof value === 'string') scalar = JSON.stringify(value);
+                    else if (value === null) scalar = 'none';
+                };
+                const point = this.modernCoordinatePoint(argument, scope, handles, offsetX, offsetY, 0, allowMath ? storeScalar : null);
+                if (point) return [String(point.x / this.renderScale), String(point.y / this.renderScale)];
+                if (evaluateScalar && !evaluated) {
+                    const value = this.modernEval(argument, scope);
+                    if (value?.__pixelDslPoint === true) return [String(value.x / this.renderScale), String(value.y / this.renderScale)];
+                    storeScalar(value);
+                }
+                return [scalar];
+            };
             if (!pairList.includes(name)) {
-                const point = this.modernCoordinatePoint(args[0], scope, handles, offsetX, offsetY);
-                return point ? [String(point.x / this.renderScale), String(point.y / this.renderScale), ...args.slice(1)] : args.slice();
+                const scalarCounts = {pixel:3,fill:3,rect:5,box:5,bar:5,circle:4,circleout:4,ellipse:5,ellipseout:5,gradrect:7,ditherrect:8,text:5,mtext:6};
+                const allowMath = args.length < (scalarCounts[name] ?? Infinity)
+                    || ['box','circleout','ellipseout','text','mtext'].includes(name);
+                return [...expand(args[0], allowMath), ...args.slice(1)];
             }
             const expanded = [];
+            const allowMath = !fixedPairs[name] || args.length < fixedPairs[name] + 1
+                || ['line','anti_line','bezier_curve','anti_bezier_curve','triangleout'].includes(name);
+            // With inline math, preserve left-to-right evaluation even for array mutations.
+            // No change to the ordinary coordinate expansion path when there is no math call.
+            let lastMath = -1;
+            if (allowMath) for (let i = 0; i < Math.min(scanCount, args.length); i++)
+                if (PixelDSLInterpreter.TUPLE_MATH_CALL_RE.test(String(args[i]).trim().replace(/^\(+\s*/, ''))) lastMath = i;
             for (let i = 0; i < args.length; i++) {
-                if (i < scanCount) {
-                    const point = this.modernCoordinatePoint(args[i], scope, handles, offsetX, offsetY);
-                    if (point) { expanded.push(String(point.x / this.renderScale), String(point.y / this.renderScale)); continue; }
-                }
-                expanded.push(args[i]);
+                if (i < scanCount && (!fixedPairs[name] || expanded.length < fixedPairs[name]))
+                    expanded.push(...expand(args[i], allowMath, i <= lastMath));
+                else expanded.push(args[i]);
             }
             return expanded;
         }
@@ -10273,7 +10380,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             }
             const components=[];
             const point=(expression,kind)=>{
-                const value=this.modernCoordinatePoint(expression,scope);
+                const value=this.modernCoordinatePoint(expression,scope,this.instances,0,0,0,()=>{});
                 if(!value||!Number.isFinite(value.x)||!Number.isFinite(value.y)) throw new Error(`${kind} expects a finite point (x, y).`);
                 return {x:value.x,y:value.y};
             };
@@ -10448,7 +10555,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (!point || point.__pixelDslPoint !== true) return { error: `Unknown coordinate point '${target.name}'. Assign it from grid.anchor() or an object.anchor() first.` };
                     x = point.x; y = point.y;
                 } else if (target.kind === 'pointExpr') {
-                    const point = this.modernCoordinatePoint(target.expression, scope, handles, offsetX, offsetY);
+                    const point = this.modernCoordinatePoint(target.expression, scope, handles, offsetX, offsetY,0,()=>{});
                     if (!point) return { error: `Draw target '${target.expression}' must resolve to a coordinate point.` };
                     x = point.x; y = point.y;
                 } else if (target.kind === 'grid') {
@@ -10519,7 +10626,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (!point?.__pixelDslPoint) return {error:`Unknown coordinate point '${target.name}'. Assign it from grid.anchor() or an object.anchor() first.`};
                     referenceX=point.x; referenceY=point.y;
                 } else if (target.kind==='pointExpr') {
-                    const point=this.modernCoordinatePoint(target.expression,scope,handles,0,0);
+                    const point=this.modernCoordinatePoint(target.expression, scope, handles, 0, 0,0,()=>{});
                     if (!point) return {error:`Draw target '${target.expression}' must resolve to a coordinate point.`};
                     referenceX=point.x; referenceY=point.y;
                 } else if (target.kind==='grid') {
@@ -10677,12 +10784,13 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 right=leftX+w-1; bottom=top+h-1; include(left,top,right,bottom);
             } else if (name === 'line' || name === 'anti_line') {
                 left=Math.min(values[0],values[2]); top=Math.min(values[1],values[3]); right=Math.max(values[0],values[2]); bottom=Math.max(values[1],values[3]);
-                const thickness = Number(args[5] ?? 1) * this.renderScale;
+                const thickness = (args.length > 5 ? this.modernNumber(args[5], scope) : 1) * this.renderScale;
                 const margin = name === 'anti_line' ? Math.ceil((thickness + 1) * 0.5) : Math.ceil(Math.max(0, (thickness - 1) * 0.5));
                 include(left-margin,top-margin,right+margin,bottom+margin);
             } else if (name === 'bezier_curve' || name === 'anti_bezier_curve') {
                 left=Math.min(values[0],values[2],values[4]); top=Math.min(values[1],values[3],values[5]); right=Math.max(values[0],values[2],values[4]); bottom=Math.max(values[1],values[3],values[5]);
-                const margin = name === 'anti_bezier_curve' ? Math.ceil((Math.max(0.01, Number(args[7] ?? 1) || 1) * this.renderScale + 1) * 0.5) : Math.ceil(Math.max(0, Number(args[7] ?? 1) * this.renderScale - 1) * 0.5);
+                const thickness = (args.length > 7 ? this.modernNumber(args[7], scope) : 1) * this.renderScale;
+                const margin = name === 'anti_bezier_curve' ? Math.ceil((thickness + 1) * 0.5) : Math.ceil(Math.max(0, thickness - 1) * 0.5);
                 include(left-margin,top-margin,right+margin,bottom+margin);
             } else if (name === 'circle' || name === 'circleout') { const r=Math.max(this.renderScale,a); left=x-r; top=y-r; right=x+r; bottom=y+r; include(left,top,right,bottom); }
             else if (name === 'ellipse' || name === 'ellipseout') { const rx=Math.max(this.renderScale,a), ry=Math.max(this.renderScale,b); left=x-rx; top=y-ry; right=x+rx; bottom=y+ry; include(left,top,right,bottom); }
@@ -10931,7 +11039,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (node.type==='bbox') {
                         const source=this.modernObjectForShape(node.shape,scope); if (!source) continue;
                         const object=this.getPlacementRaster(source);
-                        const point=node.point ? this.modernCoordinatePoint(node.point,scope,handles,0,0) : null;
+                        const point=node.point ? this.modernCoordinatePoint(node.point,scope,handles,0,0,0,()=>{}) : null;
                         const x=point?.x ?? this.modernNumber(node.x,scope)*this.renderScale, y=point?.y ?? this.modernNumber(node.y,scope)*this.renderScale;
                         include(x-(object.width-1)/2,y-(object.height-1)/2,x+(object.width-1)/2,y+(object.height-1)/2); continue;
                     }
@@ -10945,7 +11053,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (node.type==='shapeOp') {
                         const source=this.modernObjectForShape(node.shape,scope); if (!source) continue;
                         let object=this.getPlacementRaster(source);
-                        const point=node.pointPrefix?this.modernCoordinatePoint(node.prefix[0],scope,handles,0,0):null;
+                        const point=node.pointPrefix?this.modernCoordinatePoint(node.prefix[0],scope,handles,0,0,0,()=>{}):null;
                         const prefix=point?[String(point.x),String(point.y),...node.prefix.slice(1)]:node.prefix;
                         const x=point?point.x:this.modernNumber(prefix[0],scope)*this.renderScale;
                         const y=point?point.y:this.modernNumber(prefix[1],scope)*this.renderScale;
@@ -12336,7 +12444,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
         executeModernShapeOp(node, offsetX, offsetY, scope) {
             const name=node.operation;
-            const point=node.pointPrefix?this.modernCoordinatePoint(node.prefix[0],scope,this.instances,offsetX,offsetY):null;
+            const point=node.pointPrefix?this.modernCoordinatePoint(node.prefix[0],scope,this.instances,offsetX,offsetY,0,()=>{}):null;
             const prefix=point?[String(point.x),String(point.y),...node.prefix.slice(1)]:node.prefix;
             const x=point?point.x:this.modernNumber(prefix[0],scope)*this.renderScale;
             const y=point?point.y:this.modernNumber(prefix[1],scope)*this.renderScale;
@@ -12367,6 +12475,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
         executeModernBlock(nodes, offsetX=0, offsetY=0, scope=Object.create(null), depth=0) {
             if(depth>64) throw new Error('Execution stopped safely: nesting depth limit exceeded (64).');
+            scope[PixelDSLInterpreter.TUPLE_MATH_OFFSETS] = { x: offsetX, y: offsetY };
             for(const node of nodes) {
                 this.executionSteps++;
                 if(this.executionSteps>this.maxExecutionSteps) throw new Error('Execution stopped safely: command limit exceeded. Simplify the script or reduce nested loop ranges.');
@@ -12487,7 +12596,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         case 'drawHandle': this.executeModernHandleDraw(node,offsetX,offsetY,scope);break;
                         case 'bbox': {
                             const source=this.modernObjectForShape(node.shape,scope);if(!source) throw new Error(`Unknown object '${node.shape.name}'.`);
-                            const object=this.getPlacementRaster(source),point=node.point?this.modernCoordinatePoint(node.point,scope,this.instances,offsetX,offsetY):null;
+                            const object=this.getPlacementRaster(source),point=node.point?this.modernCoordinatePoint(node.point,scope,this.instances,offsetX,offsetY,0,()=>{}):null;
                             const x=point?.x??this.modernNumber(node.x,scope)*this.renderScale,y=point?.y??this.modernNumber(node.y,scope)*this.renderScale,color=this.modernColor(node.color,scope);
                             if(!Number.isFinite(x)||!Number.isFinite(y)) throw new Error('bbox coordinates must resolve to finite numbers.');
                             const left=x-(object.width-1)/2+offsetX,top=y-(object.height-1)/2+offsetY;
@@ -13400,8 +13509,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         return exportInterpreter;
       }
 
-      function writePngRaster(sourceContext, sourceInterpreter) {
-        const { width, height, grid, bgColor } = sourceInterpreter;
+      function writePngRaster(sourceContext, sourceInterpreter, grid = sourceInterpreter.grid) {
+        const { width, height, bgColor } = sourceInterpreter;
         const batchHeight = Math.min(height, 128);
         const image = sourceContext.createImageData(width, batchHeight);
         const pixels = image.data;
@@ -15283,6 +15392,7 @@ self.onmessage = ({data}) => {
         exportBusy = true; syncPreviewExports();
         const exportName = currentFileName;
         pauseAnimationPlayback();
+        const selectedFrameIndex = interpreter.animationFrames?.length ? animationFrameIndex : null;
         let loadingShown = false;
         let sourceCanvas = null;
         let exportCanvas = null;
@@ -15296,7 +15406,7 @@ self.onmessage = ({data}) => {
             await waitForExportOverlayPaint();
           }
           const exportInterpreter = supersample
-            ? renderPixelDslAtExportScale(exportSource, selectedScale)
+            ? renderPixelDslAtExportScale(exportSource, selectedScale, { materializeAnimationPreview: false })
             : interpreter;
           const rasterScale = supersample ? 1 : selectedScale;
           const width = exportInterpreter.width;
@@ -15317,7 +15427,13 @@ self.onmessage = ({data}) => {
           }
           const exportContext = exportCanvas.getContext('2d');
           if (!exportContext) throw new Error('PNG export requires Canvas 2D support.');
-          writePngRaster(sourceContext, exportInterpreter);
+          let exportGrid = exportInterpreter.grid;
+          if (selectedFrameIndex !== null) {
+            const frame = exportInterpreter.animationFrames?.[selectedFrameIndex];
+            if (!frame) throw new Error('The selected animation frame is unavailable at this export scale.');
+            exportGrid = frame.grid;
+          }
+          writePngRaster(sourceContext, exportInterpreter, exportGrid);
           if (rasterScale !== 1) {
             exportContext.imageSmoothingEnabled = false;
             exportContext.drawImage(sourceCanvas, 0, 0, width, height, 0, 0, outputWidth, outputHeight);
