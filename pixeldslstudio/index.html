@@ -1109,7 +1109,7 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
-    height: 100dvh;          /* collapses with the address bar */
+    height: var(--editor-keyboard-height, 100dvh); /* visual viewport override only while editing */
     min-height: 0;
     overflow: hidden;
     overscroll-behavior: none;
@@ -1258,7 +1258,6 @@
       #editorFileName { max-width: 140px; }
       .editor-history .btn, .editor-actions .btn { min-height: 34px; }
       body.studio-accessory-enabled .editor-accessory { display: flex; }
-      #editorPane { max-height: var(--editor-visible-height, none); }
       #editorPane.keyboard-compact .editor-toolbar-row { display: none; }
       .zoom-controls { top: 100px; max-width: calc(100vw - 12px); }
       #zoomControls > span:first-child { display: none; }
@@ -1670,7 +1669,10 @@ obj badge(c) {
     c, c, c
   ]
 }</code>
-</div><article class="cheat-card"><h3>Antialiasing and sampling</h3><p><code>antialias(true)</code> enables global 4×4 subpixel coverage for <code>rect</code>, <code>bar</code>, <code>box</code>, lines and quadratic curves, circles, ellipses, triangles, and polygons. Fractional geometry coordinates are retained while it is enabled. Declare it once at the top level; <code>antialias(false)</code> or omitting the setting keeps the legacy crisp rasterizers (the default). Pixel/fill/sprite operations, brushes, gradients/dithers, and text keep their specialized rendering; use <code>text_mode(...)</code> for text and <code>sample(...)</code> for transformed rasters.</p><p>Declare one top-level global raster sampler with <code>sample(PIXEL)</code> or <code>sample(SMOOTH)</code>; the default is <code>PIXEL</code> (nearest-neighbor).</p><p>A transform may override it at the end with <code>sample(PIXEL)</code>/<code>sample(SMOOTH)</code> or <code>sampling PIXEL</code>/<code>sampling SMOOTH</code>, for example <code>draw bird at (80, 40) with trans rot 27 sample(SMOOTH)</code>. The local mode overrides the global mode. <code>SMOOTH</code> uses 4×4 coverage sampling with premultiplied-alpha filtering.</p></article></div></section>
+</div><article class="cheat-card"><h3>Antialiasing and sampling</h3><p><code>antialias(true)</code> enables global 4×4 subpixel coverage for <code>rect</code>, <code>bar</code>, <code>box</code>, lines and quadratic curves, circles, ellipses, triangles, and polygons. Fractional geometry coordinates are retained while it is enabled. Declare it once at the top level; <code>antialias(false)</code> or omitting the setting keeps the legacy crisp rasterizers (the default). Pixel uses the same fractional 1×1 coverage as rect when AA is enabled. Fill, sprites, brushes, gradients/dithers, and text retain their existing rendering paths; use <code>text_mode(...)</code> for text and <code>sample(...)</code> for transformed rasters.</p><p><strong>AA seams:</strong> adjacent opaque shapes can show thin background-colored seams because rectangles describe logical cells, polygon/triangle vertices describe geometric boundaries, and edge coverage is blended separately for each primitive. Integer coordinates do not always eliminate this. For solid composite shapes, draw an opaque backing or let the rear face overlap the front face by about 1–2 logical pixels, then draw the front face on top. Keep intentional gaps; avoid overlapping translucent shapes just to hide seams, as this changes opacity. For example:</p><code>obj building(w, h, side) {
+  poly(w - 1, 0, w + side, 4, w + side, h, w - 1, h, #41465e)
+  rect(0, 0, w, h, #69677d)
+}</code><p>Declare one top-level global raster sampler with <code>sample(PIXEL)</code> or <code>sample(SMOOTH)</code>; the default is <code>PIXEL</code> (nearest-neighbor).</p><p>A transform may override it at the end with <code>sample(PIXEL)</code>/<code>sample(SMOOTH)</code> or <code>sampling PIXEL</code>/<code>sampling SMOOTH</code>, for example <code>draw bird at (80, 40) with trans rot 27 sample(SMOOTH)</code>. The local mode overrides the global mode. <code>SMOOTH</code> uses 4×4 coverage sampling with premultiplied-alpha filtering.</p></article></div></section>
 <section class="reference-section" id="ref-language"><h2><span>03</span> Language &amp; logic<a aria-label="Back to reference contents" class="reference-top" href="#ref-contents">Contents ↑</a></h2><div class="cheat-grid"><div class="cheat-card">
 <h3>Variables and expressions</h3>
 <p>Assignments create or update values without let. Numeric expressions support +, -, *, /, %, comparisons, booleans, parentheses, and ternaries. WIDTH and HEIGHT refer to canvas dimensions; PI and E are constants. Math functions include abs, floor, ceil, trunc, round, sign, sqrt, pow, exp, log/log10, ln, log2, sin, cos, tan, asin, acos, atan, atan2, min, max, hypot, clamp, lerp, fract, deg, and rad. Trigonometric functions use radians.</p>
@@ -1928,7 +1930,7 @@ obj observatory_window() {
 }
 
 PRIMITIVES
-Use lowercase calls with comma-separated arguments: pixel(x,y,c), fill(x,y,c), rect(x,y,w,h,c), bar(x,base,w,h,c), box(x,y,w,h,c[,thickness]), orect(x,y,w,h,c[,thickness]), line(x1,y1,x2,y2,c[,thickness]), anti_line(x1,y1,x2,y2,c[,thickness]), antline (alias for anti_line), bezier_curve(x0,y0,cx,cy,x1,y1,c[,thickness]), becur (alias for bezier_curve), anti_bezier_curve(x0,y0,cx,cy,x1,y1,c[,thickness]), antbecur (alias for anti_bezier_curve), stroke(point1,...,brushValue), text(x,y,string,size,color[,BITMAP|SMOOTH]), mtext(x,y,string,size,color,width[,wrap[,align[,line_height]]]), circle(x,y,r,c), circleout(x,y,r,c[,thickness]), ocircle(x,y,r,c[,thickness]), ellipse(x,y,rx,ry,c), ellipseout(x,y,rx,ry,c[,thickness]), triangle(x1,y1,x2,y2,x3,y3,c), triangleout(x1,y1,x2,y2,x3,y3,c[,thickness]), otriangle(x1,y1,x2,y2,x3,y3,c[,thickness]), poly(x1,y1,x2,y2,x3,y3,...,c), polyout(x1,y1,x2,y2,x3,y3,...,c[,thickness]), opoly(x1,y1,x2,y2,x3,y3,...,c[,thickness]), gradrect(x,y,w,h,c1,c2,H|V), ditherrect(x,y,w,h,c1,c2,pattern,coverage), bbox(x,y,obj(args...),outlineColor), bbox(point,obj(args...),outlineColor), or bbox(handle,outlineColor). `gradrect` requires exactly 7 arguments and an explicit H or V direction; there is no default. `ditherrect` requires exactly 8 arguments, including both pattern and coverage; there are no defaults. Coverage is a 0–1 proportion, independent of export scale. Bbox coordinate/object forms center the object bounds on the supplied point; `bbox(handle,color)` draws around the handle's exact stored raster bounds and accepts an assigned `ins`/`instance` or saved object draw result. The color argument is an outline color value, not a boolean. Aliases: orect = box, ocircle = circleout, otriangle = triangleout, opoly = polyout. Outline-only forms are box/orect, circleout/ocircle, ellipseout, triangleout/otriangle, and polyout/opoly; they do not fill the interior. poly and polyout require 3 to 64 vertices, written as x,y coordinate pairs followed by one final color argument (7 to 129 base arguments; odd count). poly accepts only that color; polyout may add one optional numeric thickness after the color (8 to 130 total arguments; even count when supplied). poly fills using the even-odd rule and supports concave/self-intersecting shapes; polyout draws only the closed boundary. triangle takes exactly three explicit vertices and one color (7 arguments); triangleout/otriangle draw its closed outline. Every primitive must cover/write each pixel at most once per call: do not triangulate a polygon into overlapping pieces and do not redraw shared vertices/edges with translucent colors. Anti-aliased line and quadratic Bézier strokes accumulate one coverage value per pixel across the entire path, then composite once; overlapping samples and joins within one call must not repeatedly darken translucent paint. Optional final thickness applies to line, anti_line, bezier_curve, anti_bezier_curve, box/orect, circleout/ocircle, ellipseout, triangleout/otriangle, and polyout/opoly; it defaults to the existing 1-pixel outline and must be greater than 0 and at most 128. For outline primitives the color stays before the optional thickness; for polyout the thickness follows the final color. Named outline parts expose `.thickness` for reading and editing. Thick outlines composite each covered pixel at most once per primitive call, including at corners, joins, and self-crossings. bezier_curve is a quadratic curve with one control point; anti_bezier_curve is its antialiased version. Point tuple coordinates are accepted for line and curve calls. Brushes are values created with brush(type,color[,size[,opacity]]); size defaults to 1 pixel and opacity to 1.0, with ranges greater than 0 through 128 and 0–1. Use PAINT, AIRBRUSH, MARKER, or DRY_BRUSH. stroke accepts 1–256 point tuples or scalar coordinate pairs and requires the brush value last, e.g. stroke((8,8),brush(PAINT,ROSE,4,0.85)) for a single dab or stroke((8,8),(18,5),(31,16),brush(PAINT,ROSE,4,0.85)) for a path. A brush(...) value is valid ONLY as the final argument of stroke(...); never pass brushes to line, anti_line, bezier_curve/becur, anti_bezier_curve/antbecur, or other color/thickness primitives. Those primitives take a color and optional numeric thickness. DRY_BRUSH makes deterministic bristle gaps. A stroke composites each pixel once, including at self-crossings; separate calls still blend in source order. Global primitive antialiasing: `antialias(true)` or `antialias(false)` may be declared once at the top level only; the default is `false`. When enabled, rect/bar/box, line/anti_line, quadratic Bézier, circle/circleout, ellipse/ellipseout, triangle/triangleout, and poly/polyout use fractional coordinates and subpixel edge coverage (4×4 samples per output pixel). Coverage is composited once per primitive pixel with the paint alpha. Pixel/fill/sprite, brush, gradrect/ditherrect, and text paths remain specialized and are not changed by this switch; text uses `text_mode`, transformed rasters use `sample`.
+Use lowercase calls with comma-separated arguments: pixel(x,y,c), fill(x,y,c), rect(x,y,w,h,c), bar(x,base,w,h,c), box(x,y,w,h,c[,thickness]), orect(x,y,w,h,c[,thickness]), line(x1,y1,x2,y2,c[,thickness]), anti_line(x1,y1,x2,y2,c[,thickness]), antline (alias for anti_line), bezier_curve(x0,y0,cx,cy,x1,y1,c[,thickness]), becur (alias for bezier_curve), anti_bezier_curve(x0,y0,cx,cy,x1,y1,c[,thickness]), antbecur (alias for anti_bezier_curve), stroke(point1,...,brushValue), text(x,y,string,size,color[,BITMAP|SMOOTH]), mtext(x,y,string,size,color,width[,wrap[,align[,line_height]]]), circle(x,y,r,c), circleout(x,y,r,c[,thickness]), ocircle(x,y,r,c[,thickness]), ellipse(x,y,rx,ry,c), ellipseout(x,y,rx,ry,c[,thickness]), triangle(x1,y1,x2,y2,x3,y3,c), triangleout(x1,y1,x2,y2,x3,y3,c[,thickness]), otriangle(x1,y1,x2,y2,x3,y3,c[,thickness]), poly(x1,y1,x2,y2,x3,y3,...,c), polyout(x1,y1,x2,y2,x3,y3,...,c[,thickness]), opoly(x1,y1,x2,y2,x3,y3,...,c[,thickness]), gradrect(x,y,w,h,c1,c2,H|V), ditherrect(x,y,w,h,c1,c2,pattern,coverage), bbox(x,y,obj(args...),outlineColor), bbox(point,obj(args...),outlineColor), or bbox(handle,outlineColor). `gradrect` requires exactly 7 arguments and an explicit H or V direction; there is no default. `ditherrect` requires exactly 8 arguments, including both pattern and coverage; there are no defaults. Coverage is a 0–1 proportion, independent of export scale. Bbox coordinate/object forms center the object bounds on the supplied point; `bbox(handle,color)` draws around the handle's exact stored raster bounds and accepts an assigned `ins`/`instance` or saved object draw result. The color argument is an outline color value, not a boolean. Aliases: orect = box, ocircle = circleout, otriangle = triangleout, opoly = polyout. Outline-only forms are box/orect, circleout/ocircle, ellipseout, triangleout/otriangle, and polyout/opoly; they do not fill the interior. poly and polyout require 3 to 64 vertices, written as x,y coordinate pairs followed by one final color argument (7 to 129 base arguments; odd count). poly accepts only that color; polyout may add one optional numeric thickness after the color (8 to 130 total arguments; even count when supplied). poly fills using the even-odd rule and supports concave/self-intersecting shapes; polyout draws only the closed boundary. triangle takes exactly three explicit vertices and one color (7 arguments); triangleout/otriangle draw its closed outline. Every primitive must cover/write each pixel at most once per call: do not triangulate a polygon into overlapping pieces and do not redraw shared vertices/edges with translucent colors. Anti-aliased line and quadratic Bézier strokes accumulate one coverage value per pixel across the entire path, then composite once; overlapping samples and joins within one call must not repeatedly darken translucent paint. Optional final thickness applies to line, anti_line, bezier_curve, anti_bezier_curve, box/orect, circleout/ocircle, ellipseout, triangleout/otriangle, and polyout/opoly; it defaults to the existing 1-pixel outline and must be greater than 0 and at most 128. For outline primitives the color stays before the optional thickness; for polyout the thickness follows the final color. Named outline parts expose `.thickness` for reading and editing. Thick outlines composite each covered pixel at most once per primitive call, including at corners, joins, and self-crossings. bezier_curve is a quadratic curve with one control point; anti_bezier_curve is its antialiased version. Point tuple coordinates are accepted for line and curve calls. Brushes are values created with brush(type,color[,size[,opacity]]); size defaults to 1 pixel and opacity to 1.0, with ranges greater than 0 through 128 and 0–1. Use PAINT, AIRBRUSH, MARKER, or DRY_BRUSH. stroke accepts 1–256 point tuples or scalar coordinate pairs and requires the brush value last, e.g. stroke((8,8),brush(PAINT,ROSE,4,0.85)) for a single dab or stroke((8,8),(18,5),(31,16),brush(PAINT,ROSE,4,0.85)) for a path. A brush(...) value is valid ONLY as the final argument of stroke(...); never pass brushes to line, anti_line, bezier_curve/becur, anti_bezier_curve/antbecur, or other color/thickness primitives. Those primitives take a color and optional numeric thickness. DRY_BRUSH makes deterministic bristle gaps. A stroke composites each pixel once, including at self-crossings; separate calls still blend in source order. Global primitive antialiasing: `antialias(true)` or `antialias(false)` may be declared once at the top level only; the default is `false`. When enabled, rect/bar/box, line/anti_line, quadratic Bézier, circle/circleout, ellipse/ellipseout, triangle/triangleout, and poly/polyout use fractional coordinates and subpixel edge coverage (4×4 samples per output pixel). Coverage is composited once per primitive pixel with the paint alpha. Pixel uses fractional 1×1 rectangle coverage in AA mode; integer pixels remain solid logical cells. Fill, brush, gradrect/ditherrect, and text retain their specialized paths; text uses `text_mode`, transformed rasters use `sample`. With AA enabled, separate adjacent opaque primitives (especially rect against poly/triangle) may reveal thin seams even at integer coordinates: cell and vertex boundaries differ and partial edge coverage is composited independently. For solid joined shapes, draw an opaque backing silhouette or overlap the rear face by roughly 1–2 logical pixels beneath the front face, then draw the front face over it. Preserve intentional gaps and avoid overlapping translucent fills merely to hide seams. Example: `poly(w-1,0,w+side,4,w+side,h,w-1,h,DARK); rect(0,0,w,h,FRONT)` (declare colors and dimensions first).
 
 BBOX outlines visible raster bounds for debugging.
 
@@ -5145,12 +5147,50 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
           // Keep path caps centered within the enlarged final pixel at export edges.
           const scale = this.renderScale;
           const scaled = value * scale;
-          if (scale <= 1) return scaled;
+          if (scale <= 1 || this.antialiasEnabled) return scaled;
           const logicalLimit = (axis === 'x' ? this.width : this.height) / scale - 1;
           const epsilon = Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(logicalLimit)) * 8;
           return Math.abs(value - logicalLimit) <= epsilon
             ? scaled + (scale - 1) * 0.5
             : scaled;
+        }
+
+        logicalCenterOffset() {
+          return this.antialiasEnabled ? (this.renderScale-1)/2 : 0;
+        }
+
+        pointToLogical(point) {
+          if (!point?.__pixelDslPoint) return point;
+          return {
+            __pixelDslPoint: true,
+            x: point.x / this.renderScale,
+            y: point.y / this.renderScale
+          };
+        }
+
+        drawBBoxOutline(left, top, width, height, color) {
+          const stroke = this.renderScale;
+          left=Math.round(left); top=Math.round(top);
+          const right=left+width, bottom=top+height;
+          const paint=this.resolvePaint(color);
+          if (!paint) return;
+          const x0=Math.max(0,left), x1=Math.min(this.width,right);
+          const y0=Math.max(0,top), y1=Math.min(this.height,bottom);
+          for (let y=y0;y<y1;y++) {
+            const row=this.grid[y];
+            const full=y<top+stroke||y>=bottom-stroke;
+            const band=(a,b)=>{
+              if (a>=b) return;
+              if (paint.source.a>=1) row.fill(paint.canonical,a,b);
+              else for (let x=a;x<b;x++) this.setPixelResolved(x,y,paint.canonical,paint.source);
+            };
+            if (full) band(x0,x1);
+            else {
+              const edge=Math.min(x1,left+stroke);
+              band(x0,edge);
+              band(Math.max(x0,edge,right-stroke),x1);
+            }
+          }
         }
 
         floodFill(x, y, color) {
@@ -5686,14 +5726,14 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                                 const dx = values.length ? number(values[0]) : 0, dy = values.length > 1 ? number(values[1]) : 0;
                                 const [x, y] = this.anchorPoint(this.canvasWidth ?? this.width, this.canvasHeight ?? this.height, lower);
                                 const offset = localOffset(scope);
-                                return { __pixelDslPoint: true, x: x + dx * this.renderScale - (offset?.x ?? 0), y: y + dy * this.renderScale - (offset?.y ?? 0) };
+                                return { __pixelDslPoint: true, x: x + dx * this.renderScale - (offset?.x ?? 0) - this.logicalCenterOffset(), y: y + dy * this.renderScale - (offset?.y ?? 0) - this.logicalCenterOffset() };
                             }
                             if (value?.__pixelDslHandle === true && anchorNames.has(lower)) {
                                 if (values.length > 2) throw new Error(`Anchor '${property}' accepts at most two offsets.`);
                                 const dx = values.length ? number(values[0]) : 0, dy = values.length > 1 ? number(values[1]) : 0;
                                 const [x, y] = this.anchorPointForHandle(value, lower);
                                 const offset = value.__pixelDslVirtualHandle || value.__pixelDslMathPart ? null : localOffset(scope);
-                                return { __pixelDslPoint: true, x: value.left + x + dx * this.renderScale - (offset?.x ?? 0), y: value.top + y + dy * this.renderScale - (offset?.y ?? 0) };
+                                return { __pixelDslPoint: true, x: value.left + x + dx * this.renderScale - (offset?.x ?? 0) - this.logicalCenterOffset(), y: value.top + y + dy * this.renderScale - (offset?.y ?? 0) - this.logicalCenterOffset() };
                             }
                             return this.modernArrayMethod(value, property, values);
                         };
@@ -5706,7 +5746,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                             if (typeof value === 'string' && value.toLowerCase() === 'grid' && anchorNames.has(lower)) {
                                 const [x, y] = this.anchorPoint(this.canvasWidth ?? this.width, this.canvasHeight ?? this.height, lower);
                                 const offset = localOffset(scope);
-                                return { __pixelDslPoint: true, x: x - (offset?.x ?? 0), y: y - (offset?.y ?? 0) };
+                                return { __pixelDslPoint: true, x: x - (offset?.x ?? 0) - this.logicalCenterOffset(), y: y - (offset?.y ?? 0) - this.logicalCenterOffset() };
                             }
                             if (inMath && value?.__pixelDslHandle === true && value.part) {
                                 if (value.instanceData) this.refreshModernInstance(value.instanceData);
@@ -5717,7 +5757,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                             if (value?.__pixelDslHandle === true && anchorNames.has(lower)) {
                                 const [x, y] = this.anchorPointForHandle(value, lower);
                                 const offset = value.__pixelDslVirtualHandle ? null : localOffset(scope);
-                                return { __pixelDslPoint: true, x: value.left + x - (offset?.x ?? 0), y: value.top + y - (offset?.y ?? 0) };
+                                return { __pixelDslPoint: true, x: value.left + x - (offset?.x ?? 0) - this.logicalCenterOffset(), y: value.top + y - (offset?.y ?? 0) - this.logicalCenterOffset() };
                             }
                             if (lower === 'size' && Array.isArray(value)) return value.length;
                             throw new Error(`Unknown array property '${property}'`);
@@ -5911,7 +5951,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
           if (width > this.maxRasterDimension || height > this.maxRasterDimension || width * height > this.maxPrimitivePixels)
             throw new Error('rectangle dimensions exceed the drawing work limit.');
 
-          const halfPixel = 0.5 * this.renderScale;
+          const halfPixel = 0.5;
           const left = x - halfPixel, top = y - halfPixel;
           const right = x + width - halfPixel, bottom = y + height - halfPixel;
           const firstX = Math.max(0, Math.floor(left + 0.5));
@@ -8301,7 +8341,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
         anchorPoint(width, height, anchor) {
         const a = String(anchor || 'center').toLowerCase().replace(/-/g, '_');
-        const left = 0, right = width - 1, top = 0, bottom = height - 1;
+        const insetX=Math.min(this.logicalCenterOffset(),(width-1)/2), insetY=Math.min(this.logicalCenterOffset(),(height-1)/2);
+        const left = insetX, right = width - 1 - insetX, top = insetY, bottom = height - 1 - insetY;
         const cx = (width - 1) / 2, cy = (height - 1) / 2;
         const aliases = { c:'center', t:'top', b:'bottom', l:'left', r:'right', top_left:'tl', top_right:'tr', bottom_left:'bl', bottom_right:'br' };
         const normalized = aliases[a] || a;
@@ -8317,7 +8358,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const frame = raster.anchorFrame;
             const aliases = {c:'center',t:'top',b:'bottom',l:'left',r:'right',top_left:'tl',top_right:'tr',bottom_left:'bl',bottom_right:'br'};
             const side = aliases[String(anchor || 'center').toLowerCase().replace(/-/g,'_')] || String(anchor || 'center').toLowerCase();
-            const left=frame.x, top=frame.y, right=left+frame.width-1, bottom=top+frame.height-1;
+            const ix=Math.min(this.logicalCenterOffset(),(frame.width-1)/2), iy=Math.min(this.logicalCenterOffset(),(frame.height-1)/2);
+            const left=frame.x+ix, top=frame.y+iy, right=frame.x+frame.width-1-ix, bottom=frame.y+frame.height-1-iy;
             const cx=(left+right)/2, cy=(top+bottom)/2;
             const points={center:[cx,cy],top:[cx,top],bottom:[cx,bottom],left:[left,cy],right:[right,cy],tl:[left,top],tr:[right,top],bl:[left,bottom],br:[right,bottom]};
             return points[side] || points.center;
@@ -9541,8 +9583,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     top = instanceData.originY + (raster.originY ?? raw.originY ?? 0);
                 } else {
                     const [ax, ay] = this.anchorPointForRaster(raster, anchor);
-                    left = instanceData.originX - ax - (instanceData.anchorDx || 0);
-                    top = instanceData.originY - ay - (instanceData.anchorDy || 0);
+                    left = instanceData.originX + this.logicalCenterOffset() - ax - (instanceData.anchorDx || 0);
+                    top = instanceData.originY + this.logicalCenterOffset() - ay - (instanceData.anchorDy || 0);
                 }
                 const handle = instanceData.handle;
                 if (handle) {
@@ -9595,7 +9637,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 const anchors = new Set(['center','c','top','t','bottom','b','left','l','right','r','tl','tr','bl','br','top_left','top_right','bottom_left','bottom_right']);
                 if (anchors.has(name)) {
                     const [ax, ay] = this.anchorPoint(part.width || 1, part.height || 1, name === 'r' ? 'right' : name);
-                    return { __pixelDslPoint: true, x: (part.left || 0) + ax, y: (part.top || 0) + ay };
+                    return { __pixelDslPoint: true, x: (part.left || 0) + ax - this.logicalCenterOffset(), y: (part.top || 0) + ay - this.logicalCenterOffset() };
                 }
                 throw new Error(`Object part has no child or property '.${member}'.`);
             }
@@ -9660,7 +9702,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 const isCircle = ['circle','circleout'].includes(shape);
                 if (!(name === 'r' && isCircle)) {
                     const [ax, ay] = this.anchorPoint(part.width || 1, part.height || 1, name === 'r' ? 'right' : name);
-                    return { __pixelDslPoint: true, x: part.left + ax, y: part.top + ay };
+                    return { __pixelDslPoint: true, x: part.left + ax - this.logicalCenterOffset(), y: part.top + ay - this.logicalCenterOffset() };
                 }
             }
             throw new Error(`Primitive '${shape}' has no property '.${member}'.`);
@@ -9761,22 +9803,26 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 return;
             }
             let value;
+            let renderPointValue = null;
             if (this.modernCoordinatePoint(raw, scope, this.instances, 0, 0)) {
                 const point = this.modernCoordinatePoint(raw, scope, this.instances, 0, 0);
-                value = { __pixelDslPoint: true, x: point.x, y: point.y };
+                renderPointValue = { __pixelDslPoint: true, x: point.x, y: point.y };
+                value = this.pointToLogical(renderPointValue);
             } else {
                 value = this.modernEval(raw, scope);
             }
             if (parent === data.scene && final === 'xy') {
-                if (!value?.__pixelDslPoint) throw new Error('Instance .xy expects a point value.');
-                data.originX = value.x; data.originY = value.y; data.dirty = true; return;
+                const targetPoint = renderPointValue || value;
+                if (!targetPoint?.__pixelDslPoint) throw new Error('Instance .xy expects a point value.');
+                data.originX = targetPoint.x; data.originY = targetPoint.y; data.dirty = true; return;
             }
             if (parent.kind === 'object' && final === 'xy') {
                 if (!value?.__pixelDslPoint) throw new Error('Nested object .xy expects a point value.');
                 const override = data.overrides[partPath] || { properties: Object.create(null) };
                 override.properties.xy = value;
                 data.overrides[partPath] = override;
-                parent.placement = { x: value.x, y: value.y };
+                const previewPoint = renderPointValue || { __pixelDslPoint: true, x: value.x * this.renderScale, y: value.y * this.renderScale };
+                parent.placement = { x: previewPoint.x, y: previewPoint.y };
                 parent.hasPlacement = true;
                 data.dirty = true;
                 return;
@@ -9787,7 +9833,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const override = data.overrides[partPath] || { properties: Object.create(null) };
             override.properties[final] = value;
             data.overrides[partPath] = override;
-            this.applyModernPrimitiveProperty(parent, final, value);
+            this.applyModernPrimitiveProperty(parent, final, renderPointValue || value);
             data.dirty = true;
         }
 
@@ -9979,8 +10025,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     ...source,
                     __pixelDslHandle: true,
                     __pixelDslVirtualHandle: true,
-                    left: x - ax,
-                    top: y - ay,
+                    left: x + this.logicalCenterOffset() - ax,
+                    top: y + this.logicalCenterOffset() - ay,
                     width: source.width,
                     height: source.height,
                     originX: x,
@@ -10200,7 +10246,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
             if (owner.toLowerCase() === 'grid') {
                 const [ax, ay] = this.anchorPoint(this.canvasWidth, this.canvasHeight, side);
-                return { x: ax + dx - offsetX, y: ay + dy - offsetY };
+                return { x: ax + dx - offsetX - this.logicalCenterOffset(), y: ay + dy - offsetY - this.logicalCenterOffset() };
             }
 
             const scopedHandle = scope?.[owner];
@@ -10211,7 +10257,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const [ax, ay] = this.anchorPointForHandle(handle, side);
             const localOffsetX = handle.__pixelDslVirtualHandle ? 0 : offsetX;
             const localOffsetY = handle.__pixelDslVirtualHandle ? 0 : offsetY;
-            return { x: handle.left + ax + dx - localOffsetX, y: handle.top + ay + dy - localOffsetY };
+            return { x: handle.left + ax + dx - localOffsetX - this.logicalCenterOffset(), y: handle.top + ay + dy - localOffsetY - this.logicalCenterOffset() };
         }
 
         modernExpandCoordinateArgs(name, args, scope = {}, handles = this.instances, offsetX = 0, offsetY = 0) {
@@ -10544,10 +10590,10 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 if (![dx, dy].every(Number.isFinite)) return { error: 'Attachment offsets must resolve to finite numbers.' };
                 const localOffsetX = handle.__pixelDslVirtualHandle ? 0 : offsetX;
                 const localOffsetY = handle.__pixelDslVirtualHandle ? 0 : offsetY;
-                referenceX = (handle.left - localOffsetX) + tx + dx;
-                referenceY = (handle.top - localOffsetY) + ty + dy;
-                left = referenceX - sx - sourceDx;
-                top = referenceY - sy - sourceDy;
+                referenceX = (handle.left - localOffsetX) + tx + dx - this.logicalCenterOffset();
+                referenceY = (handle.top - localOffsetY) + ty + dy - this.logicalCenterOffset();
+                left = referenceX + this.logicalCenterOffset() - sx - sourceDx;
+                top = referenceY + this.logicalCenterOffset() - sy - sourceDy;
             } else {
                 let x, y;
                 if (target.kind === 'pointVar') {
@@ -10559,16 +10605,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (!point) return { error: `Draw target '${target.expression}' must resolve to a coordinate point.` };
                     x = point.x; y = point.y;
                 } else if (target.kind === 'grid') {
-                    const side=target.side;
-                    const centerX=(this.canvasWidth-1)/2,centerY=(this.canvasHeight-1)/2;
-                    const gridX=side==='left'||side==='l'||side==='tl'||side==='top_left'||side==='bl'||side==='bottom_left'
-                        ? 0 : side==='right'||side==='r'||side==='tr'||side==='top_right'||side==='br'||side==='bottom_right'
-                            ? this.canvasWidth-1 : centerX;
-                    const gridY=side==='top'||side==='t'||side==='tl'||side==='top_left'||side==='tr'||side==='top_right'
-                        ? 0 : side==='bottom'||side==='b'||side==='bl'||side==='bottom_left'||side==='br'||side==='bottom_right'
-                            ? this.canvasHeight-1 : centerY;
-                    x=gridX+this.modernNumber(target.dx,scope)*this.renderScale-offsetX;
-                    y=gridY+this.modernNumber(target.dy,scope)*this.renderScale-offsetY;
+                    const [gridX,gridY]=this.anchorPoint(this.canvasWidth,this.canvasHeight,target.side);
+                    x=gridX+this.modernNumber(target.dx,scope)*this.renderScale-offsetX-this.logicalCenterOffset();
+                    y=gridY+this.modernNumber(target.dy,scope)*this.renderScale-offsetY-this.logicalCenterOffset();
                 } else {
                     x = this.modernNumber(target.x, scope) * this.renderScale;
                     y = this.modernNumber(target.y, scope) * this.renderScale;
@@ -10582,7 +10621,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     // The shape modifier selects the source point; its offsets move that
                     // point before it is matched to the coordinate/grid target.
                     const [sx,sy] = this.anchorPointForRaster(transformed, sourceAnchor);
-                    left = x - sourceDx - sx; top = y - sourceDy - sy;
+                    left = x + this.logicalCenterOffset() - sourceDx - sx; top = y + this.logicalCenterOffset() - sourceDy - sy;
                 }
             }
             if (node.applyTransform) {
@@ -10630,21 +10669,15 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (!point) return {error:`Draw target '${target.expression}' must resolve to a coordinate point.`};
                     referenceX=point.x; referenceY=point.y;
                 } else if (target.kind==='grid') {
-                    const side=target.side,centerX=(this.canvasWidth-1)/2,centerY=(this.canvasHeight-1)/2;
-                    const gridX=side==='left'||side==='l'||side==='tl'||side==='top_left'||side==='bl'||side==='bottom_left'
-                        ? 0 : side==='right'||side==='r'||side==='tr'||side==='top_right'||side==='br'||side==='bottom_right'
-                            ? this.canvasWidth-1 : centerX;
-                    const gridY=side==='top'||side==='t'||side==='tl'||side==='top_left'||side==='tr'||side==='top_right'
-                        ? 0 : side==='bottom'||side==='b'||side==='bl'||side==='bottom_left'||side==='br'||side==='bottom_right'
-                            ? this.canvasHeight-1 : centerY;
-                    referenceX=gridX+this.modernNumber(target.dx??'0',scope)*this.renderScale;
-                    referenceY=gridY+this.modernNumber(target.dy??'0',scope)*this.renderScale;
+                    const [gridX,gridY]=this.anchorPoint(this.canvasWidth,this.canvasHeight,target.side);
+                    referenceX=gridX+this.modernNumber(target.dx??'0',scope)*this.renderScale-this.logicalCenterOffset();
+                    referenceY=gridY+this.modernNumber(target.dy??'0',scope)*this.renderScale-this.logicalCenterOffset();
                 } else if (target.kind==='attach') {
                     const attached=handles?.[target.handle]||scope[target.handle];
                     if (!attached) return {error:`Unknown drawing handle '${target.handle}'. Draw it first and assign it to a variable.`};
                     const point=this.anchorPointForHandle(attached,target.side);
-                    referenceX=attached.left+point[0]+this.modernNumber(target.dx??'0',scope)*this.renderScale;
-                    referenceY=attached.top+point[1]+this.modernNumber(target.dy??'0',scope)*this.renderScale;
+                    referenceX=attached.left+point[0]+this.modernNumber(target.dx??'0',scope)*this.renderScale-this.logicalCenterOffset();
+                    referenceY=attached.top+point[1]+this.modernNumber(target.dy??'0',scope)*this.renderScale-this.logicalCenterOffset();
                 }
             }
             if(node.applyTransform) {
@@ -10669,8 +10702,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 top=referenceY+(transformed.originY??0);
             } else {
                 const [ax,ay]=this.anchorPointForRaster(transformed,anchor);
-                left=referenceX-ax-anchorDx;
-                top=referenceY-ay-anchorDy;
+                left=referenceX+this.logicalCenterOffset()-ax-anchorDx;
+                top=referenceY+this.logicalCenterOffset()-ay-anchorDy;
             }
             if (![left,top,referenceX,referenceY].every(Number.isFinite) ||
                 Math.max(Math.abs(left),Math.abs(top),Math.abs(referenceX),Math.abs(referenceY))>this.maxCoordinateMagnitude)
@@ -10690,8 +10723,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 brush = { ...brush, size: brush.size * this.renderScale };
                 const points = [];
                 for (let i = 0; i < coordinateCount; i += 2) {
-                    const px = this.scaleGeometryCoordinate(this.modernNumber(args[i], scope), 'x');
-                    const py = this.scaleGeometryCoordinate(this.modernNumber(args[i + 1], scope), 'y');
+                    const px = this.scaleGeometryCoordinate(this.modernNumber(args[i], scope), 'x')+this.logicalCenterOffset();
+                    const py = this.scaleGeometryCoordinate(this.modernNumber(args[i + 1], scope), 'y')+this.logicalCenterOffset();
                     if (![px, py].every(Number.isFinite) || Math.max(Math.abs(px), Math.abs(py)) > this.maxCoordinateMagnitude) return;
                     points.push([px, py]);
                 }
@@ -10758,21 +10791,29 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     : rawValue * this.renderScale;
             }
             if (indexes.some(index => !Number.isFinite(values[index]))) return;
+            if (this.antialiasEnabled && ['circle','circleout','ellipse','ellipseout','line','anti_line','bezier_curve','anti_bezier_curve','triangle','triangleout','poly','polyout'].includes(name)) {
+                for (const index of (pointIndexes.size ? pointIndexes : [0,1])) values[index]+=this.logicalCenterOffset();
+            }
             const x=values[0], y=values[1], a=values[2], b=values[3];
             let left=x, top=y, right=x, bottom=y;
             if (name === 'pixel' || name === 'fill') {
                 const centerX=Math.round(x/this.renderScale)*this.renderScale;
                 const centerY=Math.round(y/this.renderScale)*this.renderScale;
-                const px=name==='pixel'&&this.antialiasEnabled?Math.round(centerX-0.5*this.renderScale):centerX;
-                const py=name==='pixel'&&this.antialiasEnabled?Math.round(centerY-0.5*this.renderScale):centerY;
-                include(px,py,name==='pixel'?px+this.renderScale-1:px,name==='pixel'?py+this.renderScale-1:py);
+                if (name==='pixel' && this.antialiasEnabled) {
+                    left=Math.floor(x); top=Math.floor(y);
+                    right=Math.ceil(x+this.renderScale)-1; bottom=Math.ceil(y+this.renderScale)-1;
+                } else {
+                    left=centerX; top=centerY;
+                    right=left+(name==='pixel'?this.renderScale-1:0);
+                    bottom=top+(name==='pixel'?this.renderScale-1:0);
+                }
+                include(left,top,right,bottom);
             } else if (['rect','box','bar','gradrect','ditherrect'].includes(name)) {
                 const logicalRect=['gradrect','ditherrect'].includes(name);
                 const logicalAA = this.antialiasEnabled && ['rect','box','bar'].includes(name);
                 const centerX=logicalRect?Math.round(x/this.renderScale)*this.renderScale:x;
                 const centerY=logicalRect?Math.round(y/this.renderScale)*this.renderScale:y;
-                const leftX=logicalRect&&this.antialiasEnabled?Math.round(centerX-0.5*this.renderScale):logicalRect?centerX:x;
-                const topY=logicalRect&&this.antialiasEnabled?Math.round(centerY-0.5*this.renderScale):logicalRect?centerY:y;
+                const leftX=centerX, topY=centerY;
                 const w = logicalRect
                     ? Math.max(1,Math.round(a/this.renderScale))*this.renderScale
                     : logicalAA ? Math.max(this.renderScale,a) : Math.max(1,Math.round(a));
@@ -10780,7 +10821,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     ? Math.max(1,Math.round(b/this.renderScale))*this.renderScale
                     : logicalAA ? Math.max(this.renderScale,b) : Math.max(1,Math.round(b));
                 left=leftX;
-                top = name === 'bar' ? topY - h + 1 : topY;
+                top = name === 'bar' ? topY - h + (logicalAA?this.renderScale:1) : topY;
                 right=leftX+w-1; bottom=top+h-1; include(left,top,right,bottom);
             } else if (name === 'line' || name === 'anti_line') {
                 left=Math.min(values[0],values[2]); top=Math.min(values[1],values[3]); right=Math.max(values[0],values[2]); bottom=Math.max(values[1],values[3]);
@@ -10806,10 +10847,10 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 let minX, minY, maxX, maxY, pad = 0;
                 if (['rect','box','bar'].includes(name)) {
                     const x=values[0], baseY=values[1], w=Math.max(this.renderScale,values[2]), h=Math.max(this.renderScale,values[3]);
-                    const y=name==='bar'?baseY-h+1:baseY;
-                    const halfPixel=0.5*this.renderScale;
+                    const y=name==='bar'?baseY-h+this.renderScale:baseY;
+                    const halfPixel=0.5;
                     minX=x-halfPixel; maxX=x+w-halfPixel; minY=y-halfPixel; maxY=y+h-halfPixel;
-                    if (name==='box') pad=0.5*this.renderScale;
+                    
                 } else if (name==='circle' || name==='circleout') {
                     const r=Math.max(this.renderScale,values[2]); minX=values[0]-r; maxX=values[0]+r; minY=values[1]-r; maxY=values[1]+r;
                     if (name==='circleout') pad=0.5*this.renderScale;
@@ -10820,11 +10861,11 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 } else if (name==='line' || name==='anti_line') {
                     const xs=[values[0],values[2]], ys=[values[1],values[3]];
                     minX=Math.min(...xs); maxX=Math.max(...xs); minY=Math.min(...ys); maxY=Math.max(...ys);
-                    pad=(Number(args[5]??1)*this.renderScale)*0.5+0.5;
+                    pad=((args.length>5?this.modernNumber(args[5],scope):1)*this.renderScale)*0.5+0.5;
                 } else if (name==='bezier_curve' || name==='anti_bezier_curve') {
                     const xs=[values[0],values[2],values[4]], ys=[values[1],values[3],values[5]];
                     minX=Math.min(...xs); maxX=Math.max(...xs); minY=Math.min(...ys); maxY=Math.max(...ys);
-                    pad=(Number(args[7]??1)*this.renderScale)*0.5+0.5;
+                    pad=((args.length>7?this.modernNumber(args[7],scope):1)*this.renderScale)*0.5+0.5;
                 } else {
                     const coords=[];
                     const coordinateCount=this.primitiveColorIndex(name,args.length);
@@ -11019,8 +11060,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         data.raster=this.transformForDrawMatrix(data.rawRaster,matrix,step.sampling||prior.samplingOverride||this.samplingMode);
                         const anchor=data.anchor || 'center';
                         const [ax,ay]=anchor==='local'?[data.raster.originX ?? 0,data.raster.originY ?? 0]:this.anchorPointForRaster(data.raster,anchor);
-                        const left=anchor==='local'?data.originX+ax:data.originX-ax-(data.anchorDx || 0);
-                        const top=anchor==='local'?data.originY+ay:data.originY-ay-(data.anchorDy || 0);
+                        const left=anchor==='local'?data.originX+ax:data.originX+this.logicalCenterOffset()-ax-(data.anchorDx || 0);
+                        const top=anchor==='local'?data.originY+ay:data.originY+this.logicalCenterOffset()-ay-(data.anchorDy || 0);
                         const handle={...previous,left,top,width:data.raster.width,height:data.raster.height,originX:data.originX,originY:data.originY,raster:data.raster,part:data.scene,instanceData:data};
                         data.handle=handle; scope[node.name]=handle; handles[node.name]=handle;
                         continue;
@@ -11041,7 +11082,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         const object=this.getPlacementRaster(source);
                         const point=node.point ? this.modernCoordinatePoint(node.point,scope,handles,0,0,0,()=>{}) : null;
                         const x=point?.x ?? this.modernNumber(node.x,scope)*this.renderScale, y=point?.y ?? this.modernNumber(node.y,scope)*this.renderScale;
-                        include(x-(object.width-1)/2,y-(object.height-1)/2,x+(object.width-1)/2,y+(object.height-1)/2); continue;
+                        const c=this.logicalCenterOffset();
+                        include(x+c-(object.width-1)/2,y+c-(object.height-1)/2,x+c+(object.width-1)/2,y+c+(object.height-1)/2); continue;
                     }
                     if (node.type==='bboxHandle') {
                         const handle=scope[node.handle] || handles?.[node.handle];
@@ -11061,10 +11103,10 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         else if (node.operation==='mirror_h') object=this.transformRaster(object.pixels,0,true,false);
                         else if (node.operation==='mirror_v') object=this.transformRaster(object.pixels,0,false,true);
                         const width=object.width??object.pixels?.[0]?.length??1,height=object.height??object.pixels?.length??1;
-                        const pos=this.anchoredPosition(x,y,width,height,'center');
+                        const pos=this.anchoredPosition(x+this.logicalCenterOffset(),y+this.logicalCenterOffset(),width,height,'center');
                         include(pos.left,pos.top,pos.left+width-1,pos.top+height-1);
-                        if(node.operation==='symmetry_x') { const cx=this.modernNumber(prefix[2],scope)*this.renderScale; const lx=Math.round(2*cx-(pos.left+width-1)); include(lx,pos.top,lx+width-1,pos.top+height-1); }
-                        if(node.operation==='symmetry_y') { const cy=this.modernNumber(prefix[2],scope)*this.renderScale; const ty=Math.round(2*cy-(pos.top+height-1)); include(pos.left,ty,pos.left+width-1,ty+height-1); }
+                        if(node.operation==='symmetry_x') { const cx=this.modernNumber(prefix[2],scope)*this.renderScale+this.logicalCenterOffset(); const lx=Math.round(2*cx-(pos.left+width-1)); include(lx,pos.top,lx+width-1,pos.top+height-1); }
+                        if(node.operation==='symmetry_y') { const cy=this.modernNumber(prefix[2],scope)*this.renderScale+this.logicalCenterOffset(); const ty=Math.round(2*cy-(pos.top+height-1)); include(pos.left,ty,pos.left+width-1,ty+height-1); }
                     }
                 }
             };
@@ -11847,7 +11889,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 coordinates = editablePart.args.slice(0, -1).map(Number);
                 const logicalBrush = this.modernBrushValue(editablePart.args[editablePart.args.length - 1]);
                 const scaledCoordinates = coordinates.map((value, index) => {
-                    const scaled = this.scaleGeometryCoordinate(value, index % 2 === 0 ? 'x' : 'y');
+                    const scaled = this.scaleGeometryCoordinate(value, index % 2 === 0 ? 'x' : 'y')+this.logicalCenterOffset();
                     return this.antialiasEnabled && this.renderScale > 1 ? scaled : Math.round(scaled);
                 });
                 brush = { ...logicalBrush, size: logicalBrush.size * this.renderScale };
@@ -11908,22 +11950,30 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             }
             const requireCount=(count)=>{ if(values.length!==count) throw new Error(`${name} expects ${count} arguments, got ${values.length}.`); };
             this.validatePrimitiveWork(name, values);
-            const subpixelGeometry = this.antialiasEnabled && ['rect','box','bar','line','anti_line','bezier_curve','anti_bezier_curve',
+            const subpixelGeometry = this.antialiasEnabled && ['pixel','rect','box','bar','line','anti_line','bezier_curve','anti_bezier_curve',
                 'circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout'].includes(name);
-            const logicalPixelPosition = ['pixel','fill','gradrect','ditherrect','text','mtext'].includes(name);
+            if (subpixelGeometry && !['pixel','rect','bar','box'].includes(name)) {
+                offsetX+=this.logicalCenterOffset(); offsetY+=this.logicalCenterOffset();
+            }
+            const logicalPixelPosition = !subpixelGeometry && ['pixel','fill','gradrect','ditherrect','text','mtext'].includes(name);
             const x0=i=>(logicalPixelPosition ? Math.round(values[i] / this.renderScale) * this.renderScale
                 : subpixelGeometry ? values[i] : Math.round(values[i]))+offsetX;
             const y0=i=>(logicalPixelPosition ? Math.round(values[i] / this.renderScale) * this.renderScale
                 : subpixelGeometry ? values[i] : Math.round(values[i]))+offsetY;
             const scaledPixelSize=value=>Math.max(1,Math.round(value / this.renderScale)) * this.renderScale;
-            const logicalCellStart=center=>this.antialiasEnabled?Math.round(center-0.5*this.renderScale):Math.round(center);
+            const logicalCellStart=center=>Math.round(center);
             const outlineThicknessIndex=this.primitiveThicknessIndex(name,values.length);
             const outlineThickness=outlineThicknessIndex>=0?values[outlineThicknessIndex]:null;
             const useThickOutline=this.primitiveHasNonDefaultOutlineThickness(name,values);
             switch(name) {
                 case 'pixel': {
                     requireCount(3);
-                    const px=logicalCellStart(x0(0)),py=logicalCellStart(y0(1)),size=this.renderScale;
+                    const x=x0(0), y=y0(1), size=this.renderScale;
+                    if (subpixelGeometry && (!Number.isInteger(x)||!Number.isInteger(y))) {
+                        this.drawRectangleAntialiased(x,y,size,size,values[2]);
+                        break;
+                    }
+                    const px=logicalCellStart(x),py=logicalCellStart(y);
                     if (size===1) { this.setPixel(px,py,values[2]); break; }
                     const paint=this.resolvePaint(values[2]);
                     if (!paint) break;
@@ -11947,10 +11997,11 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     } else requireCount(5);
                     const w=Math.max(subpixelGeometry?this.renderScale:1,subpixelGeometry?values[2]:scaledPixelSize(values[2]));
                     const h=Math.max(subpixelGeometry?this.renderScale:1,subpixelGeometry?values[3]:scaledPixelSize(values[3]));
-                    const x=x0(0), y=name==='bar'?y0(1)-h+1:y0(1), color=values[4];
+                    const x=x0(0), y=name==='bar'?y0(1)-h+(subpixelGeometry?this.renderScale:1):y0(1), color=values[4];
                     if (name==='box' && useThickOutline) {
                         const inset=subpixelGeometry?this.renderScale:1;
-                        this.drawThickOutline([[x,y],[x+w-inset,y],[x+w-inset,y+h-inset],[x,y+h-inset]],color,outlineThickness,'box');
+                        const center=subpixelGeometry?(this.renderScale-1)/2:0;
+                        this.drawThickOutline([[x+center,y+center],[x+w-inset+center,y+center],[x+w-inset+center,y+h-inset+center],[x+center,y+h-inset+center]],color,outlineThickness,'box');
                     } else if (subpixelGeometry) {
                         this.drawRectangleAntialiased(x,y,w,h,color,name==='box');
                     } else if(name==='box') {
@@ -12167,15 +12218,15 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     Math.ceil(high + pad + 0.5) - 1
                 ];
                 let minX, minY, maxX, maxY, pad = 0;
-                if (['rect','box','bar'].includes(name)) {
+                if (['pixel','rect','box','bar'].includes(name)) {
                     const x=values[0]+offsetX;
                     const baseY=values[1]+offsetY;
-                    const w=Math.max(1,values[2]), h=Math.max(1,values[3]);
-                    const y=name==='bar'?baseY-h+1:baseY;
-                    const halfPixel=0.5*this.renderScale;
+                    const w=name==='pixel'?this.renderScale:Math.max(this.renderScale,values[2]), h=name==='pixel'?this.renderScale:Math.max(this.renderScale,values[3]);
+                    const y=name==='bar'?baseY-h+this.renderScale:baseY;
+                    const halfPixel=0.5;
                     minX=x-halfPixel; maxX=x+w-halfPixel; minY=y-halfPixel; maxY=y+h-halfPixel;
-                    if (name==='box') pad=useThickOutline?outlineThickness*0.5+0.5:0.5*this.renderScale;
-                    if (name==='box'&&useThickOutline) { maxX=x+w-this.renderScale; maxY=y+h-this.renderScale; minX=x; minY=y; }
+                    if (name==='box'&&useThickOutline) pad=outlineThickness*0.5+0.5;
+                    if (name==='box'&&useThickOutline) { const center=(this.renderScale-1)/2; maxX=x+w-this.renderScale+center; maxY=y+h-this.renderScale+center; minX=x+center; minY=y+center; }
                 } else if (name==='circle' || name==='circleout') {
                     const x=values[0]+offsetX, y=values[1]+offsetY, r=Math.max(1,values[2]);
                     minX=x-r; maxX=x+r; minY=y-r; maxY=y+r;
@@ -12373,8 +12424,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 top=data.originY+(data.raster.originY??data.rawRaster.originY??0);
             } else {
                 const [ax,ay]=this.anchorPointForRaster(data.raster,anchor);
-                left=data.originX-ax-(data.anchorDx||0);
-                top=data.originY-ay-(data.anchorDy||0);
+                left=data.originX+this.logicalCenterOffset()-ax-(data.anchorDx||0);
+                top=data.originY+this.logicalCenterOffset()-ay-(data.anchorDy||0);
             }
             const handle={...source,left,top,width:data.raster.width,height:data.raster.height,
                 originX:data.originX,originY:data.originY,raster:data.raster,part:data.scene,instanceData:data};
@@ -12458,15 +12509,15 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             else if(name==='mirror_v') raster=this.transformRaster(raster,0,false,true).pixels;
             else if(name==='multiply') mode='multiply';
             const width=raster[0]?.length||object.width,height=raster.length||object.height;
-            const pos=this.anchoredPosition(x,y,width,height,'center');
+            const pos=this.anchoredPosition(x+this.logicalCenterOffset(),y+this.logicalCenterOffset(),width,height,'center');
             this.compositeRaster(raster,offsetX+pos.left,offsetY+pos.top,mode);
             if(name==='symmetry_x') {
-                const center=this.modernNumber(prefix[2],scope)*this.renderScale;
+                const center=this.modernNumber(prefix[2],scope)*this.renderScale+this.logicalCenterOffset();
                 if (!Number.isFinite(center) || Math.abs(center) > this.maxCoordinateMagnitude) throw new Error('symmetry_x center must be a finite supported coordinate.');
                 const left=Math.round(2*center-(Math.round(pos.left)+width-1));
                 this.compositeRaster(this.transformRaster(object.pixels,0,true,false).pixels,offsetX+left,offsetY+pos.top,'over');
             } else if(name==='symmetry_y') {
-                const center=this.modernNumber(prefix[2],scope)*this.renderScale;
+                const center=this.modernNumber(prefix[2],scope)*this.renderScale+this.logicalCenterOffset();
                 if (!Number.isFinite(center) || Math.abs(center) > this.maxCoordinateMagnitude) throw new Error('symmetry_y center must be a finite supported coordinate.');
                 const top=Math.round(2*center-(Math.round(pos.top)+height-1));
                 this.compositeRaster(this.transformRaster(object.pixels,0,false,true).pixels,offsetX+pos.left,offsetY+top,'over');
@@ -12599,9 +12650,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                             const object=this.getPlacementRaster(source),point=node.point?this.modernCoordinatePoint(node.point,scope,this.instances,offsetX,offsetY,0,()=>{}):null;
                             const x=point?.x??this.modernNumber(node.x,scope)*this.renderScale,y=point?.y??this.modernNumber(node.y,scope)*this.renderScale,color=this.modernColor(node.color,scope);
                             if(!Number.isFinite(x)||!Number.isFinite(y)) throw new Error('bbox coordinates must resolve to finite numbers.');
-                            const left=x-(object.width-1)/2+offsetX,top=y-(object.height-1)/2+offsetY;
-                            for(let dx=0;dx<object.width;dx++){this.setPixel(left+dx,top,color);this.setPixel(left+dx,top+object.height-1,color);}
-                            for(let dy=0;dy<object.height;dy++){this.setPixel(left,top+dy,color);this.setPixel(left+object.width-1,top+dy,color);}break;
+                            const c=this.logicalCenterOffset();
+                            const left=x+c-(object.width-1)/2+offsetX,top=y+c-(object.height-1)/2+offsetY;
+                            this.drawBBoxOutline(left, top, object.width, object.height, color);break;
                         }
                         case 'bboxHandle': {
                             const handle=scope[node.handle] || this.instances?.[node.handle];
@@ -12609,8 +12660,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                             if (!handle?.raster?.pixels || !Number.isFinite(handle.left) || !Number.isFinite(handle.top))
                                 throw new Error(`bbox(${node.handle}, color) needs an existing drawable instance or saved object draw handle.`);
                             const color=this.modernColor(node.color,scope),left=handle.left,top=handle.top;
-                            for(let dx=0;dx<handle.width;dx++){this.setPixel(left+dx,top,color);this.setPixel(left+dx,top+handle.height-1,color);}
-                            for(let dy=0;dy<handle.height;dy++){this.setPixel(left,top+dy,color);this.setPixel(left+handle.width-1,top+dy,color);}break;
+                            this.drawBBoxOutline(left, top, handle.width, handle.height, color);break;
                         }
                         case 'shapeOp': this.executeModernShapeOp(node,offsetX,offsetY,scope);break;
                         case 'mask': {
@@ -14768,12 +14818,25 @@ self.onmessage = ({data}) => {
         const active = isMobileViewport() && accessoryToggle.checked &&
           !editorPane.classList.contains('mobile-hidden') &&
           document.activeElement === codeEditor && vv && Math.abs(vv.scale - 1) < 0.01;
+        const body = document.body;
+        if (!active) {
+          body.style.removeProperty('--editor-keyboard-height');
+          editorPane.classList.remove('keyboard-compact');
+          return;
+        }
+        // Match the visible bottom in both directions; a max-height alone cannot
+        // fill a workspace shortened by mobile browser chrome or viewport lag.
+        const visibleBottom = vv.offsetTop + vv.height;
+        const bodyRect = body.getBoundingClientRect();
         const rect = editorWorkspace.getBoundingClientRect();
-        const visibleHeight = active ? Math.floor(vv.offsetTop + vv.height - rect.top) : rect.height;
-        const clipped = active && visibleHeight < rect.height - 1;
-        if (clipped) editorPane.style.setProperty('--editor-visible-height', `${Math.max(0, visibleHeight)}px`);
-        else editorPane.style.removeProperty('--editor-visible-height');
-        editorPane.classList.toggle('keyboard-compact', !!active && visibleHeight < 180);
+        const visibleHeight = Math.max(0, visibleBottom - rect.top);
+        const height = Math.max(0, Math.floor(visibleBottom - bodyRect.top));
+        if (Number.isFinite(height) && height > 0 && Math.abs(bodyRect.bottom - visibleBottom) >= 1) {
+          const value = `${height}px`;
+          if (body.style.getPropertyValue('--editor-keyboard-height') !== value)
+            body.style.setProperty('--editor-keyboard-height', value);
+        }
+        editorPane.classList.toggle('keyboard-compact', visibleHeight < 180);
       }
       function scheduleEditorKeyboardLayout() {
         if (!accessoryLayoutFrame) accessoryLayoutFrame = requestAnimationFrame(syncEditorKeyboardLayout);
@@ -14785,7 +14848,11 @@ self.onmessage = ({data}) => {
       codeEditor.addEventListener('blur', scheduleEditorKeyboardLayout);
       accessoryToggle.addEventListener('change', scheduleEditorKeyboardLayout);
       tabEditor.addEventListener('click', scheduleEditorKeyboardLayout);
-      tabPreview.addEventListener('click', scheduleEditorKeyboardLayout);
+      tabPreview.addEventListener('click', () => {
+        document.body.style.removeProperty('--editor-keyboard-height');
+        editorPane.classList.remove('keyboard-compact');
+        scheduleEditorKeyboardLayout();
+      });
 
       document.addEventListener('pointerdown', event => {
         if (workspaceMenu.open && !workspaceMenu.contains(event.target)) workspaceMenu.open = false;
