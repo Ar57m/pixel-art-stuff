@@ -1401,6 +1401,7 @@
           <option value="example3">Castle of Quiet Sighs</option>
           <option value="example4">Neon City</option>
           <option value="example5">Starlight Girl</option>
+          <option value="example6">Moon Jellies</option>
         </select>
       </div>
 
@@ -1481,6 +1482,7 @@
             <option value="example3">Castle of Quiet Sighs</option>
             <option value="example4">Neon City</option>
             <option value="example5">Starlight Girl</option>
+          <option value="example6">Moon Jellies</option>
           </select>
 
           <input id="codeFileInput" type="file" accept=".pxd,.pxdsl,.pixeldsl,.txt,.png,.gif,text/plain,image/png,image/gif" style="display:none;">
@@ -1546,6 +1548,10 @@
           <input type="checkbox" id="gridToggle" style="cursor:pointer;">
           Grid
         </label>
+        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:0.75rem; color:var(--text-muted); padding:0 8px; white-space:nowrap;" title="Show a separate 3×3 repeat preview">
+          <input type="checkbox" id="tilePreviewToggle" style="cursor:pointer; accent-color:var(--cyan);">
+          Tiles
+        </label>
     
         
         <div id="pcPreviewControls"
@@ -1584,6 +1590,11 @@
           <canvas id="previewCanvas" aria-label="Pixel art preview"></canvas>
         </div>
         <canvas id="previewOverlayCanvas" aria-hidden="true"></canvas>
+        <div id="tilePreviewLayer" hidden style="touch-action:none; position:absolute; inset:0; z-index:6; background:#020617; display:none; align-items:center; justify-content:center; overflow:hidden;">
+          <div id="tilePreviewChecker" aria-hidden="true" style="position:absolute; pointer-events:none; background:repeating-conic-gradient(#101827 0% 25%, #162033 0% 50%) 0 0 / 12px 12px;"></div>
+          <canvas id="tilePreviewCanvas" width="1" height="1" aria-label="Three by three repeated texture preview" style="image-rendering:pixelated;"></canvas>
+          <span style="position:absolute; bottom:8px; left:8px; color:var(--text-muted); font-size:0.72rem; pointer-events:none;">3×3 · Drag / pinch / scroll · Tap to inspect</span>
+        </div>
         <div id="previewLoadingOverlay" class="hidden" aria-hidden="true">
           <div class="export-loading-card">
             <div class="export-loading-spinner" aria-hidden="true"></div>
@@ -1708,7 +1719,7 @@ obj badge(c) {
     c, c, c
   ]
 }</code>
-</div><article class="cheat-card"><h3>Antialiasing and sampling</h3><p><code>antialias(true)</code> enables global 4×4 subpixel coverage for <code>rect</code>, <code>bar</code>, <code>box</code>, lines and quadratic curves, circles, ellipses, triangles, and polygons. Fractional geometry coordinates are retained while it is enabled. Declare it once at the top level; <code>antialias(false)</code> or omitting the setting keeps the legacy crisp rasterizers (the default). Pixel uses the same fractional 1×1 coverage as rect when AA is enabled. Sprites, gradients, and dithered rectangles retain fractional cell boundaries in AA mode; dither patterns remain in logical pixels with partial last cells. Brush strokes retain fractional center coordinates at every AA scale. Fill and text retain their existing coordinate snapping; use <code>text_mode(...)</code> for text and <code>sample(...)</code> for transformed rasters.</p><p><strong>AA seams:</strong> adjacent opaque shapes can show thin background-colored seams because edge coverage is blended separately for each primitive. With AA enabled, triangle/poly and their outline variants use the same logical cell boundaries as rect: vertices at (x,y) lie on the top-left boundary of that cell, and outlines are centered on those vertices. Integer horizontal and vertical shared edges align exactly; diagonal or fractional edges may still show seams. Pixel, rect, sprite, gradrect and ditherrect start at cell boundaries; line, curves, brush strokes, circle and ellipse use cell centers, half a logical pixel down and right of a boundary. To center a line on a polygon edge, subtract (0.5,0.5) from both vertices. Bar retains its inclusive bottom row. Box retains its inward border. AA-off retains its legacy pixel-center rasterization. For solid composite shapes, draw an opaque backing or let the rear face overlap the front face by about 1–2 logical pixels, then draw the front face on top. Keep intentional gaps; avoid overlapping translucent shapes just to hide seams, as this changes opacity. For example:</p><code>obj building(w, h, side) {
+</div><article class="cheat-card"><h3>Antialiasing and sampling</h3><p><code>tileable(true)</code> wraps drawing across both canvas edges. It is independent of AA, sampling and animation. An untransformed anonymous <code>draw scene() at local</code> can wrap scene layers in draw order before flattening, so a full-tile background cannot cover the wrapped foreground. Ordinary placed objects, handles and local flood fills retain local raster semantics; for a scene that needs these, draw its background and edge-crossing motifs separately on the canvas. The Tiles checkbox shows a 3×3 repeat preview sharing zoom and pan with the normal view with grid lines and repeated pixel inspection markers, without changing exports or normal viewport geometry.</p><p><code>antialias(true)</code> enables global 4×4 subpixel coverage for <code>rect</code>, <code>bar</code>, <code>box</code>, lines and quadratic curves, circles, ellipses, triangles, and polygons. Fractional geometry coordinates are retained while it is enabled. Declare it once at the top level; <code>antialias(false)</code> or omitting the setting keeps the legacy crisp rasterizers (the default). Pixel uses the same fractional 1×1 coverage as rect when AA is enabled. Sprites, gradients, and dithered rectangles retain fractional cell boundaries in AA mode; dither patterns remain in logical pixels with partial last cells. Brush strokes retain fractional center coordinates at every AA scale. Fill and text retain their existing coordinate snapping; use <code>text_mode(...)</code> for text and <code>sample(...)</code> for transformed rasters.</p><p><strong>AA seams:</strong> adjacent opaque shapes can show thin background-colored seams because edge coverage is blended separately for each primitive. With AA enabled, triangle/poly and their outline variants use the same logical cell boundaries as rect: vertices at (x,y) lie on the top-left boundary of that cell, and outlines are centered on those vertices. Integer horizontal and vertical shared edges align exactly; diagonal or fractional edges may still show seams. Pixel, rect, sprite, gradrect and ditherrect start at cell boundaries; line, curves, brush strokes, circle and ellipse use cell centers, half a logical pixel down and right of a boundary. To center a line on a polygon edge, subtract (0.5,0.5) from both vertices. Bar retains its inclusive bottom row. Box retains its inward border. AA-off retains its legacy pixel-center rasterization. For solid composite shapes, draw an opaque backing or let the rear face overlap the front face by about 1–2 logical pixels, then draw the front face on top. Keep intentional gaps; avoid overlapping translucent shapes just to hide seams, as this changes opacity. For example:</p><code>obj building(w, h, side) {
   poly(w - 1, 0, w + side, 4, w + side, h, w - 1, h, #41465e)
   rect(0, 0, w, h, #69677d)
 }</code><p>Declare one top-level global raster sampler with <code>sample(PIXEL)</code> or <code>sample(SMOOTH)</code>; the default is <code>PIXEL</code> (nearest-neighbor).</p><p>A transform may override it at the end with <code>sample(PIXEL)</code>/<code>sample(SMOOTH)</code> or <code>sampling PIXEL</code>/<code>sampling SMOOTH</code>, for example <code>draw bird at (80, 40) with trans rot 27 sample(SMOOTH)</code>. The local mode overrides the global mode. <code>SMOOTH</code> uses 4×4 coverage sampling with premultiplied-alpha filtering.</p></article></div></section>
@@ -1779,7 +1790,12 @@ copy[0] = 30  // items[0] stays 2
 for x in items { pixel(x, 3, WHITE) }
 for i in range(items.size) { pixel(i, 5, CYAN) }</code>
 </div><div class="cheat-card">
-<h3>Deterministic randomness</h3>
+<h3>Coherent noise and randomness</h3>
+<p><code>noise(x,y[,seed])</code> returns smooth deterministic value noise in [0,1). For seamless fields use <code>noise(x,y,seed,periodX,periodY)</code> with positive integer periods in noise-space. <code>fbm(x,y,seed,octaves[,periodX,periodY])</code> combines 1–8 octaves (frequency doubles, amplitude halves). Both return scalar numbers; seed defaults to 0 for noise and must be a signed 32-bit integer. These functions are independent of tileable(), AA and export scale. For a full-tile field, use <code>noise(x*4/WIDTH,y*4/HEIGHT,42,4,4)</code>.</p>
+<p><code>noiserect(x,y,w,h,c1,c2,frequency,seed[,octaves])</code> efficiently paints a repeating two-color texture. Frequency is an integer 1–256 lattice cells across each rectangle axis; octaves defaults to 1. Frequency 1 is constant at one octave. The texture is local to the rectangle, repeats over its own width/height, and is not implicitly tied to the canvas dimensions. AA off samples logical cells; AA on samples physical pixel centers with subpixel boundary coverage. Palette blending uses premultiplied alpha and 256 interpolation levels.</p>
+<p><code>brush(NOISE,color,size,opacity[,frequency[,seed]])</code> modulates stroke opacity with coherent noise anchored to its first point. Frequency is lattice cells per logical pixel (greater than 0, at most 16, default 0.25); seed defaults to 0. Only NOISE brushes accept these extra arguments.</p>
+<code>noiserect(0,0,WIDTH,HEIGHT,#173045,#E4B477,4,42,5)
+stroke((0,10),(24,16),brush(NOISE,#fff,5,0.8,0.4,42))</code>
 <p>rand(index, seed) returns a stable value in [0,1), repeatable for the same pair. pick(random, value1, weight1, ...) selects using positive weights; pick(random, value1, value2, ...) selects uniformly when the alternatives are nonnumeric values such as color names.</p>
 <code>window = pick(rand(i, 42), WIN, 6, WINP, 3, K, 1)
 rect(x, y, 5, 8, window)</code>
@@ -1941,14 +1957,14 @@ tick(100, INDEPENDENT) {
 Output ONLY valid PixelDSL source code inside one code block. No SVG, JSON, Python, explanations, or prose.
 
 CANVAS AND COLORS
-Start with grid(width, height), then declare the palette, then set the background: grid(...), colors { ... }, bg(color). In a multiline colors block, write one `NAME #hex` (or `NAME = #hex`) entry per line. In a compact one-line colors block, use semicolon-separated assignments such as `colors { RED = #f00; BLUE = #00f }`; do not put several bare `NAME #hex` entries on one line. A single named color may also be declared with `RED = #f00` or `color(RED, #f00)`. Do not call bg() with a named color before that color has been declared. Every named color must be declared before its first use anywhere, including bg(), primitives, object arguments, and sprite cells. Color names are case-sensitive and are never created automatically. Never invent a color name or assume a letter such as C, W, G, R, or B has a built-in meaning: each must be explicitly defined first. Ordinary variables must also be assigned before they are read; never use a variable or color name speculatively and declare it later. Do not rely on forward references for values. Coordinates start at the top-left; +y points down. Pixels outside the canvas are clipped. Supported color values: #RGB, #RGBA, #RRGGBB, #RRGGBBAA, rgb(), rgba(), transparent. In the default crisp mode, primitive coordinates, radii, widths, and heights are rounded to the nearest integer (half values round toward positive infinity). With `antialias(true)`, supported geometric primitives retain fractional coordinates. Sprite cells may use a declared palette name or another color expression valid in the current scope. Color names are case-sensitive. Avoid arithmetic inside color literals.
+Start with grid(width, height), then declare the palette, then set the background: grid(...), colors { ... }, bg(color). In a multiline colors block, write one `NAME #hex` (or `NAME = #hex`) entry per line. In a compact one-line colors block, use semicolon-separated assignments such as `colors { RED = #f00; BLUE = #00f }`; do not put several bare `NAME #hex` entries on one line. A single named color may also be declared with `RED = #f00` or `color(RED, #f00)`. Do not call bg() with a named color before that color has been declared. Every named color must be declared before its first use anywhere, including bg(), primitives, object arguments, and sprite cells. Color names are case-sensitive and are never created automatically. Never invent a color name or assume a letter such as C, W, G, R, or B has a built-in meaning: each must be explicitly defined first. Ordinary variables must also be assigned before they are read; never use a variable or color name speculatively and declare it later. Do not rely on forward references for values. Coordinates start at the top-left; +y points down. Pixels outside the canvas are clipped by default. Declare tileable(true) once at top level to wrap drawing and flood-fill adjacency on both axes; object-local bounds and anchors remain unchanged. tileable(false) is the default. Untransformed anonymous draw scene() at local supports ordered periodic scene layers when its oversized bounds fit the bounded layer budget and it has no local fill. Named, transformed and ordinary placed objects keep their local raster semantics. To avoid oversized flattened background layers covering wrapped motifs in those cases, draw the background separately on the final canvas. This setting does not automatically make arbitrary mathematical patterns seamless. Supported color values: #RGB, #RGBA, #RRGGBB, #RRGGBBAA, rgb(), rgba(), transparent. In the default crisp mode, primitive coordinates, radii, widths, and heights are rounded to the nearest integer (half values round toward positive infinity). With `antialias(true)`, supported geometric primitives retain fractional coordinates. Sprite cells may use a declared palette name or another color expression valid in the current scope. Color names are case-sensitive. Avoid arithmetic inside color literals.
 
 OBJECTS AND FUNCTIONS
 Define drawable geometry with obj name(params) { statements }. Primitive coordinates are local to the object. To draw another object inside an object, use `draw other(args...) at (localX,localY)`; its pixels become part of the parent at those local coordinates, contribute to its bounds, and transform with it. Never call an object as a bare expression (`other(...)` does not draw), and never write `draw rect(...)`: call primitives such as `rect(...)` directly. A new object draw always needs `at` placement. `at local` is a special local-coordinate mode, never a shorthand for `grid.center`: it maps the object's authored local origin `(0,0)` to the current drawing origin (the canvas origin at top level, or the parent object's local origin inside an `obj`). Do not align the object's bounds or shift its authored primitive coordinates; bounds may size the temporary raster, but raster bookkeeping must preserve the authored origin. Primitive coordinate conventions remain unchanged, including negative coordinates. A trailing `with trans ...` is allowed and transforms the rendered raster normally. Do not combine `at local` with `anchor name`, an object source modifier such as `.left`, a canvas/handle anchor, or ordinary coordinate placement. Use `at (x,y)` or an explicit point/handle target when you need bounds-based positioning. For a zero-parameter object, both `draw tree at (x,y)` and `draw tree() at (x,y)` are valid and equivalent. If an object has parameters, pass them in parentheses: `draw tree(size, color) at (x,y)`. Parentheses after an object name contain its parameters, NEVER its placement coordinates; `draw tree(40,180)` is not a placement. To create the same object without drawing it, assign an instance: `treeRef = instance tree(args...) at (x,y)`; `ins` is an exact alias for `instance`. Instances are drawable handles, not drawing commands. Replay one with `draw treeRef` or `draw treeRef with trans flip x`; replaying does not change the saved instance. A new `draw treeRef at (x,y)` uses the default center anchor unless an explicit anchor is supplied. Numeric primitive properties are always in logical DSL units, and replacement primitive arguments are resolved at assignment time. Inside an `obj`, `frame(handle)` optionally selects a previously created primitive, draw, or instance handle as that containing object's alignment frame. Put it after the handle has been created. It changes the containing object's default center/top/bottom/left/right anchors, but does not crop, move, or hide geometry; everything still renders and still contributes to visible raster bounds. A selected nested handle's own alignment frame is inherited. Without `frame(...)`, the existing full-visible-bounds anchor behavior is unchanged. `draw` without `at` is only for an existing instance or a saved object draw result, never for an object name. A saved draw result is written `treeRef = draw tree(args...) at (x,y)`. Do not define the same obj or fn name twice: duplicate definitions are errors. Definitions may appear in any order relative to other definitions; they do not draw anything. Only drawing commands determine visual layer, in source order. Compact form is `obj name(params) => statement; statement;`. Parameters may have trailing defaults, for example `obj car(c = #ff0000, wheels = true) { ... }`; omitted trailing arguments use their default expression, evaluated left-to-right, and defaults may refer to earlier parameters. Required parameters cannot follow defaulted parameters. The same rules apply to `fn` parameters. Parameters are untyped: defaults use ordinary value expressions such as numbers, booleans, color values/names, quoted strings, points `(x,y)`, `none`, function results, and previously created handles when the body expects them. An explicit `none` is a supplied no-value argument, not an omitted argument, so it does not activate that parameter's default. `none` is falsey and can be used as the no-op branch of an expression such as `flip (flipX ? x : none)`. Axis names `x` and `y` are ordinary identifiers in expressions; a parameter with the same name shadows that axis token, so use coordinate names such as `px`/`py` or quote the axis as `"x"`/`"y"` in a conditional. Define value functions with `fn name(params) { assignments; final_expression }` or `fn name(params) => expression`. The last expression is returned; `return expression` is also accepted. Functions may use `if`/`else if`/`else` to choose a value; every branch must produce a value or assign the same result variable, which can then be the final expression. Functions compute values; use obj for drawable geometry. Assignments need no let: `x = expression`. A value-producing conditional may use implicit branch expressions with an else branch, or omit else when a later final expression supplies the fallback for unmatched conditions: `fn color(n) { if n >= 10 { IN } else if n >= 9 { C1 } C9 }` returns IN at n >= 10, C1 at n >= 9, and C9 otherwise. For assignment branches, initialize a shared result variable before the conditional when it needs a default, assign it in branches, then use it as the final expression. Keep explicit-return and implicit-value styles separate within a conditional chain. Every obj or fn name must have exactly one definition.
 
 EDITABLE INSTANCE PARTS
 Inside an obj, a named assignment creates an addressable part. Unassigned drawing commands remain ordinary geometry. Create an instance with `carA = ins car(RED) at local`, then edit named paths such as `carA.body.color = BLUE`, `carA.front.hub.r = 4`, and `carA.front.hub.xy = (10,14)`. Read them back with expressions such as `p = carA.front.hub.xy` or `r = carA.front.hub.r`. Rebuild happens before a later draw or bounds-dependent read; edits do not retroactively change pixels already drawn.
-All named primitive parts expose `.xy`, `.x`, `.y`, and read-only `.kind`. Single-color primitives expose `.color`; sprites do not. Rectangular forms (`rect`, `box`, `bar`, `gradrect`, `ditherrect`) expose `.w` and `.h` as applicable. `gradrect` also exposes `.color1`, `.color2`, `.direction`; `ditherrect` exposes `.color1`, `.color2`, `.pattern`, `.coverage`. Circles expose `.r`; ellipses expose `.rx` and `.ry`; lines expose `.p1`, `.p2`, `.x1`…`.y2`; triangles expose `.p1`…`.p3` and coordinate components; polygons expose `.p1`…`.pN` and coordinate components. Text parts expose editable `.text`, `.size`, and `.color`. Stroke parts additionally expose `.size`, `.opacity`, `.type`, `.color`, and editable point coordinates. `.color` on gradients/dither aliases `.color1`. Drawable parts expose read-only bounds anchors such as `.center`, `.left`, `.right`, `.top`, `.bottom`, `.tl`, `.tr`, `.bl`, `.br`. On circles `.r` means radius, so use `.right` for the right anchor.
+All named primitive parts expose `.xy`, `.x`, `.y`, and read-only `.kind`. Single-color primitives expose `.color`; sprites do not. Rectangular forms (`rect`, `box`, `bar`, `gradrect`, `ditherrect`, `noiserect`) expose `.w` and `.h` as applicable. `gradrect` also exposes `.color1`, `.color2`, `.direction`; `ditherrect` exposes `.color1`, `.color2`, `.pattern`, `.coverage`. Circles expose `.r`; ellipses expose `.rx` and `.ry`; lines expose `.p1`, `.p2`, `.x1`…`.y2`; triangles expose `.p1`…`.p3` and coordinate components; polygons expose `.p1`…`.pN` and coordinate components. Text parts expose editable `.text`, `.size`, and `.color`. Stroke parts additionally expose `.size`, `.opacity`, `.type`, `.color`, and editable point coordinates. `.color` on gradients/dither aliases `.color1`. Drawable parts expose read-only bounds anchors such as `.center`, `.left`, `.right`, `.top`, `.bottom`, `.tl`, `.tr`, `.bl`, `.br`. On circles `.r` means radius, so use `.right` for the right anchor.
 A part may be replaced with a primitive call or a nested `draw` statement; replacement discards the previous nested subtree. Both replacement directions are supported (primitive-to-object and object-to-primitive). A later property edit may target the replacement's new child parts. Invalidated children and unsupported shape properties must produce errors. `fill` and helper operations such as `stamp`, `rotate`, `mirror_*`, `multiply`, and `symmetry_*` helpers are not addressable parts. Repeated creation of the same named part in one object execution is an error; dynamic part arrays are not supported.
 
 SPRITES
@@ -1968,8 +1984,13 @@ obj observatory_window() {
   ]
 }
 
+PROCEDURAL NOISE
+`noise(x,y)` or `noise(x,y,seed)` returns a scalar deterministic 2D quintic value noise in [0,1). `noise(x,y,seed,periodX,periodY)` repeats over positive integer noise-space periods (1–65536). `fbm(x,y,seed,octaves[,periodX,periodY])` combines 1–8 normalized octaves, doubling the frequency and periods and halving amplitude at each octave. Both coordinates must be finite scalar numbers; seeds are signed 32-bit integers (noise default 0); both periods must be supplied together. These functions are pure, independent of tileable(), antialias() and export scale. For a seamless canvas field use `noise(x*4/WIDTH,y*4/HEIGHT,42,4,4)` or its fbm equivalent. Do not assume tileable(true) makes a nonperiodic mathematical field seamless. Shift the input coordinates (not the seed) to animate coherent motion.
+`noiserect(x,y,w,h,c1,c2,frequency,seed[,octaves])` draws a periodic texture within its own rectangle, with 1–256 integer lattice cells across each axis. Octaves defaults to 1; a frequency of 1 at one octave is constant. Use a frequency of 3–8 and 3–5 octaves for a first texture. It has exactly 8 or 9 arguments; colors are premultiplied-alpha interpolated at 256 levels. AA off samples logical pixel centers; AA on samples physical pixel centers and fractional geometry boundaries. Its named parts expose .w, .h, .color1, .color2, .frequency, .seed, .octaves, .xy, .x, .y and .kind; the octave property defaults to 1. Full-canvas rectangles repeat over the canvas; smaller rectangles repeat over their own width and height only.
+For textured opacity, use `stroke((x1,y1),(x2,y2),brush(NOISE,color,size,opacity,frequency,seed))`. The optional frequency (default 0.25, &gt;0 and &lt;=16) is noise lattice units per logical pixel, not a whole-rectangle repeat count; seed defaults to 0. Noise is anchored to the first stroke point, modulates opacity, and translates with the stroke. Only NOISE brushes accept the extra frequency/seed arguments; named NOISE stroke parts expose .frequency and .seed. Wrapped stroke overlap retains the existing single-paint maximum coverage policy. Prefer noiserect over nested per-pixel loops for two-color textures. All noise features are available in the Studio JS backend; native C++ support is pending.
+
 PRIMITIVES
-Use lowercase calls with comma-separated arguments: pixel(x,y,c), fill(x,y,c), rect(x,y,w,h,c), bar(x,base,w,h,c), box(x,y,w,h,c[,thickness]), orect(x,y,w,h,c[,thickness]), line(x1,y1,x2,y2,c[,thickness]), anti_line(x1,y1,x2,y2,c[,thickness]), antline (alias for anti_line), bezier_curve(x0,y0,cx,cy,x1,y1,c[,thickness]), becur (alias for bezier_curve), anti_bezier_curve(x0,y0,cx,cy,x1,y1,c[,thickness]), antbecur (alias for anti_bezier_curve), stroke(point1,...,brushValue), text(x,y,string,size,color[,BITMAP|SMOOTH]), mtext(x,y,string,size,color,width[,wrap[,align[,line_height]]]), circle(x,y,r,c), circleout(x,y,r,c[,thickness]), ocircle(x,y,r,c[,thickness]), ellipse(x,y,rx,ry,c), ellipseout(x,y,rx,ry,c[,thickness]), triangle(x1,y1,x2,y2,x3,y3,c), triangleout(x1,y1,x2,y2,x3,y3,c[,thickness]), otriangle(x1,y1,x2,y2,x3,y3,c[,thickness]), poly(x1,y1,x2,y2,x3,y3,...,c), polyout(x1,y1,x2,y2,x3,y3,...,c[,thickness]), opoly(x1,y1,x2,y2,x3,y3,...,c[,thickness]), gradrect(x,y,w,h,c1,c2,H|V), ditherrect(x,y,w,h,c1,c2,pattern,coverage), bbox(x,y,obj(args...),outlineColor), bbox(point,obj(args...),outlineColor), or bbox(handle,outlineColor). `gradrect` requires exactly 7 arguments and an explicit H or V direction; there is no default. `ditherrect` requires exactly 8 arguments, including both pattern and coverage; there are no defaults. Coverage is a 0–1 proportion, independent of export scale. Bbox coordinate/object forms center the object bounds on the supplied point; `bbox(handle,color)` draws around the handle's exact stored raster bounds and accepts an assigned `ins`/`instance` or saved object draw result. The color argument is an outline color value, not a boolean. Aliases: orect = box, ocircle = circleout, otriangle = triangleout, opoly = polyout. Outline-only forms are box/orect, circleout/ocircle, ellipseout, triangleout/otriangle, and polyout/opoly; they do not fill the interior. poly and polyout require 3 to 64 vertices, written as x,y coordinate pairs followed by one final color argument (7 to 129 base arguments; odd count). poly accepts only that color; polyout may add one optional numeric thickness after the color (8 to 130 total arguments; even count when supplied). poly fills using the even-odd rule and supports concave/self-intersecting shapes; polyout draws only the closed boundary. triangle takes exactly three explicit vertices and one color (7 arguments); triangleout/otriangle draw its closed outline. Every primitive must cover/write each pixel at most once per call: do not triangulate a polygon into overlapping pieces and do not redraw shared vertices/edges with translucent colors. Anti-aliased line and quadratic Bézier strokes accumulate one coverage value per pixel across the entire path, then composite once; overlapping samples and joins within one call must not repeatedly darken translucent paint. Optional final thickness applies to line, anti_line, bezier_curve, anti_bezier_curve, box/orect, circleout/ocircle, ellipseout, triangleout/otriangle, and polyout/opoly; it defaults to the existing 1-pixel outline and must be greater than 0 and at most 128. For outline primitives the color stays before the optional thickness; for polyout the thickness follows the final color. Named outline parts expose `.thickness` for reading and editing. Thick outlines composite each covered pixel at most once per primitive call, including at corners, joins, and self-crossings. bezier_curve is a quadratic curve with one control point; anti_bezier_curve is its antialiased version. Point tuple coordinates are accepted for line and curve calls. Brushes are values created with brush(type,color[,size[,opacity]]); size defaults to 1 pixel and opacity to 1.0, with ranges greater than 0 through 128 and 0–1. Use PAINT, AIRBRUSH, MARKER, or DRY_BRUSH. stroke accepts 1–256 point tuples or scalar coordinate pairs and requires the brush value last, e.g. stroke((8,8),brush(PAINT,ROSE,4,0.85)) for a single dab or stroke((8,8),(18,5),(31,16),brush(PAINT,ROSE,4,0.85)) for a path. A brush(...) value is valid ONLY as the final argument of stroke(...); never pass brushes to line, anti_line, bezier_curve/becur, anti_bezier_curve/antbecur, or other color/thickness primitives. Those primitives take a color and optional numeric thickness. DRY_BRUSH makes deterministic bristle gaps. A stroke composites each pixel once, including at self-crossings; separate calls still blend in source order. Global primitive antialiasing: `antialias(true)` or `antialias(false)` may be declared once at the top level only; the default is `false`. When enabled, rect/bar/box, line/anti_line, quadratic Bézier, circle/circleout, ellipse/ellipseout, triangle/triangleout, and poly/polyout use fractional coordinates and subpixel edge coverage (4×4 samples per output pixel). Coverage is composited once per primitive pixel with the paint alpha. Pixel uses fractional 1×1 rectangle coverage in AA mode; integer pixels remain solid logical cells. Fill, brush, gradrect/ditherrect, and text retain their specialized paths; text uses `text_mode`, transformed rasters use `sample`. With AA enabled, triangle/poly and their outline variants use logical cell-boundary vertices, aligned to rect edges. Integer horizontal and vertical shared edges align exactly. Diagonal and fractional shared edges may still reveal thin seams because partial edge coverage is composited independently. AA-off retains legacy pixel-center rasterization. In AA mode pixel, rect, sprite, gradrect and ditherrect use cell boundaries and fractional extents. Dithering stays in logical pixels, with the last cells clipped to fractional dimensions. At 1x, fractional dithers sample one mask color per output pixel to retain the pattern; outer edges still use AA coverage. At higher scales, internal cell boundaries use area coverage. Line, curves, brush strokes, circle and ellipse use pixel centers (half a logical pixel from the cell boundary); subtract (0.5,0.5) from polygon vertices to place a line on their edges. Bar retains its inclusive bottom row; box retains its inward border. Fill and text retain coordinate snapping. For solid joined shapes, draw an opaque backing silhouette or overlap the rear face by roughly 1–2 logical pixels beneath the front face, then draw the front face over it. Preserve intentional gaps and avoid overlapping translucent fills merely to hide seams. Example: `poly(w-1,0,w+side,4,w+side,h,w-1,h,DARK); rect(0,0,w,h,FRONT)` (declare colors and dimensions first).
+Use lowercase calls with comma-separated arguments: pixel(x,y,c), fill(x,y,c), rect(x,y,w,h,c), bar(x,base,w,h,c), box(x,y,w,h,c[,thickness]), orect(x,y,w,h,c[,thickness]), line(x1,y1,x2,y2,c[,thickness]), anti_line(x1,y1,x2,y2,c[,thickness]), antline (alias for anti_line), bezier_curve(x0,y0,cx,cy,x1,y1,c[,thickness]), becur (alias for bezier_curve), anti_bezier_curve(x0,y0,cx,cy,x1,y1,c[,thickness]), antbecur (alias for anti_bezier_curve), stroke(point1,...,brushValue), text(x,y,string,size,color[,BITMAP|SMOOTH]), mtext(x,y,string,size,color,width[,wrap[,align[,line_height]]]), circle(x,y,r,c), circleout(x,y,r,c[,thickness]), ocircle(x,y,r,c[,thickness]), ellipse(x,y,rx,ry,c), ellipseout(x,y,rx,ry,c[,thickness]), triangle(x1,y1,x2,y2,x3,y3,c), triangleout(x1,y1,x2,y2,x3,y3,c[,thickness]), otriangle(x1,y1,x2,y2,x3,y3,c[,thickness]), poly(x1,y1,x2,y2,x3,y3,...,c), polyout(x1,y1,x2,y2,x3,y3,...,c[,thickness]), opoly(x1,y1,x2,y2,x3,y3,...,c[,thickness]), gradrect(x,y,w,h,c1,c2,H|V), ditherrect(x,y,w,h,c1,c2,pattern,coverage), noiserect(x,y,w,h,c1,c2,frequency,seed[,octaves]), bbox(x,y,obj(args...),outlineColor), bbox(point,obj(args...),outlineColor), or bbox(handle,outlineColor). `gradrect` requires exactly 7 arguments and an explicit H or V direction; there is no default. `ditherrect` requires exactly 8 arguments, including both pattern and coverage; there are no defaults. Coverage is a 0–1 proportion, independent of export scale. Bbox coordinate/object forms center the object bounds on the supplied point; `bbox(handle,color)` draws around the handle's exact stored raster bounds and accepts an assigned `ins`/`instance` or saved object draw result. The color argument is an outline color value, not a boolean. Aliases: orect = box, ocircle = circleout, otriangle = triangleout, opoly = polyout. Outline-only forms are box/orect, circleout/ocircle, ellipseout, triangleout/otriangle, and polyout/opoly; they do not fill the interior. poly and polyout require 3 to 64 vertices, written as x,y coordinate pairs followed by one final color argument (7 to 129 base arguments; odd count). poly accepts only that color; polyout may add one optional numeric thickness after the color (8 to 130 total arguments; even count when supplied). poly fills using the even-odd rule and supports concave/self-intersecting shapes; polyout draws only the closed boundary. triangle takes exactly three explicit vertices and one color (7 arguments); triangleout/otriangle draw its closed outline. Every primitive must cover/write each pixel at most once per call: do not triangulate a polygon into overlapping pieces and do not redraw shared vertices/edges with translucent colors. Anti-aliased line and quadratic Bézier strokes accumulate one coverage value per pixel across the entire path, then composite once; overlapping samples and joins within one call must not repeatedly darken translucent paint. Optional final thickness applies to line, anti_line, bezier_curve, anti_bezier_curve, box/orect, circleout/ocircle, ellipseout, triangleout/otriangle, and polyout/opoly; it defaults to the existing 1-pixel outline and must be greater than 0 and at most 128. For outline primitives the color stays before the optional thickness; for polyout the thickness follows the final color. Named outline parts expose `.thickness` for reading and editing. Thick outlines composite each covered pixel at most once per primitive call, including at corners, joins, and self-crossings. bezier_curve is a quadratic curve with one control point; anti_bezier_curve is its antialiased version. Point tuple coordinates are accepted for line and curve calls. Brushes are values created with brush(type,color[,size[,opacity]]); size defaults to 1 pixel and opacity to 1.0, with ranges greater than 0 through 128 and 0–1. Use PAINT, AIRBRUSH, MARKER, DRY_BRUSH, or NOISE (see PROCEDURAL NOISE for its extra arguments). stroke accepts 1–256 point tuples or scalar coordinate pairs and requires the brush value last, e.g. stroke((8,8),brush(PAINT,ROSE,4,0.85)) for a single dab or stroke((8,8),(18,5),(31,16),brush(PAINT,ROSE,4,0.85)) for a path. A brush(...) value is valid ONLY as the final argument of stroke(...); never pass brushes to line, anti_line, bezier_curve/becur, anti_bezier_curve/antbecur, or other color/thickness primitives. Those primitives take a color and optional numeric thickness. DRY_BRUSH makes deterministic bristle gaps. A stroke composites each pixel once, including at self-crossings; separate calls still blend in source order. Global primitive antialiasing: `antialias(true)` or `antialias(false)` may be declared once at the top level only; the default is `false`. When enabled, rect/bar/box, line/anti_line, quadratic Bézier, circle/circleout, ellipse/ellipseout, triangle/triangleout, and poly/polyout use fractional coordinates and subpixel edge coverage (4×4 samples per output pixel). Coverage is composited once per primitive pixel with the paint alpha. Pixel uses fractional 1×1 rectangle coverage in AA mode; integer pixels remain solid logical cells. Fill, brush, gradrect/ditherrect/noiserect, and text retain their specialized paths; text uses `text_mode`, transformed rasters use `sample`. With AA enabled, triangle/poly and their outline variants use logical cell-boundary vertices, aligned to rect edges. Integer horizontal and vertical shared edges align exactly. Diagonal and fractional shared edges may still reveal thin seams because partial edge coverage is composited independently. AA-off retains legacy pixel-center rasterization. In AA mode pixel, rect, sprite, gradrect, ditherrect and noiserect use cell boundaries and fractional extents. Dithering stays in logical pixels, with the last cells clipped to fractional dimensions. At 1x, fractional dithers sample one mask color per output pixel to retain the pattern; outer edges still use AA coverage. At higher scales, internal cell boundaries use area coverage. Line, curves, brush strokes, circle and ellipse use pixel centers (half a logical pixel from the cell boundary); subtract (0.5,0.5) from polygon vertices to place a line on their edges. Bar retains its inclusive bottom row; box retains its inward border. Fill and text retain coordinate snapping. For solid joined shapes, draw an opaque backing silhouette or overlap the rear face by roughly 1–2 logical pixels beneath the front face, then draw the front face over it. Preserve intentional gaps and avoid overlapping translucent fills merely to hide seams. Example: `poly(w-1,0,w+side,4,w+side,h,w-1,h,DARK); rect(0,0,w,h,FRONT)` (declare colors and dimensions first).
 
 BBOX outlines visible raster bounds for debugging.
 
@@ -2029,7 +2050,7 @@ Arrays use `[value, ...]` and zero-based indexes. They must contain one value ty
 CONTROL FLOW AND EXPRESSIONS
 Blocks use balanced braces and may be multiline or compact on one line. Examples: `if cond { pixel(x,y,C) }`, `if cond { ... } else { ... }`, and `if a { ... } else if b { ... } elif c { ... } else { ... }`. The first true branch runs; later branches are skipped. `else` is optional for ordinary statement conditionals. `else if` and `elif` mean the same thing, and any number of branches may be chained. `for i in 0..10 { ... }` uses an exclusive end; use `..=` for an inclusive end. Optional step: `for i in 0..20 step 2 { ... }`. `while condition { ... }` repeats while its condition is true; update a variable inside the body so it eventually becomes false. Both loop types have safety limits. Steps may be positive or negative, but must be non-zero and move toward the range end (e.g. `for i in 10..0 step -1 { ... }`). Object bodies may contain `if`/`else`, `for`, `while`, and local assignments.
 
-A `fn` must produce one value. Function and object parameters may use trailing expression defaults: `fn shade(c = RED, amount = 0.5) => ...` and `obj car(c = #ff0000) { ... }`. Parameters are untyped; defaults may be the same kinds of values accepted by the body, including numbers, booleans, colors, quoted strings, points `(x,y)`, handles, function calls, or `none`. Omitted trailing arguments use defaults evaluated left-to-right; a default can use earlier parameters, but a required parameter cannot follow a defaulted one. Explicitly passing `none` supplies no value and does not activate the default. `none` is falsey; in `flip (condition ? x : none)`, it means no flip. The bare flip-axis identifiers `x` and `y` can be shadowed by parameters named `x` or `y`; prefer `px`/`py` coordinate names or quote an axis (`"x"`/`"y"`) in a conditional. Keep `ins`/`instance` handles and their recursively editable parts conceptually separate from ordinary parameter values; handles may be passed as values, but the `ins` handle itself remains the editable instance root. It may return explicitly with `return expression`; this immediately exits the function, so put a return in every branch that should produce a value and do not add a trailing result expression. Alternatively, conditional branches may end with value expressions; an `else` may be omitted when a following final expression supplies the fallback. A shared result variable assigned in branches and read as the final expression is also supported. Function local assignments execute once in source order; arrays are copied on assignment. A simple function may also consist of assignments followed by one final expression, or use the one-line `fn name(args) => expression` form. Nest braces correctly; separate multiple statements with semicolons when they share a line. Arithmetic: + - * / %. Comparisons: == != < <= > >=. Boolean: && || ! and and/or/not. Ternary: condition ? valueA : valueB. Logical &&, || (and/or) and ternary evaluate only the necessary branch, including user-function arguments. Arithmetic + - * / % operates component-wise on points, with scalar broadcasting; unary + and - also accept points. For example a.p.xy = a.p.xy + (1,2). Use parentheses around compound expressions when needed. `WIDTH` and `HEIGHT` are numeric canvas dimensions. Constants: `PI` and `E` (case-insensitive). Math functions: `abs(x)`, `floor(x)`, `ceil(x)`, `trunc(x)`, `round(x)` (half values round toward positive infinity), `sign(x)`, `sqrt(x)`, `pow(x,y)`, `exp(x)`, `log(x)`/`log10(x)` (base 10), `ln(x)` (natural logarithm), `log2(x)`, `sin(x)`, `cos(x)`, `tan(x)`, `asin(x)`, `acos(x)`, `atan(x)`, `atan2(y,x)`, `min(a,...)`, `max(a,...)`, `hypot(a,...)`, `clamp(x,lo,hi)`, `lerp(a,b,t)`, `fract(x)`, `deg(x)` (radians to degrees), and `rad(x)` (degrees to radians). Trigonometric inputs and outputs use radians. Every listed numeric math function accepts scalar values as before, or point tuples `(x,y)` including grid/handle anchors, point variables, and point-valued expressions. With any point argument, it returns a new point by applying the same function independently to x and y; scalar arguments are broadcast to both components. Examples: `p = round(grid.center)`, `q = floor(h.bottom(2,3))`, `r = ceil(h.c)`, `rect(p,6,6,GOLD)`, `box(round(grid.center(-8,-8)),6,6,GOLD)`, `sin(rad((30,90)))`, `lerp((10,20),(30,40),0.5)`, `clamp((-2,15),0,(10,12))`. `hypot(p)` is component-wise; use `hypot(p.x,p.y)` for a scalar vector length. For placement use `draw thing() at p`, `draw thing() at p + (2,3)` or `draw thing() at (round(grid.center))`. Point expressions also work in primitive coordinates, instance part .xy assignments, and single-point transform components. Both tuple components must remain finite; ordinary arrays `[x,y]` are not tuples and are not automatically mapped. Rounding uses logical DSL coordinates and preserves anchor semantics; it can eliminate fractional AA coverage at 1×, but does not change the export coordinate mapping. `rand`, `pick`, `range`, `rgb`, and `rgba` are not component-wise math functions. `rand(index,seed)` is deterministic in [0,1); `pick(random,value1,weight1,...)` selects by positive weights, while `pick(random,value1,value2,...)` selects uniformly when the alternatives are nonnumeric values such as colors. `anchor(name,value)` stores a reusable scalar or point, and `anchor(name,x,y)` creates a point explicitly. `base_at(value)` (alias `baseat`) sets BASE; `base_at(x,y)` stores a point whose components are `BASE.x` and `BASE.y`. Use a scalar BASE for `bar`, which uses an inclusive bottom-row coordinate.
+A `fn` must produce one value. Function and object parameters may use trailing expression defaults: `fn shade(c = RED, amount = 0.5) => ...` and `obj car(c = #ff0000) { ... }`. Parameters are untyped; defaults may be the same kinds of values accepted by the body, including numbers, booleans, colors, quoted strings, points `(x,y)`, handles, function calls, or `none`. Omitted trailing arguments use defaults evaluated left-to-right; a default can use earlier parameters, but a required parameter cannot follow a defaulted one. Explicitly passing `none` supplies no value and does not activate the default. `none` is falsey; in `flip (condition ? x : none)`, it means no flip. The bare flip-axis identifiers `x` and `y` can be shadowed by parameters named `x` or `y`; prefer `px`/`py` coordinate names or quote an axis (`"x"`/`"y"`) in a conditional. Keep `ins`/`instance` handles and their recursively editable parts conceptually separate from ordinary parameter values; handles may be passed as values, but the `ins` handle itself remains the editable instance root. It may return explicitly with `return expression`; this immediately exits the function, so put a return in every branch that should produce a value and do not add a trailing result expression. Alternatively, conditional branches may end with value expressions; an `else` may be omitted when a following final expression supplies the fallback. A shared result variable assigned in branches and read as the final expression is also supported. Function local assignments execute once in source order; arrays are copied on assignment. A simple function may also consist of assignments followed by one final expression, or use the one-line `fn name(args) => expression` form. Nest braces correctly; separate multiple statements with semicolons when they share a line. Arithmetic: + - * / %. Comparisons: == != < <= > >=. Boolean: && || ! and and/or/not. Ternary: condition ? valueA : valueB. Logical &&, || (and/or) and ternary evaluate only the necessary branch, including user-function arguments. Arithmetic + - * / % operates component-wise on points, with scalar broadcasting; unary + and - also accept points. For example a.p.xy = a.p.xy + (1,2). Use parentheses around compound expressions when needed. `WIDTH` and `HEIGHT` are numeric canvas dimensions. Constants: `PI` and `E` (case-insensitive). Math functions: `abs(x)`, `floor(x)`, `ceil(x)`, `trunc(x)`, `round(x)` (half values round toward positive infinity), `sign(x)`, `sqrt(x)`, `pow(x,y)`, `exp(x)`, `log(x)`/`log10(x)` (base 10), `ln(x)` (natural logarithm), `log2(x)`, `sin(x)`, `cos(x)`, `tan(x)`, `asin(x)`, `acos(x)`, `atan(x)`, `atan2(y,x)`, `min(a,...)`, `max(a,...)`, `hypot(a,...)`, `clamp(x,lo,hi)`, `lerp(a,b,t)`, `fract(x)`, `deg(x)` (radians to degrees), and `rad(x)` (degrees to radians). Trigonometric inputs and outputs use radians. Every listed numeric math function accepts scalar values as before, or point tuples `(x,y)` including grid/handle anchors, point variables, and point-valued expressions. With any point argument, it returns a new point by applying the same function independently to x and y; scalar arguments are broadcast to both components. Examples: `p = round(grid.center)`, `q = floor(h.bottom(2,3))`, `r = ceil(h.c)`, `rect(p,6,6,GOLD)`, `box(round(grid.center(-8,-8)),6,6,GOLD)`, `sin(rad((30,90)))`, `lerp((10,20),(30,40),0.5)`, `clamp((-2,15),0,(10,12))`. `hypot(p)` is component-wise; use `hypot(p.x,p.y)` for a scalar vector length. For placement use `draw thing() at p`, `draw thing() at p + (2,3)` or `draw thing() at (round(grid.center))`. Point expressions also work in primitive coordinates, instance part .xy assignments, and single-point transform components. Both tuple components must remain finite; ordinary arrays `[x,y]` are not tuples and are not automatically mapped. Rounding uses logical DSL coordinates and preserves anchor semantics; it can eliminate fractional AA coverage at 1×, but does not change the export coordinate mapping. `rand`, `noise`, `fbm`, `pick`, `range`, `rgb`, and `rgba` are not component-wise math functions. `rand(index,seed)` is deterministic in [0,1); `pick(random,value1,weight1,...)` selects by positive weights, while `pick(random,value1,value2,...)` selects uniformly when the alternatives are nonnumeric values such as colors. `anchor(name,value)` stores a reusable scalar or point, and `anchor(name,x,y)` creates a point explicitly. `base_at(value)` (alias `baseat`) sets BASE; `base_at(x,y)` stores a point whose components are `BASE.x` and `BASE.y`. Use a scalar BASE for `bar`, which uses an inclusive bottom-row coordinate.
 
 DITHERING AND COLOR
 Dither patterns: CHECKER, BAYER2, BAYER4, BAYER8, CLUSTER, DIAGONAL, HORIZONTAL, VERTICAL, ATKINSON, FLOYD (alias FLOYDSTEINBERG), JARVIS, STUCKI, SIERRA, SIERRALITE. Coverage ranges 0..1 and controls the approximate share of color2. At 0.5 several patterns render as checkerboards; try 0.3–0.4 or 0.6–0.7 for other textures. Alpha colors composite in draw order using source-over. `transparent` is alpha zero, so drawing it does not erase existing pixels; use masks when you need transparent cutouts. FILL is order-dependent: draw boundaries first; it fills the 4-connected matching region on the current raster.
@@ -4138,6 +4159,79 @@ tick(90) { draw sparkles(8) at local; draw girl(8) at local }
 tick(90) { draw sparkles(9) at local; draw girl(9) at local }
 tick(90) { draw sparkles(10) at local; draw girl(10) at local }
 tick(90) { draw sparkles(11) at local; draw girl(11) at local }
+`,
+example6: `# Moon Jellies - PixelDSL V2
+
+grid(160, 144)
+tileable(true)
+//antialias(true)
+sample(PIXEL)
+anim_mode(true)
+anim_option(INDEPENDENT)
+
+colors {
+  DEEP #091c35
+  WATER #123e57
+  DARK #344d81
+  RIM #a8e5ef
+  GLASS #7297c9
+  LIGHT #c9eeef
+  PINK #dba6dc
+}
+bg(DEEP)
+obj jelly(t, c) {
+  w = 17 + 2 * sin(t)
+  h = 12 - sin(t)
+  for i in 0..7 {
+    x = (i - 3) * 4
+    a = sin(t + i * 0.7) * 5
+    bezier_curve(x, 2, x + a, 16, x + a * 0.6, 29 + 3 * cos(t + i), #7297c999, 2)
+    bezier_curve(x, 3, x + a, 16, x + a * 0.6, 29 + 3 * cos(t + i), RIM, 0.8)
+  }
+  ellipse(0, -3, w, h, DARK)
+  ellipse(0, -5, w - 2, h - 2, c)
+  ellipse(0, 3, w - 2, 4, GLASS)
+  ellipseout(0, 3, w - 2, 4, RIM, 1)
+  bezier_curve(-w + 3, -5, -3, -21, w - 4, -7, LIGHT, 2)
+  for i in 0..5 {
+    circle((i - 2) * 5, -4 + 3 * cos(i), 1.3, LIGHT)
+  }
+  ellipse(-5, 1, 3, 2, PINK)
+  ellipse(5, 1, 3, 2, PINK)
+}
+obj scene(t) {
+  noiserect(0, 0, WIDTH, HEIGHT, DEEP, WATER, 3, 72, 3)
+  for i in 0..48 {
+    x = rand(i, 18) * WIDTH
+    y = rand(i, 33) * HEIGHT - 3 * sin(t + i)
+    circle(x, y, 0.65 + 0.4 * sin(t + i), #86d5df66)
+  }
+  draw jelly(t, #8b9bd2) at (38 + 3 * sin(t), 33 + 4 * cos(t))
+  draw jelly(t + 2, #b091c6) at (118 + 3 * cos(t), 104 + 4 * sin(t))
+  draw jelly(t + 4, #6caebc) at (0, 74 + 3 * cos(t))
+}
+
+tick(140) { draw scene(0 * 2 * PI / 20) at local }
+tick(140) { draw scene(1 * 2 * PI / 20) at local }
+tick(140) { draw scene(2 * 2 * PI / 20) at local }
+tick(140) { draw scene(3 * 2 * PI / 20) at local }
+tick(140) { draw scene(4 * 2 * PI / 20) at local }
+tick(140) { draw scene(5 * 2 * PI / 20) at local }
+tick(140) { draw scene(6 * 2 * PI / 20) at local }
+tick(140) { draw scene(7 * 2 * PI / 20) at local }
+tick(140) { draw scene(8 * 2 * PI / 20) at local }
+tick(140) { draw scene(9 * 2 * PI / 20) at local }
+tick(140) { draw scene(10 * 2 * PI / 20) at local }
+tick(140) { draw scene(11 * 2 * PI / 20) at local }
+tick(140) { draw scene(12 * 2 * PI / 20) at local }
+tick(140) { draw scene(13 * 2 * PI / 20) at local }
+tick(140) { draw scene(14 * 2 * PI / 20) at local }
+tick(140) { draw scene(15 * 2 * PI / 20) at local }
+tick(140) { draw scene(16 * 2 * PI / 20) at local }
+tick(140) { draw scene(17 * 2 * PI / 20) at local }
+tick(140) { draw scene(18 * 2 * PI / 20) at local }
+tick(140) { draw scene(19 * 2 * PI / 20) at local }
+
 `
     };
 
@@ -4147,6 +4241,45 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         'DIAGONAL', 'CLUSTER', 'ATKINSON', 'FLOYD', 'FLOYDSTEINBERG',
         'JARVIS', 'STUCKI', 'SIERRA', 'SIERRALITE'
     ]);
+
+    const noiseMod = (n, period) => !period || (n>=0&&n<period) ? n : ((n % period) + period) % period;
+    function noiseHash(x, y, seed) {
+        let h = Math.imul(x, 0x9E3779B1) ^ Math.imul(y, 0x85EBCA77) ^ Math.imul(seed, 0xC2B2AE3D) ^ 0xA511E9B3;
+        h = Math.imul(h ^ (h >>> 16), 0x7FEB352D);
+        h = Math.imul(h ^ (h >>> 15), 0x846CA68B);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+    }
+    function noiseValue(x, y, seed, px = 0, py = 0) {
+        const ix = Math.floor(x), iy = Math.floor(y), a = x - ix, b = y - iy;
+        const u = a*a*a*(a*(a*6-15)+10), v = b*b*b*(b*(b*6-15)+10);
+        const x0 = noiseMod(ix, px), x1 = noiseMod(ix+1, px);
+        const y0 = noiseMod(iy, py), y1 = noiseMod(iy+1, py);
+        const h00 = noiseHash(x0,y0,seed), h10 = noiseHash(x1,y0,seed);
+        const h01 = noiseHash(x0,y1,seed), h11 = noiseHash(x1,y1,seed);
+        const l = h00 + (h10-h00)*u, r = h01 + (h11-h01)*u;
+        return l + (r-l)*v;
+    }
+    function noiseFractal(x, y, seed, octaves, px = 0, py = 0) {
+        let sum = 0, weight = 1, total = 0;
+        for (let i = 0; i < octaves; i++) {
+            sum += noiseValue(x,y,seed,px,py)*weight; total += weight;
+            x *= 2; y *= 2; px *= 2; py *= 2; weight *= 0.5;
+        }
+        return sum / total;
+    }
+    function validateNoise(x,y,seed,octaves,px=0,py=0) {
+        if (!Number.isInteger(octaves) || octaves < 1 || octaves > 8)
+            throw new Error('noise octaves must be an integer from 1 to 8.');
+        if (!Number.isInteger(seed) || seed < -2147483648 || seed > 2147483647)
+            throw new Error('noise seed must be a signed 32-bit integer.');
+        if (![px,py].every(p=>Number.isInteger(p)&&p>=0&&p<=65536) || (!!px !== !!py))
+            throw new Error('noise periods must both be integers from 1 to 65536 (or both omitted).');
+        if (![x,y].every(n=>Number.isFinite(n)&&Math.abs(n)*2**(octaves-1)<2147483647))
+            throw new Error('noise coordinates exceed the finite lattice range.');
+    }
+    function encodeNoiseBrush(brush) {
+        return `brush(${JSON.stringify(brush.type)}, ${JSON.stringify(brush.color)}, ${brush.size}, ${brush.opacity}${brush.type==='NOISE'?`, ${brush.frequency}, ${brush.seed}`:''})`;
+    }
 
     const MASK_OPERATION_ALIASES = Object.freeze({
         MINUS: 'MINUS', SUBTRACT: 'MINUS', '-': 'MINUS',
@@ -4165,7 +4298,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
         static get stateFields() {
             return Object.freeze([
-                '_tinyBitmapGlyphs', 'antialiasCoverageCache', 'antialiasCoverageTableCount', 'antialiasEnabled', 'antialiasSampleOffsets',
+                '_tinyBitmapGlyphs', 'antialiasCoverageCache', 'antialiasCoverageTableCount', 'antialiasEnabled', 'tileableEnabled', 'antialiasSampleOffsets',
                 'bgColor', 'bitmapLineCache', 'blendCache', 'brushCoverageBuffer', 'brushSegmentTouchedIndices',
                 'brushTouchedIndices', 'brushVisitBuffer', 'canonicalCache', 'emojiMeasureCache', 'emojiRunCache',
                 'emojiSegmenter', 'glyphRasterCache', 'glyphRasterCacheBytes', 'grid', 'height',
@@ -4546,6 +4679,92 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             originX:(object.originX ?? 0)+minX, originY:(object.originY ?? 0)+minY };
         }
 
+        beginPeriodicTransformSamples(outW, outH) {
+            if (!this.antialiasEnabled || !this.wrapsCanvas() || (outW <= this.width && outH <= this.height)) return null;
+            if (this.tileSampleHistoryCount >= 1024) return null;
+            return {start:this.tileSampleHistoryUsed || 0, count:0, overflow:false,
+                width:outW,height:outH,samples:new Uint32Array(16)};
+        }
+
+        recordPeriodicTransformSamples(history, index) {
+            const samples=history.samples, first=samples[0];
+            let mixed=false;
+            for(let i=1;i<16;i++) if(samples[i]!==first){mixed=true;break;}
+            if(!mixed) return;
+            const limit=640*1024/4, offset=history.start+history.count*17;
+            if(offset+17>limit){history.overflow=true;return;}
+            const pool=this.tileSampleHistoryPool ||= new Uint32Array(limit);
+            pool[offset]=index;
+            pool.set(samples,offset+1);
+            history.count++;
+        }
+
+        finishPeriodicTransformSamples(raster, history) {
+            if(!history || history.overflow || !history.count) return;
+            this.tileSampleHistoryUsed=history.start+history.count*17;
+            this.tileSampleHistoryCount=(this.tileSampleHistoryCount||0)+1;
+            (this.tileSampleHistory ||= new WeakMap()).set(raster,{start:history.start,count:history.count,width:this.width,height:this.height});
+        }
+
+        periodicTransformSampleOffset(history,index) {
+            const pool=this.tileSampleHistoryPool;
+            let lo=0,hi=history.count;
+            while(lo<hi){const mid=(lo+hi)>>>1;if(pool[history.start+mid*17]<index)lo=mid+1;else hi=mid;}
+            const pos=history.start+lo*17;
+            return lo<history.count && pool[pos]===index ? pos+1 : -1;
+        }
+
+        periodicTransformKeys(raster, history, fw) {
+            const srcW=raster[0].length,w=this.width,h=this.height,pool=this.tileSampleHistoryPool;
+            const keys=(this.tileSampleKeys ||= new Uint32Array(Math.floor(640*1024/68))).subarray(0,history.count);
+            for(let i=0;i<history.count;i++){
+                const index=pool[history.start+i*17];
+                keys[i]=(Math.floor(index/srcW)%h)*fw+(index%srcW)%w;
+            }
+            keys.sort();
+            return keys;
+        }
+
+        resolvePeriodicTransformSamples(raster, folded, history, keys, cursor, firstY, accum) {
+            const srcH=raster.length,srcW=raster[0].length,w=this.width,h=this.height;
+            const fw=folded[0].length,fh=folded.length,pool=this.tileSampleHistoryPool;
+            let previous=-1;
+            for(;cursor<keys.length&&keys[cursor]<(firstY+fh)*fw;cursor++){
+                const key=keys[cursor];
+                if(key===previous)continue;
+                previous=key;
+                const x=key%fw,y=Math.floor(key/fw);
+                if(y<firstY)continue;
+                // Avoid changing the established single-copy resolve or spending work on it.
+                let visible=0;
+                for(let sy=y;sy<srcH&&visible<2;sy+=h)for(let sx=x;sx<srcW&&visible<2;sx+=w){
+                    const color=raster[sy][sx];
+                    if(this.periodicTransformSampleOffset(history,sy*srcW+sx)>=0 || color&&this.colorToRgba(color)?.a>0)visible++;
+                }
+                if(visible<2)continue;
+                accum.fill(0);
+                for(let sy=y;sy<srcH;sy+=h)for(let sx=x;sx<srcW;sx+=w){
+                    const color=raster[sy][sx];
+                    const offset=this.periodicTransformSampleOffset(history,sy*srcW+sx);
+                    const rgba=this.colorToRgba(color);
+                    if(offset<0&&(!rgba||rgba.a<=0))continue;
+                    for(let i=0;i<16;i++){
+                        const value=offset<0?rgba.u32:pool[offset+i], alpha=(value>>>24)/255;
+                        if(!alpha)continue;
+                        const k=i*4, inv=1-alpha;
+                        accum[k]=(value&255)*alpha+accum[k]*inv;
+                        accum[k+1]=((value>>>8)&255)*alpha+accum[k+1]*inv;
+                        accum[k+2]=((value>>>16)&255)*alpha+accum[k+2]*inv;
+                        accum[k+3]=alpha+accum[k+3]*inv;
+                    }
+                }
+                let r=0,g=0,b=0,a=0;
+                for(let i=0;i<64;i+=4){r+=accum[i];g+=accum[i+1];b+=accum[i+2];a+=accum[i+3];}
+                folded[y-firstY][x]=a>0?this.rgbaToHex({r:r/a,g:g/a,b:b/a,a:a/16}):null;
+            }
+            return cursor;
+        }
+
         transformRasterAffineLegacy(raster, matrix, samplingMode=this.samplingMode) {
         const srcH=raster.length, srcW=srcH ? raster[0].length : 0;
         if (!srcW || !srcH) return {pixels:[],width:0,height:0,offsetX:0,offsetY:0};
@@ -4603,8 +4822,13 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     }
                     sourceIds[y*srcW+x]=colorId;
                 }
+                const history=this.beginPeriodicTransformSamples(outW,outH);
                 for(let oy=0;oy<outH;oy++) for(let ox=0;ox<outW;ox++) {
                     let red=0,green=0,blue=0,alpha=0;
+                    const samples=history&&!history.overflow&&(
+                        ox+this.width<history.width||ox>=this.width||oy+this.height<history.height||oy>=this.height
+                    )?history.samples:null;
+                    if(samples)samples.fill(0);
                     for(let syi=0;syi<4;syi++) {
                         const oyf=offsets[syi], ty=minY+oy+0.5+oyf;
                         for(let sxi=0;sxi<4;sxi++) {
@@ -4615,11 +4839,14 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                             const iy=Math.max(0,Math.min(srcH-1,Math.floor(sy+0.5)));
                             const rgba=sourceColors[sourceIds[iy*srcW+ix]];
                             if(!rgba) continue;
+                            if(samples)samples[syi*4+sxi]=rgba.u32;
                             red+=rgba.r*rgba.a; green+=rgba.g*rgba.a; blue+=rgba.b*rgba.a; alpha+=rgba.a;
                         }
                     }
                     if(alpha>0) out[oy][ox]=this.rgbaToHex({r:red/alpha,g:green/alpha,b:blue/alpha,a:alpha/16});
+                    if(samples&&alpha>0)this.recordPeriodicTransformSamples(history,oy*outW+ox);
                 }
+                this.finishPeriodicTransformSamples(out,history);
             }
         }
         return {pixels:out,width:outW,height:outH,
@@ -4669,19 +4896,27 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 }
                 sourceIds[y*srcW+x]=id;
             }
+            const history=this.beginPeriodicTransformSamples(outW,outH);
             for(let oy=0;oy<outH;oy++) for(let ox=0;ox<outW;ox++) {
                 let red=0,green=0,blue=0,alpha=0;
-                for(const oyf of offsets) for(const oxf of offsets) {
+                const samples=history&&!history.overflow&&(
+                        ox+this.width<history.width||ox>=this.width||oy+this.height<history.height||oy>=this.height
+                    )?history.samples:null;
+                if(samples)samples.fill(0);
+                for(let j=0;j<4;j++) for(let i=0;i<4;i++) {
                     let sample;
-                    try { sample=inverseSample(minX+ox+.5+oxf,minY+oy+.5+oyf); } catch { continue; }
+                    try { sample=inverseSample(minX+ox+.5+offsets[i],minY+oy+.5+offsets[j]); } catch { continue; }
                     if(!inside(sample[0],sample[1])) continue;
                     const rgba=sourceColors[sourceIds[Math.max(0,Math.min(srcH-1,Math.floor(sample[1]+.5)))*srcW+
                         Math.max(0,Math.min(srcW-1,Math.floor(sample[0]+.5)))]];
                     if(!rgba) continue;
+                    if(samples)samples[j*4+i]=rgba.u32;
                     red+=rgba.r*rgba.a;green+=rgba.g*rgba.a;blue+=rgba.b*rgba.a;alpha+=rgba.a;
                 }
                 if(alpha>0) out[oy][ox]=this.rgbaToHex({r:red/alpha,g:green/alpha,b:blue/alpha,a:alpha/16});
+                if(samples&&alpha>0)this.recordPeriodicTransformSamples(history,oy*outW+ox);
             }
+            this.finishPeriodicTransformSamples(out,history);
         }
         return {pixels:out,width:outW,height:outH,
             offsetX:Math.floor((srcW-outW)/2),offsetY:Math.floor((srcH-outH)/2),
@@ -4705,11 +4940,102 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             -sin*(flipY?-1:1),cos*(flipY?-1:1)]);
         }
 
+        wrapsCanvas() {
+            return this.tileableEnabled && !this.tileRasterDepth;
+        }
+
+        wrapCoordinate(value, period) {
+            return ((value % period) + period) % period;
+        }
+
+        rasterCrossesCanvas(left, top, width, height) {
+            return left < 0 || top < 0 || left + width > this.width || top + height > this.height;
+        }
+
+        renderWrappedRaster(left, top, width, height, render, singlePaint = true) {
+            left = Math.floor(left); top = Math.floor(top);
+            width = Math.ceil(width); height = Math.ceil(height);
+            if (!this.rasterCrossesCanvas(left, top, width, height)) return render(0, 0);
+            const raster = this.makeRaster(width, height);
+            const oldGrid = this.grid, oldWidth = this.width, oldHeight = this.height;
+            const oldWrappingRaster=this.tileWrappingRaster;
+            this.tileWrappingRaster=true;
+            this.tileRasterDepth++;
+            try {
+                this.grid = raster; this.width = width; this.height = height;
+                render(-left, -top);
+            } finally {
+                this.grid = oldGrid; this.width = oldWidth; this.height = oldHeight;
+                this.tileWrappingRaster=oldWrappingRaster;
+                this.tileRasterDepth--;
+            }
+            this.compositeWrappedRaster(raster, left, top, 'over', singlePaint);
+        }
+
+        compositeWrappedRaster(raster, left, top, mode, singlePaint = false) {
+            const srcH = raster.length, srcW = raster[0].length;
+            const w = this.width, h = this.height;
+            left = this.wrapCoordinate(left, w); top = this.wrapCoordinate(top, h);
+            this.tileRasterDepth++;
+            try {
+                if (srcW <= w && srcH <= h) {
+                    // At most four clipped copies, with disjoint destination pixels.
+                    this.compositeRaster(raster, left, top, mode);
+                    if (left + srcW > w) this.compositeRaster(raster, left - w, top, mode);
+                    if (top + srcH > h) this.compositeRaster(raster, left, top - h, mode);
+                    if (left + srcW > w && top + srcH > h)
+                        this.compositeRaster(raster, left - w, top - h, mode);
+                    return;
+                }
+                // Resolved composite pixels are ordered layers. Single-paint fallback
+                // retains strongest coverage so a stroke cannot darken itself.
+                const fw = Math.min(srcW, w), fh = Math.min(srcH, h);
+                // Stream blocks in destination row order; each pixel still receives source
+                // layers in the original row-major order. No full-tile folding allocation.
+                const blockHeight=Math.min(fh,Math.max(1,Math.floor(32768/fw)));
+                const buffer=this.makeRaster(fw,blockHeight);
+                const savedHistory=!singlePaint&&mode==='over'&&this.antialiasEnabled&&this.tileSampleHistory?.get(raster);
+                const history=savedHistory&&savedHistory.width===w&&savedHistory.height===h?savedHistory:null;
+                const keys=history?this.periodicTransformKeys(raster,history,fw):null;
+                const accum=history?new Float64Array(64):null;
+                let cursor=0;
+                for(let firstY=0;firstY<fh;firstY+=blockHeight){
+                    const n=Math.min(blockHeight,fh-firstY);
+                    const folded=n===blockHeight?buffer:buffer.slice(0,n);
+                    for(let y=0;y<n;y++){
+                        const target=folded[y];target.fill(null);
+                        for(let sy=firstY+y;sy<srcH;sy+=h){
+                            const source=raster[sy];
+                            for(let x=0;x<srcW;x++){
+                                const color=source[x];
+                                if(!color)continue;
+                                const tx=x%w,previous=target[tx];
+                                if(mode==='erase'){target[tx]=color;continue;}
+                                const rgba=this.colorToRgba(color);
+                                if(!rgba||rgba.a<=0)continue;
+                                if(!previous||rgba.a>=1&&!singlePaint)target[tx]=color;
+                                else if(!singlePaint)target[tx]=this.sourceOver(previous,color);
+                                else if(rgba.a>this.colorToRgba(previous).a)target[tx]=color;
+                            }
+                        }
+                    }
+                    if(history)cursor=this.resolvePeriodicTransformSamples(raster,folded,history,keys,cursor,firstY,accum);
+                    const by=(top+firstY)%h;
+                    this.compositeRaster(folded,left,by,mode);
+                    if(left+fw>w)this.compositeRaster(folded,left-w,by,mode);
+                    if(by+n>h)this.compositeRaster(folded,left,by-h,mode);
+                    if(left+fw>w&&by+n>h)this.compositeRaster(folded,left-w,by-h,mode);
+                }
+            } finally { this.tileRasterDepth--; }
+        }
+
         compositeRaster(raster, x, y, mode='over') {
         const srcH = raster.length;
         const srcW = srcH ? (raster[0]?.length || 0) : 0;
         if (!srcW || !srcH) return;
         const left = Math.round(x), top = Math.round(y);
+        if (this.wrapsCanvas() && this.rasterCrossesCanvas(left, top, srcW, srcH))
+            return this.compositeWrappedRaster(raster, left, top, mode);
         const startY = Math.max(0, -top), endY = Math.min(srcH, this.height - top);
         const startX = Math.max(0, -left), endX = Math.min(srcW, this.width - left);
         if (startX >= endX || startY >= endY) return;
@@ -4826,6 +5152,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         drawBBoxOutline(left, top, width, height, color) {
           const stroke = this.renderScale;
           left=Math.round(left); top=Math.round(top);
+          if (this.wrapsCanvas() && this.rasterCrossesCanvas(left, top, width, height))
+              return this.renderWrappedRaster(left, top, width, height,
+                  (dx,dy)=>this.drawBBoxOutline(left+dx,top+dy,width,height,color));
           const right=left+width, bottom=top+height;
           const paint=this.resolvePaint(color);
           if (!paint) return;
@@ -4851,6 +5180,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         floodFill(x, y, color) {
         x = Math.round(x);
         y = Math.round(y);
+        const wrap = this.wrapsCanvas();
+        if (wrap) { x = this.wrapCoordinate(x, this.width); y = this.wrapCoordinate(y, this.height); }
         if (x < 0 || x >= this.width || y < 0 || y >= this.height) return 0;
         if (this.width * this.height > this.maxPrimitivePixels) {
             throw new Error(`fill area exceeds the drawing work limit (${this.width}×${this.height}).`);
@@ -4906,9 +5237,13 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
             // Four-way adjacency keeps diagonal-only regions separate.
             if (cx > 0) enqueueIfMatching(index - 1);
+            else if (wrap) enqueueIfMatching(index + width - 1);
             if (cx + 1 < width) enqueueIfMatching(index + 1);
+            else if (wrap) enqueueIfMatching(index - width + 1);
             if (cy > 0) enqueueIfMatching(index - width);
+            else if (wrap) enqueueIfMatching(index + (height - 1) * width);
             if (cy + 1 < height) enqueueIfMatching(index + width);
+            else if (wrap) enqueueIfMatching(index - (height - 1) * width);
         }
         return filled;
         }
@@ -5675,7 +6010,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
           this.rasterizePolygonOutlineAntialiased(pts, color, edges);
         }
 
-        rasterizePolygonOutlineAntialiased(points, color, edges) {
+        rasterizePolygonOutlineAntialiased(points, color, edges, periodic = false) {
           const paint = this.resolvePaint(color);
           if (!paint) return;
           let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -5688,17 +6023,17 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
           }
 
           const radius = 0.5 * this.renderScale;
-          const firstX = Math.max(0, Math.floor(minX - radius + 0.5));
-          const lastX = Math.min(this.width - 1, Math.ceil(maxX + radius + 0.5) - 1);
-          const firstY = Math.max(0, Math.floor(minY - radius + 0.5));
-          const lastY = Math.min(this.height - 1, Math.ceil(maxY + radius + 0.5) - 1);
+          const firstX = periodic ? Math.floor(minX - radius + 0.5) : Math.max(0, Math.floor(minX - radius + 0.5));
+          const lastX = periodic ? Math.ceil(maxX + radius + 0.5) - 1 : Math.min(this.width - 1, Math.ceil(maxX + radius + 0.5) - 1);
+          const firstY = periodic ? Math.floor(minY - radius + 0.5) : Math.max(0, Math.floor(minY - radius + 0.5));
+          const lastY = periodic ? Math.ceil(maxY + radius + 0.5) - 1 : Math.min(this.height - 1, Math.ceil(maxY + radius + 0.5) - 1);
           if (firstX > lastX || firstY > lastY) return;
 
           const spanWidth = lastX - firstX + 1;
           const spanHeight = lastY - firstY + 1;
           const spanArea = spanWidth * spanHeight;
           const workLimit = this.maxPrimitivePixels;
-          if (!Number.isSafeInteger(spanArea) || spanArea > workLimit)
+          if (!Number.isSafeInteger(spanArea) || spanArea > workLimit || (periodic && (spanWidth > this.maxRasterDimension || spanHeight > this.maxRasterDimension)))
             throw new Error('polyout antialiasing exceeds the drawing work limit.');
           const masks = new Uint16Array(spanArea);
           const touched = [];
@@ -5795,6 +6130,16 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             }
           }
 
+          if (periodic) {
+            const fw=Math.min(spanWidth,this.width),fh=Math.min(spanHeight,this.height);
+            const folded=new Uint16Array(fw*fh);
+            for(const index of touched){
+              const x=index%spanWidth,y=Math.floor(index/spanWidth);
+              folded[(y%fh)*fw+x%fw]|=masks[index];
+            }
+            this.compositePeriodicCoverageMasks(paint,folded,fw,fh,firstX,firstY);
+            return;
+          }
           const coverageTable = this.buildAntialiasCoverageTable(paint, 16);
           const opaque = paint.source.a >= 1;
           for (let i = 0; i < touched.length; i++) {
@@ -6110,6 +6455,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
         drawStrokePathAntialiasedFast(points, paint, thickness, label = 'stroke') {
           const reach = thickness * 0.5 + 0.5;
+          // Period translations can put an exact half-byte on opposite sides of a floating-point tie.
+          const roundingBias=(this.wrapsCanvas()||this.tileWrappingRaster)?1e-9:0;
           const reachSquared = reach * reach;
           const pixelCount = this.width * this.height;
           if (!this.strokeCoverageBuffer || this.strokeCoverageBuffer.length !== pixelCount)
@@ -6186,7 +6533,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     const deltaY = y - (ay + dy * projection);
                     const distanceSquared = deltaX * deltaX + deltaY * deltaY;
                     if (distanceSquared >= reachSquared) continue;
-                    const alpha = Math.round(Math.min(1, reach - Math.sqrt(distanceSquared)) * 255);
+                    const alpha = Math.round(Math.min(1, reach - Math.sqrt(distanceSquared)) * 255 + roundingBias);
                     if (!alpha) continue;
                     const index = y * this.width + x;
                     const previous = coverage[index];
@@ -6214,7 +6561,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     const deltaY = y - (ay + dy * projection);
                     const distanceSquared = deltaX * deltaX + deltaY * deltaY;
                     if (distanceSquared >= reachSquared) continue;
-                    const alpha = Math.round(Math.min(1, reach - Math.sqrt(distanceSquared)) * 255);
+                    const alpha = Math.round(Math.min(1, reach - Math.sqrt(distanceSquared)) * 255 + roundingBias);
                     if (!alpha) continue;
                     const index = y * this.width + x;
                     const previous = coverage[index];
@@ -6406,9 +6753,19 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 throw new Error(`${label} brush size must be greater than 0 and at most ${128 * this.renderScale} pixels.`);
             if (!Number.isFinite(brush.opacity) || brush.opacity < 0 || brush.opacity > 1)
                 throw new Error(`${label} brush opacity must be between 0 and 1.`);
-            if (!['PAINT','AIRBRUSH','MARKER','DRY_BRUSH'].includes(brush.type))
+            if (!['PAINT','AIRBRUSH','MARKER','DRY_BRUSH','NOISE'].includes(brush.type))
                 throw new Error(`Unknown brush type '${brush.type}'.`);
             if (brush.opacity <= 0) return;
+            if (this.wrapsCanvas()) {
+                const pad = Math.ceil(brush.size * 0.5 + 1);
+                const left = Math.floor(Math.min(...points.map(p=>p[0])) - pad);
+                const top = Math.floor(Math.min(...points.map(p=>p[1])) - pad);
+                const width = Math.ceil(Math.max(...points.map(p=>p[0])) + pad) - left + 1;
+                const height = Math.ceil(Math.max(...points.map(p=>p[1])) + pad) - top + 1;
+                if (this.rasterCrossesCanvas(left,top,width,height))
+                    return this.renderWrappedRaster(left,top,width,height,
+                        (dx,dy)=>this.drawBrushStrokePath(points.map(p=>[p[0]+dx,p[1]+dy]),brush,label));
+            }
             const paint = this.resolvePaint(brush.color);
             if (!paint) return;
 
@@ -6566,24 +6923,28 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         rasterSegment(points[i][0], points[i][1], points[i][0], points[i][1], false, i, true);
                 }
 
+                const textured=brush.type==='NOISE';
+                const textureScale=textured?brush.frequency/this.renderScale:0;
                 if (useTypedScratch) {
                     for (let i = 0; i < touched.length; i++) {
                         const localIndex = touched[i];
-                        const amount = coverage[localIndex];
+                        const yOffset = (localIndex / spanWidth) | 0;
+                        const x=left+localIndex-yOffset*spanWidth,y=top+yOffset;
+                        const amount = coverage[localIndex]*(textured?noiseValue((x-points[0][0])*textureScale,(y-points[0][1])*textureScale,brush.seed):1);
                         const alpha = Math.round(paint.source.a * 255 * brush.opacity * amount);
                         if (!alpha) continue;
                         const source = { r: paint.source.r, g: paint.source.g, b: paint.source.b, a: alpha / 255 };
                         const canonical = this.rgbaToHex(source);
-                        const yOffset = (localIndex / spanWidth) | 0;
-                        this.setPixelResolved(left + localIndex - yOffset * spanWidth, top + yOffset, canonical, source);
+                        this.setPixelResolved(x,y,canonical,source);
                     }
                 } else {
-                    for (const [key, amount] of coverageMap) {
+                    for (const [key, coverageAmount] of coverageMap) {
+                        const x = key % this.width, y = Math.floor(key / this.width);
+                        const amount=coverageAmount*(textured?noiseValue((x-points[0][0])*textureScale,(y-points[0][1])*textureScale,brush.seed):1);
                         const alpha = Math.round(paint.source.a * 255 * brush.opacity * amount);
                         if (!alpha) continue;
                         const source = { r: paint.source.r, g: paint.source.g, b: paint.source.b, a: alpha / 255 };
                         const canonical = this.rgbaToHex(source);
-                        const x = key % this.width, y = Math.floor(key / this.width);
                         this.setPixelResolved(x, y, canonical, source);
                     }
                 }
@@ -7613,6 +7974,120 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             return count;
         }
 
+        drawPeriodicColorRect(x,y,w,h,paintAt) {
+            const left=Math.floor(x),top=Math.floor(y),right=Math.ceil(x+w),bottom=Math.ceil(y+h);
+            const spanW=right-left,spanH=bottom-top;
+            if (spanW>this.maxRasterDimension || spanH>this.maxRasterDimension || spanW*spanH>this.maxPrimitivePixels)
+                throw new Error('Periodic color rectangle exceeds the drawing work limit.');
+            const tw=this.width,th=this.height, offsets=this.antialiasEnabled&&![x,y,w,h].every(Number.isInteger)?this.antialiasSampleOffsets:[0];
+            const count=offsets.length**2;
+            // Work in source-relative folded coordinates; most recent visible sample owns each location.
+            for(let j=0;j<Math.min(th,spanH);j++) for(let i=0;i<Math.min(tw,spanW);i++) {
+                const sxLast=left+i+Math.floor((spanW-1-i)/tw)*tw;
+                const syLast=top+j+Math.floor((spanH-1-j)/th)*th;
+                const tx=this.wrapCoordinate(left+i,tw),ty=this.wrapCoordinate(top+j,th);
+                const lo=offsets[0],hi=offsets[offsets.length-1];
+                const u0=sxLast+0.5+lo-x,u1=sxLast+0.5+hi-x;
+                const v0=syLast+0.5+lo-y,v1=syLast+0.5+hi-y;
+                // Fully covered, constant-color pixels need no sample loop.
+                if(u0>=0&&u1<w&&v0>=0&&v1<h){
+                    const p=paintAt(sxLast,syLast,u0,v0);
+                    if(p&&p.a>0&&(count===1||(p===paintAt(sxLast,syLast,u1,v0)&&p===paintAt(sxLast,syLast,u0,v1)&&p===paintAt(sxLast,syLast,u1,v1)))){
+                        this.setPixelResolved(tx,ty,this.rgbaToHex(p),p);
+                        continue;
+                    }
+                }
+                let a=0,r=0,g=0,b=0;
+                for(const oy of offsets) for(const ox of offsets) {
+                    let hit=null;
+                    for(let sy=syLast;sy>=top&&!hit;sy-=th) {
+                        const v=sy+0.5+oy-y;
+                        if(v<0||v>=h)continue;
+                        for(let sx=sxLast;sx>=left;sx-=tw) {
+                            const u=sx+0.5+ox-x;
+                            if(u<0||u>=w)continue;
+                            const p=paintAt(sx,sy,u,v);
+                            if(p&&p.a>0){hit=p;break;}
+                        }
+                    }
+                    if(hit){a+=hit.a;r+=hit.r*hit.a;g+=hit.g*hit.a;b+=hit.b*hit.a;}
+                }
+                if(a>0){
+                    const color=this.rgbaToHex({r:r/a,g:g/a,b:b/a,a:a/count});
+                    this.setPixelResolved(tx,ty,color,this.colorToRgba(color));
+                }
+            }
+        }
+
+        drawNoiseRect(x,y,w,h,ca,cb,frequency,seed,octaves) {
+            if (!Number.isInteger(frequency) || frequency<1 || frequency>256)
+                throw new Error('noiserect frequency must be an integer from 1 to 256.');
+            validateNoise(frequency,frequency,seed,octaves,frequency,frequency);
+            const ra=this.colorToRgba(ca), rb=this.colorToRgba(cb);
+            if (!ra || !rb) throw new Error('noiserect requires two valid colors.');
+            const scale=this.renderScale, aa=this.antialiasEnabled;
+            const left=Math.floor(x),top=Math.floor(y),right=Math.ceil(x+w),bottom=Math.ceil(y+h);
+            if ((right-left)*(bottom-top)*octaves>this.maxPrimitivePixels*4)
+                throw new Error('noiserect exceeds the drawing work limit.');
+            const paints=new Array(256), variants=new Array(256*17);
+            let lastX=NaN,lastY=NaN,lastPaint;
+            const colorIndex=(sx,sy)=>{
+                const u=aa?sx+0.5-x:(Math.floor((sx-x)/scale)+0.5)*scale;
+                const v=aa?sy+0.5-y:(Math.floor((sy-y)/scale)+0.5)*scale;
+                const n=noiseFractal(u*frequency/w,v*frequency/h,seed,octaves,frequency,frequency);
+                return Math.max(0,Math.min(255,Math.round(n*255)));
+            };
+            const paint=(index,count=16)=>{
+                let entry=paints[index];
+                if (!entry) {
+                    const t=index/255,a=ra.a*(1-t),b=rb.a*t,alpha=a+b;
+                    const color=this.rgbaToHex(alpha>0?{r:(ra.r*a+rb.r*b)/alpha,g:(ra.g*a+rb.g*b)/alpha,b:(ra.b*a+rb.b*b)/alpha,a:alpha}:null);
+                    entry=paints[index]={color,source:this.colorToRgba(color)};
+                }
+                if(count===16||!entry.source?.a)return entry;
+                const key=index*17+count;
+                if(!variants[key]){
+                    const color=this.rgbaToHex({...entry.source,a:entry.source.a*count/16});
+                    variants[key]={color,source:this.colorToRgba(color)};
+                }
+                return variants[key];
+            };
+            if(this.wrapsCanvas()&&this.rasterCrossesCanvas(left,top,right-left,bottom-top)){
+                this.drawPeriodicColorRect(x,y,w,h,(sx,sy)=>{
+                    if(sx!==lastX||sy!==lastY){lastX=sx;lastY=sy;lastPaint=paint(colorIndex(sx,sy)).source;}
+                    return lastPaint;
+                });
+                return;
+            }
+            const x0=Math.max(0,left),x1=Math.min(this.width,right),y0=Math.max(0,top),y1=Math.min(this.height,bottom);
+            // Crisp textures evaluate once per logical cell, even on a scaled export.
+            if(!aa && Number.isInteger(x)&&Number.isInteger(y)&&scale>1){
+                for(let sy=y0;sy<y1;){
+                    const rowEnd=Math.min(y1,y+(Math.floor((sy-y)/scale)+1)*scale);
+                    for(let sx=x0;sx<x1;){
+                        const end=Math.min(x1,x+(Math.floor((sx-x)/scale)+1)*scale);
+                        const entry=paint(colorIndex(sx,sy));
+                        if(entry.source?.a>=1)for(let py=sy;py<rowEnd;py++)this.grid[py].fill(entry.color,sx,end);
+                        else if(entry.source?.a>0)for(let py=sy;py<rowEnd;py++)for(let px=sx;px<end;px++)this.setPixelResolved(px,py,entry.color,entry.source);
+                        sx=end;
+                    }
+                    sy=rowEnd;
+                }
+                return;
+            }
+            const full=!aa||[x,y,w,h].every(Number.isInteger);
+            for(let sy=y0;sy<y1;sy++){
+                const cy=full?4:this.rectAxisSamples(sy,y,y+h);
+                if(!cy)continue;
+                for(let sx=x0;sx<x1;sx++){
+                    const cx=full?4:this.rectAxisSamples(sx,x,x+w);
+                    if(!cx)continue;
+                    const entry=paint(colorIndex(sx,sy),cx*cy);
+                    this.setPixelResolved(sx,sy,entry.color,entry.source);
+                }
+            }
+        }
+
         drawFractionalGradient(x,y,w,h,horizontal,makeColor) {
             const left=Math.max(0,Math.floor(x)), right=Math.min(this.width,Math.ceil(x+w));
             const top=Math.max(0,Math.floor(y)), bottom=Math.min(this.height,Math.ceil(y+h));
@@ -7702,6 +8177,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         }
 
         renderResolvedSprite(g, scope, offsetX, offsetY) {
+            const wrap = this.wrapsCanvas() && this.rasterCrossesCanvas(g.left,g.top,g.width,g.height);
             const {map,logical,w,h} = g;
             const [lx,ly,cw,ch]=logical, scale=this.renderScale;
             for (let row = 0; row < map.rows.length; row++) {
@@ -7711,6 +8187,14 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     if (token === null) continue;
                     const color=this.services.modernColor(token,scope);
                     const x=(lx+col*cw)*scale, y=(ly+row*ch)*scale;
+                    if (wrap) {
+                        const px=(this.antialiasEnabled?x:Math.round(x))+offsetX;
+                        const py=(this.antialiasEnabled?y:Math.round(y))+offsetY;
+                        if (this.rasterCrossesCanvas(px,py,w,h)) {
+                            this.drawPeriodicSolidRect(px,py,w,h,color);
+                            continue;
+                        }
+                    }
                     if (this.antialiasEnabled) { this.drawRectangleAntialiased(x+offsetX,y+offsetY,w,h,color,false,0); continue; }
                     const left=Math.max(0,Math.round(x)+offsetX), top=Math.max(0,Math.round(y)+offsetY);
                     const right=Math.min(this.width,Math.round(x)+offsetX+w), bottom=Math.min(this.height,Math.round(y)+offsetY+h);
@@ -7726,18 +8210,190 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             }
         }
 
-        renderResolvedPrimitive(name, values, offsetX, offsetY, dynamicColorIndex, logicalArgs = null) {
+        drawPeriodicSolidRect(x,y,w,h,color) {
+            const paint = this.resolvePaint(color);
+            if (!paint) return;
+            const aa = this.antialiasEnabled, offsets = this.antialiasSampleOffsets;
+            const axis = (start, length, period) => {
+                const result = [];
+                const first = Math.floor(start), count = Math.min(period,Math.ceil(start+length)-first);
+                for (let i=0;i<count;i++) {
+                    const p = this.wrapCoordinate(first+i,period);
+                    let coverage = 0;
+                    if (!aa || length>=period) coverage = 4;
+                    else for (const offset of offsets)
+                        if (this.wrapCoordinate(p+offset+0.5-start,period)<length) coverage++;
+                    if (coverage) result.push([p,coverage]);
+                }
+                return result;
+            };
+            const xs=axis(x,w,this.width), ys=axis(y,h,this.height);
+            const table=aa?this.buildAntialiasCoverageTable(paint,16):null;
+            for (const [py,cy] of ys) {
+                const row=this.grid[py];
+                for (const [px,cx] of xs) {
+                    const entry=aa?table[cx*cy]:paint;
+                    if (!entry) continue;
+                    if (entry.source.a>=1) row[px]=entry.canonical;
+                    else this.setPixelResolved(px,py,entry.canonical,entry.source);
+                }
+            }
+        }
+
+        drawPeriodicSampleUnion(color, minX, minY, maxX, maxY, contains, complexity = 1) {
+            const left=Math.floor(minX+0.5), top=Math.floor(minY+0.5);
+            const width=Math.ceil(maxX+0.5)-left, height=Math.ceil(maxY+0.5)-top;
+            if(width<=this.width&&height<=this.height)return false;
+            const work=width*height*complexity;
+            if(!Number.isSafeInteger(work)||work>this.maxPrimitivePixels||width>this.maxRasterDimension||height>this.maxRasterDimension)
+                throw new Error('Periodic antialiasing exceeds the drawing work limit.');
+            const paint=this.resolvePaint(color);
+            if(!paint)return true;
+            const fw=Math.min(width,this.width),fh=Math.min(height,this.height);
+            const masks=new Uint16Array(fw*fh), offsets=this.antialiasSampleOffsets;
+            for(let y=0;y<height;y++){
+                const row=(y%fh)*fw;
+                for(let x=0;x<width;x++){
+                    const index=row+x%fw;
+                    let mask=masks[index];
+                    if(mask===65535)continue;
+                    for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){
+                        const bit=1<<(sy*4+sx);
+                        if(!(mask&bit)&&contains(left+x+offsets[sx],top+y+offsets[sy]))mask|=bit;
+                    }
+                    masks[index]=mask;
+                }
+            }
+            this.compositePeriodicCoverageMasks(paint,masks,fw,fh,left,top);
+            return true;
+        }
+
+        compositePeriodicCoverageMasks(paint,masks,fw,fh,left,top) {
+            const table=this.buildAntialiasCoverageTable(paint,16);
+            const ox=this.wrapCoordinate(left,this.width),oy=this.wrapCoordinate(top,this.height);
+            for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
+                let bits=masks[y*fw+x];
+                if(!bits)continue;
+                bits-=((bits>>>1)&0x5555);
+                bits=(bits&0x3333)+((bits>>>2)&0x3333);
+                const count=(((bits+(bits>>>4))&0x0F0F)*0x0101>>>8)&0x1F;
+                const entry=table[count];
+                if(entry)this.setPixelResolved((ox+x)%this.width,(oy+y)%this.height,entry.canonical,entry.source);
+            }
+        }
+
+        tryPeriodicSampledPrimitive(name, values, offsetX, offsetY, colorIndex) {
+            if(!this.antialiasEnabled||this.services.primitiveHasNonDefaultOutlineThickness(name,values))return false;
+            const scale=this.renderScale, half=scale*0.5;
+            if(name==='box'&&(values.length===5||values.length===6)){
+                const x=values[0]+offsetX-0.5,y=values[1]+offsetY-0.5;
+                const w=Math.max(scale,values[2]),h=Math.max(scale,values[3]);
+                return this.drawPeriodicSampleUnion(values[4],x,y,x+w,y+h,(px,py)=>
+                    px>=x&&px<x+w&&py>=y&&py<y+h&&
+                    !(px>=x+scale&&px<x+w-scale&&py>=y+scale&&py<y+h-scale));
+            }
+            const circle=name==='circle'||name==='circleout',ellipse=name==='ellipse'||name==='ellipseout';
+            if(circle||ellipse){
+                const outline=name.endsWith('out');
+                const base=circle?4:5;
+                if(values.length!==base&&!(outline&&values.length===base+1))return false;
+                const cx=values[0]+offsetX+this.services.logicalCenterOffset();
+                const cy=values[1]+offsetY+this.services.logicalCenterOffset();
+                const rx=Math.max(scale,values[2]),ry=circle?rx:Math.max(scale,values[3]);
+                const pad=outline?half:0,ix=1/(rx*rx),iy=1/(ry*ry);
+                const inner=Math.max(0,Math.min(rx,ry)-half);
+                const contains=(x,y)=>{
+                    const dx=x-cx,dy=y-cy;
+                    if(circle){
+                        const d=dx*dx+dy*dy;
+                        return outline?d>=inner*inner&&d<=(rx+half)**2:d<=rx*rx;
+                    }
+                    const n=dx*dx*ix+dy*dy*iy;
+                    if(!outline)return n<=1;
+                    const k0=Math.sqrt(n),dxG=dx*ix,dyG=dy*iy,k1=Math.sqrt(dxG*dxG+dyG*dyG);
+                    return Math.abs(k1>1e-12?k0*(k0-1)/k1:-inner)<=half;
+                };
+                return this.drawPeriodicSampleUnion(values[base-1],cx-rx-pad,cy-ry-pad,cx+rx+pad,cy+ry+pad,contains);
+            }
+            if(!['triangle','triangleout','poly','polyout'].includes(name))return false;
+            const outline=name.endsWith('out');
+            if(colorIndex<6||colorIndex>128||colorIndex%2||values.length!==colorIndex+1&&!(outline&&values.length===colorIndex+2))return false;
+            const points=[];
+            for(let i=0;i<colorIndex;i+=2)points.push([values[i]+offsetX-0.5,values[i+1]+offsetY-0.5]);
+            if(this.polygonIsDegenerate(points))return false;
+            const pad=outline?half:0;
+            const left=Math.min(...points.map(p=>p[0]))-pad,right=Math.max(...points.map(p=>p[0]))+pad;
+            const top=Math.min(...points.map(p=>p[1]))-pad,bottom=Math.max(...points.map(p=>p[1]))+pad;
+            if(Math.ceil(right+0.5)-Math.floor(left+0.5)<=this.width&&Math.ceil(bottom+0.5)-Math.floor(top+0.5)<=this.height)return false;
+            const edges=points.map((p,i)=>{const q=points[(i+1)%points.length],dx=q[0]-p[0],dy=q[1]-p[1];return {ax:p[0],ay:p[1],dx,dy,lengthSquared:dx*dx+dy*dy};});
+            if(outline){
+                this.rasterizePolygonOutlineAntialiased(points,values[colorIndex],edges,true);
+                return true;
+            }
+            const contains=(x,y)=>{
+                let inside=false;
+                for(const {ax,ay,dx,dy} of edges){
+                    if(dy!==0&&Math.min(ay,ay+dy)<=y&&y<Math.max(ay,ay+dy)&&x<ax+(y-ay)*(dx/dy))inside=!inside;
+                }
+                return inside;
+            };
+            return this.drawPeriodicSampleUnion(values[colorIndex],left,top,right,bottom,contains,points.length);
+        }
+
+        renderResolvedPrimitive(name, values, offsetX, offsetY, dynamicColorIndex, logicalArgs = null, boundsOnly = false) {
+            if (!boundsOnly && name !== 'fill' && name !== 'noiserect' && this.wrapsCanvas()) {
+                let bounds, left, top, width, height;
+                const solidRect = ['pixel','rect','bar'].includes(name);
+                if (solidRect || ['box','gradrect','ditherrect','noiserect'].includes(name)) {
+                    const scale = this.renderScale, aa = this.antialiasEnabled;
+                    const logicalPos = !aa && ['pixel','gradrect','ditherrect','noiserect'].includes(name);
+                    const x = (logicalPos ? Math.round(values[0]/scale)*scale : aa ? values[0] : Math.round(values[0])) + offsetX;
+                    let y = (logicalPos ? Math.round(values[1]/scale)*scale : aa ? values[1] : Math.round(values[1])) + offsetY;
+                    const w = name==='pixel' ? scale : aa ? Math.max(scale,values[2]) : Math.max(1,Math.round(values[2]/scale))*scale;
+                    const h = name==='pixel' ? scale : aa ? Math.max(scale,values[3]) : Math.max(1,Math.round(values[3]/scale))*scale;
+                    if (name==='bar') y -= h - (aa ? scale : 1);
+                    const margin = name==='box' && this.services.primitiveHasNonDefaultOutlineThickness(name,values) ? Math.ceil(values[5]/2+1) : 0;
+                    left = Math.floor(x)-margin; top = Math.floor(y)-margin;
+                    width = Math.ceil(x+w)-left+margin; height = Math.ceil(y+h)-top+margin;
+                    if (solidRect && this.rasterCrossesCanvas(left,top,width,height)) {
+                        bounds = this.renderResolvedPrimitive(name,values,offsetX,offsetY,dynamicColorIndex,logicalArgs,true);
+                        this.drawPeriodicSolidRect(x,y,w,h,values[name==='pixel'?2:4]);
+                        return bounds;
+                    }
+                } else {
+                    bounds = this.renderResolvedPrimitive(name,values,offsetX,offsetY,dynamicColorIndex,logicalArgs,true);
+                    ({left,top,width,height} = bounds);
+                    // Legacy metadata can omit the outermost stroke sample or a text bearing.
+                    const pad = ['text','mtext'].includes(name) ? Math.ceil(values[3]*2) : Math.ceil(this.renderScale+1);
+                    if (['text','mtext'].includes(name)) {
+                        left = Math.round(values[0]/this.renderScale)*this.renderScale+offsetX;
+                        top = Math.round(values[1]/this.renderScale)*this.renderScale+offsetY;
+                    }
+                    left -= pad; top -= pad; width += pad*2; height += pad*2;
+                }
+                if (this.rasterCrossesCanvas(left,top,width,height)) {
+                    bounds ||= this.renderResolvedPrimitive(name,values,offsetX,offsetY,dynamicColorIndex,logicalArgs,true);
+                    if ((width>this.width||height>this.height) && this.tryPeriodicSampledPrimitive(name,values,offsetX,offsetY,dynamicColorIndex))return bounds;
+                    if ((name==='gradrect'||name==='ditherrect') && (width>this.width||height>this.height)) {
+                        // The primitive owns periodic sample selection before flattening colors.
+                    } else {
+                        this.renderWrappedRaster(left,top,width,height,(dx,dy)=>
+                            this.renderResolvedPrimitive(name,values,offsetX+dx,offsetY+dy,dynamicColorIndex,logicalArgs),!['text','mtext'].includes(name));
+                        return bounds;
+                    }
+                }
+            }
             const requireCount=(count)=>{ if(values.length!==count) throw new Error(`${name} expects ${count} arguments, got ${values.length}.`); };
             this.services.validatePrimitiveWork(name, values);
             const subpixelGeometry = this.antialiasEnabled && ['pixel','rect','box','bar','line','anti_line','bezier_curve','anti_bezier_curve',
-                'circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','gradrect','ditherrect'].includes(name);
+                'circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','gradrect','ditherrect','noiserect'].includes(name);
             const boundaryPolygon = subpixelGeometry && ['triangle','triangleout','poly','polyout'].includes(name);
             if (boundaryPolygon) {
                 offsetX-=0.5; offsetY-=0.5;
-            } else if (subpixelGeometry && !['pixel','rect','bar','box','gradrect','ditherrect'].includes(name)) {
+            } else if (subpixelGeometry && !['pixel','rect','bar','box','gradrect','ditherrect','noiserect'].includes(name)) {
                 offsetX+=this.services.logicalCenterOffset(); offsetY+=this.services.logicalCenterOffset();
             }
-            const logicalPixelPosition = !subpixelGeometry && ['pixel','fill','gradrect','ditherrect','text','mtext'].includes(name);
+            const logicalPixelPosition = !subpixelGeometry && ['pixel','fill','gradrect','ditherrect','noiserect','text','mtext'].includes(name);
             const x0=i=>(logicalPixelPosition ? Math.round(values[i] / this.renderScale) * this.renderScale
                 : subpixelGeometry ? values[i] : Math.round(values[i]))+offsetX;
             const y0=i=>(logicalPixelPosition ? Math.round(values[i] / this.renderScale) * this.renderScale
@@ -7747,7 +8403,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const outlineThicknessIndex=this.services.primitiveThicknessIndex(name,values.length);
             const outlineThickness=outlineThicknessIndex>=0?values[outlineThicknessIndex]:null;
             const useThickOutline=this.services.primitiveHasNonDefaultOutlineThickness(name,values);
-            switch(name) {
+            if (!boundsOnly) switch(name) {
                 case 'pixel': {
                     requireCount(3);
                     const x=x0(0), y=y0(1), size=this.renderScale;
@@ -7862,6 +8518,14 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     else this.drawPolygon(points,values[colorIndex],name==='polyout');
                     break;
                 }
+                case 'noiserect': {
+                    if(values.length!==8&&values.length!==9)throw new Error('noiserect expects 8 or 9 arguments.');
+                    const x=subpixelGeometry?x0(0):logicalCellStart(x0(0)),y=subpixelGeometry?y0(1):logicalCellStart(y0(1));
+                    const w=subpixelGeometry?Math.max(this.renderScale,values[2]):scaledPixelSize(values[2]);
+                    const h=subpixelGeometry?Math.max(this.renderScale,values[3]):scaledPixelSize(values[3]);
+                    this.drawNoiseRect(x,y,w,h,values[4],values[5],values[6],values[7],values[8]??1);
+                    break;
+                }
                 case 'gradrect': {
                     requireCount(7);
                     const x = subpixelGeometry?x0(0):logicalCellStart(x0(0)), y = subpixelGeometry?y0(1):logicalCellStart(y0(1));
@@ -7886,6 +8550,16 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         } else color = this.blendColors(ca, cb, t);
                         return { color, source: this.colorToRgba(color) };
                     };
+                    if (this.wrapsCanvas() && (Math.ceil(x+w)-Math.floor(x)>this.width || Math.ceil(y+h)-Math.floor(y)>this.height)) {
+                        const start=horizontal?x:y,length=horizontal?w:h;
+                        const cache=new Map();
+                        this.drawPeriodicColorRect(x,y,w,h,(sx,sy)=>{
+                            const i=horizontal?sx:sy;
+                            if(!cache.has(i))cache.set(i,makeColor(length<=1?0:Math.max(0,Math.min(1,(i-start)/(length-1)))).source);
+                            return cache.get(i);
+                        });
+                        break;
+                    }
                     if (subpixelGeometry && ![x,y,w,h].every(Number.isInteger)) {
                         this.drawFractionalGradient(x,y,w,h,horizontal,makeColor);
                         break;
@@ -7965,6 +8639,15 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     const logicalWidth=Math.max(1,(subpixelGeometry?Math.ceil:Math.round)(w/this.renderScale));
                     const logicalHeight=Math.max(1,(subpixelGeometry?Math.ceil:Math.round)(h/this.renderScale));
                     const mask=this.ditherMask(logicalWidth,logicalHeight,pattern,coverage),ra=this.colorToRgba(ca),rb=this.colorToRgba(cb);
+                    if (this.wrapsCanvas() && (Math.ceil(x+w)-Math.floor(x)>this.width || Math.ceil(y+h)-Math.floor(y)>this.height)) {
+                        const scale=this.renderScale;
+                        this.drawPeriodicColorRect(x,y,w,h,(sx,sy,u,v)=>{
+                            // Keep native 1x dither cells discrete, matching the existing AA path.
+                            if(scale===1){u=Math.max(0,Math.min(w-1e-9,sx+0.5-x));v=Math.max(0,Math.min(h-1e-9,sy+0.5-y));}
+                            return mask[Math.floor(v/scale)]?.[Math.floor(u/scale)]?rb:ra;
+                        });
+                        break;
+                    }
                     if (subpixelGeometry && (![x,y].every(Number.isInteger) || w%this.renderScale!==0 || h%this.renderScale!==0)) {
                         this.drawFractionalDither(x,y,w,h,mask,ra,rb);
                         break;
@@ -8019,7 +8702,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     Math.ceil(high + pad + 0.5) - 1
                 ];
                 let minX, minY, maxX, maxY, pad = 0;
-                if (['pixel','rect','box','bar','gradrect','ditherrect'].includes(name)) {
+                if (['pixel','rect','box','bar','gradrect','ditherrect','noiserect'].includes(name)) {
                     const x=values[0]+offsetX;
                     const baseY=values[1]+offsetY;
                     const w=name==='pixel'?this.renderScale:Math.max(this.renderScale,values[2]), h=name==='pixel'?this.renderScale:Math.max(this.renderScale,values[3]);
@@ -8066,8 +8749,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             if (name==='pixel') {
                 left=logicalCellStart(logicalOriginX+offsetX); top=logicalCellStart(logicalOriginY+offsetY);
                 right=left+this.renderScale-1; bottom=top+this.renderScale-1;
-            } else if (name==='rect'||name==='box'||name==='bar'||name==='gradrect'||name==='ditherrect') {
-                const logicalRect=name==='gradrect'||name==='ditherrect';
+            } else if (name==='rect'||name==='box'||name==='bar'||name==='gradrect'||name==='ditherrect'||name==='noiserect') {
+                const logicalRect=['gradrect','ditherrect','noiserect'].includes(name);
                 const w=logicalRect?scaledPixelSize(values[2]):Math.max(1,Math.round(values[2]));
                 const h=logicalRect?scaledPixelSize(values[3]):Math.max(1,Math.round(values[3]));
                 if (logicalRect) {
@@ -8148,7 +8831,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 ellipseout:[0,1,2,3], triangle:[0,1,2,3,4,5], triangleout:[0,1,2,3,4,5],
                 poly:values => values.slice(0,-1).map((_, index) => index),
                 polyout:values => values.slice(0, values.length % 2 === 0 ? -2 : -1).map((_, index) => index),
-                gradrect:[0,1], ditherrect:[0,1], text:[0,1]
+                gradrect:[0,1], ditherrect:[0,1], noiserect:[0,1], text:[0,1]
             }));
         }
 
@@ -8236,6 +8919,14 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         this.backend.samplingMode = 'PIXEL';
         this.backend.textMode = 'SMOOTH';
         this.backend.antialiasEnabled = false;
+        this.backend.tileableEnabled = false;
+        this.backend.tileRasterDepth = 0;
+        this.backend.tileWrappingRaster = false;
+        this.backend.tileSampleHistory = null;
+        this.backend.tileSampleHistoryPool = null;
+        this.backend.tileSampleHistoryUsed = 0;
+        this.backend.tileSampleHistoryCount = 0;
+        this.backend.tileSampleKeys = null;
         this.backend.grid = [];
         this.drawnPixelsCount = 0;
         this.errors = [];
@@ -8500,7 +9191,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         return { pixels, width, height, originX, originY };
         }
 
-        getObjectRaster(name, args = [], scope = {}) {
+        getObjectRaster(name, args = [], scope = {}, periodicLocal = false) {
         if (this.programContext.objects[name]) {
             const object = this.programContext.objects[name];
             if (object.mask) {
@@ -8516,7 +9207,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             if (this.renderingMacros.includes(name)) return null;
             this.renderingMacros.push(name);
             try {
-                return this.renderModernMacroRaster(this.programContext.macros[name], args, scope);
+                return this.renderModernMacroRaster(this.programContext.macros[name], args, scope, periodicLocal);
             } finally {
                 this.renderingMacros.pop();
             }
@@ -8524,11 +9215,11 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         return null;
         }
 
-        scaleGeometryCoordinate(value, axis) {
+        scaleGeometryCoordinate(value, axis, periodic = false) {
           // Keep path caps centered within the enlarged final pixel at export edges.
           const scale = this.backend.renderScale;
           const scaled = value * scale;
-          if (scale <= 1 || this.backend.antialiasEnabled) return scaled;
+          if (scale <= 1 || this.backend.antialiasEnabled || periodic) return scaled;
           const logicalLimit = (axis === 'x' ? this.backend.width : this.backend.height) / scale - 1;
           const epsilon = Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(logicalLimit)) * 8;
           return Math.abs(value - logicalLimit) <= epsilon
@@ -8846,7 +9537,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         const first = text.match(/^([A-Za-z_][A-Za-z0-9_]*)/);
         if (!first) throw new Error(`Expected a shape name, got '${text}'.`);
         const name = first[1];
-        if (['pixel','fill','rect','orect','box','bar','line','circle','circleout','ocircle','ellipse','ellipseout','triangle','triangleout','otriangle','poly','polyout','opoly','bezier_curve','becur','anti_line','antline','anti_bezier_curve','antbecur','gradrect','ditherrect','text','mtext'].includes(name.toLowerCase())) {
+        if (['pixel','fill','rect','orect','box','bar','line','circle','circleout','ocircle','ellipse','ellipseout','triangle','triangleout','otriangle','poly','polyout','opoly','bezier_curve','becur','anti_line','antline','anti_bezier_curve','antbecur','gradrect','ditherrect','noiserect','text','mtext'].includes(name.toLowerCase())) {
             throw new Error(`draw expects an obj name, not primitive '${name}'. Call ${name}(...) directly instead.`);
         }
         let cursor = name.length, args = [];
@@ -9068,8 +9759,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 if (name === 'w') return args[2] * args[4].cols;
                 if (name === 'h') return args[3] * args[4].rows.length;
             }
-            if (name === 'w') return part.kind === 'primitive' && ['rect','box','bar','gradrect','ditherrect'].includes(part.primitiveName) ? part.args[2] : part.width / this.backend.renderScale;
-            if (name === 'h') return part.kind === 'primitive' && ['rect','box','bar','gradrect','ditherrect'].includes(part.primitiveName) ? part.args[3] : part.height / this.backend.renderScale;
+            if (name === 'w') return part.kind === 'primitive' && ['rect','box','bar','gradrect','ditherrect','noiserect'].includes(part.primitiveName) ? part.args[2] : part.width / this.backend.renderScale;
+            if (name === 'h') return part.kind === 'primitive' && ['rect','box','bar','gradrect','ditherrect','noiserect'].includes(part.primitiveName) ? part.args[3] : part.height / this.backend.renderScale;
             if (part.kind === 'object') {
                 const child = part.children?.[member];
                 if (child) return { __pixelDslHandle: true, left: child.left, top: child.top, width: child.width, height: child.height,
@@ -9089,6 +9780,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 if (name === 'color') return brush.color;
                 if (name === 'size') return brush.size;
                 if (name === 'opacity') return brush.opacity;
+                if (brush.type==='NOISE' && (name==='frequency'||name==='seed')) return brush[name];
                 if (name === 'type' || name === 'brushtype') return brush.type;
                 if (/^p\d+$/.test(name)) {
                     const index = (Number(name.slice(1)) - 1) * 2;
@@ -9119,6 +9811,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 const index = this.primitiveColorIndex(shape, args.length);
                 if (index >= 0) return args[index];
             }
+            if (shape==='noiserect' && ['color1','color2','frequency','seed','octaves'].includes(name)) return args[({color1:4,color2:5,frequency:6,seed:7,octaves:8})[name]] ?? 1;
             if (['color1','color2','direction','pattern','coverage'].includes(name) && ['gradrect','ditherrect'].includes(shape)) {
                 const index = ({ color1:4, color2:5, direction:6, pattern:6, coverage:7 })[name];
                 if (index < args.length) return args[index];
@@ -9181,12 +9874,12 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         captureModernPrimitiveArgs(name, rawArgs, scope = {}, handles = this.instances) {
             const args = this.modernExpandCoordinateArgs(name, rawArgs, scope, handles, 0, 0);
             const colorIndex = this.primitiveColorIndex(name, args.length);
-            const colors = ['gradrect','ditherrect'].includes(name) ? [4,5] : [colorIndex];
+            const colors = ['gradrect','ditherrect','noiserect'].includes(name) ? [4,5] : [colorIndex];
             const strings = ['gradrect','ditherrect'].includes(name) ? [6] : name === 'text' ? [2,5] : name === 'mtext' ? [2,7] : [];
             return args.map((arg, index) => {
                 if (name === 'stroke' && index === args.length - 1) {
                     const brush = this.modernBrushValue(arg, scope);
-                    return `brush(${JSON.stringify(brush.type)}, ${JSON.stringify(brush.color)}, ${brush.size}, ${brush.opacity})`;
+                    return encodeNoiseBrush(brush);
                 }
                 if (name !== 'stroke' && colors.includes(index)) return JSON.stringify(this.modernColor(arg, scope));
                 if (strings.includes(index)) return JSON.stringify(this.modernStringValue(arg, scope));
@@ -9217,7 +9910,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const call = this.parseCall(raw);
             const aliases = { orect:'box', ocircle:'circleout', otriangle:'triangleout', opoly:'polyout', becur:'bezier_curve', antline:'anti_line', antbecur:'anti_bezier_curve' };
             const primitiveName = call && !call.rest ? (aliases[call.name.toLowerCase()] || call.name.toLowerCase()) : '';
-            const primitives = ['pixel','rect','box','bar','line','circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','bezier_curve','anti_line','anti_bezier_curve','gradrect','ditherrect','stroke','text','mtext'];
+            const primitives = ['pixel','rect','box','bar','line','circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','bezier_curve','anti_line','anti_bezier_curve','gradrect','ditherrect','noiserect','stroke','text','mtext'];
             const child = parent.kind === 'object' ? parent.children?.[final] : null;
             const targetPath = this.partPathJoin(partPath, final);
             if (child && primitiveName === 'fill') throw new Error('fill is not an editable instance part and cannot be used as a replacement.');
@@ -9317,6 +10010,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 if (property === 'color') nextBrush.color = this.modernColor(value);
                 else if (property === 'size') nextBrush.size = this.modernNumber(value);
                 else if (property === 'opacity') nextBrush.opacity = this.modernNumber(value);
+                else if (brush.type==='NOISE' && (property==='frequency'||property==='seed')) nextBrush[property]=this.modernNumber(value);
                 else if (property === 'type' || property === 'brushType') {
                     const type = String(value ?? '').trim().toUpperCase().replace(/[- ]/g, '_');
                     nextBrush.type = type === 'DRYBRUSH' ? 'DRY_BRUSH' : type;
@@ -9373,16 +10067,21 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 else set(index, thickness);
                 return;
             }
+            if (shape==='noiserect' && ['frequency','seed','octaves'].includes(property)) {
+                const index=({frequency:6,seed:7,octaves:8})[property];
+                if(index===8&&args.length===8)args.push(1);
+                set(index,this.modernNumber(value)); return;
+            }
             const indexes = {
-                w: ['rect','box','bar','gradrect','ditherrect'].includes(shape) ? 2 : -1,
-                h: ['rect','box','bar','gradrect','ditherrect'].includes(shape) ? 3 : -1,
+                w: ['rect','box','bar','gradrect','ditherrect','noiserect'].includes(shape) ? 2 : -1,
+                h: ['rect','box','bar','gradrect','ditherrect','noiserect'].includes(shape) ? 3 : -1,
                 r: ['circle','circleout'].includes(shape) ? 2 : -1,
                 rx: ['ellipse','ellipseout'].includes(shape) ? 2 : -1,
                 ry: ['ellipse','ellipseout'].includes(shape) ? 3 : -1,
                 color: this.primitiveColorIndex(shape, args.length),
                 size: (shape === 'text' || shape === 'mtext') ? 3 : -1,
-                color1: ['gradrect','ditherrect'].includes(shape) ? 4 : -1,
-                color2: ['gradrect','ditherrect'].includes(shape) ? 5 : -1,
+                color1: ['gradrect','ditherrect','noiserect'].includes(shape) ? 4 : -1,
+                color2: ['gradrect','ditherrect','noiserect'].includes(shape) ? 5 : -1,
                 direction: shape === 'gradrect' ? 6 : -1,
                 pattern: shape === 'ditherrect' ? 6 : -1,
                 coverage: shape === 'ditherrect' ? 7 : -1
@@ -9504,8 +10203,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 throw new Error('stroke expects a brush(...) value as its final argument.');
             const type = String(value.type ?? '').trim().toUpperCase().replace(/[- ]/g, '_');
             const normalizedType = type === 'DRYBRUSH' ? 'DRY_BRUSH' : type;
-            if (!['PAINT','AIRBRUSH','MARKER','DRY_BRUSH'].includes(normalizedType))
-                throw new Error(`Unknown brush type '${String(value.type)}'; use PAINT, AIRBRUSH, MARKER, or DRY_BRUSH.`);
+            if (!['PAINT','AIRBRUSH','MARKER','DRY_BRUSH','NOISE'].includes(normalizedType))
+                throw new Error(`Unknown brush type '${String(value.type)}'; use PAINT, AIRBRUSH, MARKER, DRY_BRUSH, or NOISE.`);
             const color = this.modernColor(value.color, scope);
             const size = Number(value.size);
             const opacity = Number(value.opacity);
@@ -9513,6 +10212,12 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 throw new Error('brush size must be greater than 0 and at most 128 pixels.');
             if (!Number.isFinite(opacity) || opacity < 0 || opacity > 1)
                 throw new Error('brush opacity must be between 0 and 1.');
+            if(normalizedType==='NOISE'){
+                const frequency=Number(value.frequency??0.25),seed=Number(value.seed??0);
+                if(!Number.isFinite(frequency)||frequency<=0||frequency>16)throw new Error('NOISE brush frequency must be greater than 0 and at most 16.');
+                validateNoise(0,0,seed,1);
+                return {__pixelDslBrush:true,type:normalizedType,color,size,opacity,frequency,seed};
+            }
             return { __pixelDslBrush: true, type: normalizedType, color, size, opacity };
         }
 
@@ -9743,7 +10448,10 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
 
         modernDrawPlacement(node, scope = {}, handles = this.instances, offsetX = 0, offsetY = 0) {
             const boundArgs=this.modernArgs(node.shape,scope);
-            const original=this.getObjectRaster(node.shape.name,boundArgs,scope);
+            const periodicLocal=this.backend.wrapsCanvas() && !this.boundsWork && !this.activeInstanceData &&
+                !node.handle && node.type==='draw' && node.anchor==='local' && node.anchorExplicit &&
+                !node.applyTransform && offsetX===0 && offsetY===0;
+            const original=this.getObjectRaster(node.shape.name,boundArgs,scope,periodicLocal);
             if (!original) return { error: `Unknown object '${node.shape.name}'.` };
             const trimmed = this.getPlacementRaster(original);
             let pose=null, transformed=trimmed;
@@ -9961,7 +10669,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     originY:this.backend.antialiasEnabled?points[0][1]-this.logicalCenterOffset():Math.round(points[0][1]) },logical);
             }
             const indexes = name === 'pixel' || name === 'fill' ? [0,1]
-                : ['rect','box','bar','gradrect','ditherrect'].includes(name) ? [0,1,2,3]
+                : ['rect','box','bar','gradrect','ditherrect','noiserect'].includes(name) ? [0,1,2,3]
                 : name === 'line' || name === 'anti_line' ? [0,1,2,3]
                 : name === 'bezier_curve' || name === 'anti_bezier_curve' ? [0,1,2,3,4,5]
                 : name === 'circle' || name === 'circleout' ? [0,1,2]
@@ -10040,8 +10748,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     bottom=top+(name==='pixel'?this.backend.renderScale-1:0);
                 }
                 include(left,top,right,bottom);
-            } else if (['rect','box','bar','gradrect','ditherrect'].includes(name)) {
-                const logicalRect=!this.backend.antialiasEnabled && ['gradrect','ditherrect'].includes(name);
+            } else if (['rect','box','bar','gradrect','ditherrect','noiserect'].includes(name)) {
+                const logicalRect=!this.backend.antialiasEnabled && ['gradrect','ditherrect','noiserect'].includes(name);
                 const logicalAA = this.backend.antialiasEnabled;
                 const centerX=logicalRect?Math.round(x/this.backend.renderScale)*this.backend.renderScale:x;
                 const centerY=logicalRect?Math.round(y/this.backend.renderScale)*this.backend.renderScale:y;
@@ -10073,11 +10781,11 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 const py = indexes.filter((_, index) => index % 2 === 1).map(index => values[index]);
                 if (px.every(Number.isFinite) && py.every(Number.isFinite)) { left=Math.min(...px); top=Math.min(...py); right=Math.max(...px); bottom=Math.max(...py); include(left,top,right,bottom); }
             }
-            if (this.backend.antialiasEnabled && ['rect','box','bar','gradrect','ditherrect','line','anti_line','bezier_curve','anti_bezier_curve',
+            if (this.backend.antialiasEnabled && ['rect','box','bar','gradrect','ditherrect','noiserect','line','anti_line','bezier_curve','anti_bezier_curve',
                 'circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout'].includes(name)) {
                 const pixelRange = (low, high, pad = 0) => [Math.floor(low - pad + 0.5), Math.ceil(high + pad + 0.5) - 1];
                 let minX, minY, maxX, maxY, pad = 0;
-                if (['rect','box','bar','gradrect','ditherrect'].includes(name)) {
+                if (['rect','box','bar','gradrect','ditherrect','noiserect'].includes(name)) {
                     const x=values[0], baseY=values[1], w=Math.max(this.backend.renderScale,values[2]), h=Math.max(this.backend.renderScale,values[3]);
                     const y=name==='bar'?baseY-h+this.backend.renderScale:baseY;
                     const halfPixel=0.5;
@@ -10123,9 +10831,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 }
             }
             left=Math.round(left); top=Math.round(top); right=Math.round(right); bottom=Math.round(bottom);
-            const logicalOriginX=this.backend.antialiasEnabled&&name!=='fill'?referenceX:['pixel','fill','gradrect','ditherrect'].includes(name)
+            const logicalOriginX=this.backend.antialiasEnabled&&name!=='fill'?referenceX:['pixel','fill','gradrect','ditherrect','noiserect'].includes(name)
                 ? Math.round(values[0]/this.backend.renderScale)*this.backend.renderScale : Math.round(values[0]);
-            const logicalOriginY=this.backend.antialiasEnabled&&name!=='fill'?referenceY:['pixel','fill','gradrect','ditherrect'].includes(name)
+            const logicalOriginY=this.backend.antialiasEnabled&&name!=='fill'?referenceY:['pixel','fill','gradrect','ditherrect','noiserect'].includes(name)
                 ? Math.round(values[1]/this.backend.renderScale)*this.backend.renderScale : Math.round(values[1]);
             return measured({ __pixelDslHandle:true, left, top, width:Math.max(1,right-left+1), height:Math.max(1,bottom-top+1), originX:logicalOriginX, originY:logicalOriginY },logical);
         }
@@ -10194,7 +10902,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             macro.params.forEach((param,index)=>{ const value = args[index] === undefined ? '' : args[index]; rootScope[param]=value; rootScope[String(index+1)]=value; });
             const encode = value => {
                 if (value?.__pixelDslPoint) return `(${value.x}, ${value.y})`;
-                if (value?.__pixelDslBrush) return `brush(${JSON.stringify(value.type)}, ${JSON.stringify(value.color)}, ${value.size}, ${value.opacity})`;
+                if (value?.__pixelDslBrush) return encodeNoiseBrush(value);
                 if (typeof value === 'number' && Number.isFinite(value)) return String(value);
                 if (typeof value === 'boolean') return value ? '1' : '0';
                 return value === null ? 'none' : String(value);
@@ -10343,9 +11051,24 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             return {minX,minY,width:rasterWidth,height:rasterHeight};
         }
 
-        renderModernMacroRaster(macro,args=[],callerScope={}) {
+        macroHasLocalFill(nodes) {
+            return nodes.some(node => (node.type === 'primitive' && node.name === 'fill') ||
+                (node.type === 'assign' && this.modernAssignmentCall(node).primitiveName === 'fill') ||
+                ['body','yes','no'].some(key => Array.isArray(node[key]) && this.macroHasLocalFill(node[key])));
+        }
+
+        renderModernMacroRaster(macro,args=[],callerScope={},periodicLocal=false) {
             args = this.modernBindMacroValues(macro,args,callerScope);
-            const bounds=this.getModernMacroBounds(macro,args);
+            let bounds=this.getModernMacroBounds(macro,args);
+            const w=this.backend.width,h=this.backend.height,area=w*h;
+            const previousPeriodicPixels=this.periodicLocalPixels||0;
+            // A canvas-local scene must wrap its layers before flattening, not fold
+            // its opaque background over earlier wrapped foreground pixels.
+            const periodic=periodicLocal && (bounds.width>w||bounds.height>h) &&
+                area<=bounds.width*bounds.height+32768 &&
+                previousPeriodicPixels+area<=this.backend.maxPrimitivePixels &&
+                !this.macroHasLocalFill(macro.body);
+            if(periodic)bounds={minX:0,minY:0,width:w,height:h};
             const old={
                 grid:this.backend.grid, width:this.backend.width, height:this.backend.height,
                 instances:this.instances, canvasWidth:this.canvasWidth, canvasHeight:this.canvasHeight,
@@ -10359,12 +11082,16 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const scope=Object.create(null);
             macro.params.forEach((param,index)=>{ const value = args[index] === undefined ? '' : args[index]; scope[param]=value; scope[String(index+1)]=value; });
             this.renderingMacroScopes.push(scope);
+            if(periodic)this.periodicLocalPixels=previousPeriodicPixels+area;
+            else this.backend.tileRasterDepth++;
             try {
                 this.executeModernBlock(macro.body,-bounds.minX,-bounds.minY,scope,0);
                 return {pixels:this.backend.grid,width:bounds.width,height:bounds.height,originX:bounds.minX,originY:bounds.minY,scene,
                     anchorFrame:scope.__pixelDslAnchorFrame ? { ...scope.__pixelDslAnchorFrame } : null};
             } finally {
                 this.renderingMacroScopes.pop();
+                if(periodic)this.periodicLocalPixels=previousPeriodicPixels;
+                else this.backend.tileRasterDepth--;
                 this.backend.grid=old.grid; this.backend.width=old.width; this.backend.height=old.height;
                 this.instances=old.instances; this.canvasWidth=old.canvasWidth; this.canvasHeight=old.canvasHeight;
                 this.backend.bgColor=old.bgColor; this.colors=old.colors;
@@ -10379,7 +11106,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 pixel:2, fill:2, rect:4, box:4, bar:4,
                 line:4, anti_line:4, bezier_curve:6, anti_bezier_curve:6,
                 circle:3, circleout:3, ellipse:4, ellipseout:4,
-                triangle:6, triangleout:6, gradrect:4, ditherrect:4, text:4, mtext:4
+                triangle:6, triangleout:6, gradrect:4, ditherrect:4, noiserect:4, text:4, mtext:4
             })[name] ?? -1;
         }
 
@@ -10425,9 +11152,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 if (!Number.isFinite(thickness) || thickness <= 0 || thickness > 128 * this.backend.renderScale)
                     throw new Error(`${name} thickness must be greater than 0 and at most ${128 * this.backend.renderScale} pixels.`);
             }
-            if (['rect','box','bar','gradrect','ditherrect'].includes(name)) {
-                const w = this.backend.antialiasEnabled&&['gradrect','ditherrect'].includes(name) ? Math.max(this.backend.renderScale,values[2]) : ['gradrect','ditherrect'].includes(name) ? Math.max(1,Math.round(values[2] / this.backend.renderScale)) * this.backend.renderScale : Math.max(this.backend.antialiasEnabled ? this.backend.renderScale : 1,Math.round(values[2]));
-                const h = this.backend.antialiasEnabled&&['gradrect','ditherrect'].includes(name) ? Math.max(this.backend.renderScale,values[3]) : ['gradrect','ditherrect'].includes(name) ? Math.max(1,Math.round(values[3] / this.backend.renderScale)) * this.backend.renderScale : Math.max(this.backend.antialiasEnabled ? this.backend.renderScale : 1,Math.round(values[3]));
+            if (['rect','box','bar','gradrect','ditherrect','noiserect'].includes(name)) {
+                const w = this.backend.antialiasEnabled&&['gradrect','ditherrect','noiserect'].includes(name) ? Math.max(this.backend.renderScale,values[2]) : ['gradrect','ditherrect','noiserect'].includes(name) ? Math.max(1,Math.round(values[2] / this.backend.renderScale)) * this.backend.renderScale : Math.max(this.backend.antialiasEnabled ? this.backend.renderScale : 1,Math.round(values[2]));
+                const h = this.backend.antialiasEnabled&&['gradrect','ditherrect','noiserect'].includes(name) ? Math.max(this.backend.renderScale,values[3]) : ['gradrect','ditherrect','noiserect'].includes(name) ? Math.max(1,Math.round(values[3] / this.backend.renderScale)) * this.backend.renderScale : Math.max(this.backend.antialiasEnabled ? this.backend.renderScale : 1,Math.round(values[3]));
                 if (w > 4096 * this.backend.renderScale || h > 4096 * this.backend.renderScale || w * h > maxPixels) throw new Error(`${name} dimensions exceed the drawing work limit (${w}×${h}).`);
             } else if (name === 'circle' || name === 'circleout') {
                 const r = Math.max(this.backend.antialiasEnabled ? this.backend.renderScale : 1, Math.round(values[2]));
@@ -10486,7 +11213,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         resolvePrimitiveArguments(name, args, scope, partOverride = null) {
             const dynamicColorIndex = this.primitiveColorIndex(name, args.length);
             const stringIndexes = name==='gradrect'||name==='ditherrect'?[6]:name==='text'?(args.length===6?[2,5]:[2]):name==='mtext'?[2,7]:[];
-            const colorIndexes = name==='gradrect'||name==='ditherrect'?[4,5]:[dynamicColorIndex];
+            const colorIndexes = ['gradrect','ditherrect','noiserect'].includes(name)?[4,5]:[dynamicColorIndex];
             const values = args.map((arg,index) => colorIndexes.includes(index) ? this.modernColor(arg,scope) : stringIndexes.includes(index) ? this.modernStringValue(arg,scope) : this.modernNumber(arg,scope));
             if ((!partOverride?.replacement || partOverride.replacement.kind === 'primitive') && partOverride?.properties) {
                 const editablePart={primitiveName:name,args:values};
@@ -10530,7 +11257,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 coordinates = editablePart.args.slice(0, -1).map(Number);
                 const logicalBrush = this.modernBrushValue(editablePart.args[editablePart.args.length - 1]);
                 const scaledCoordinates = coordinates.map((value, index) => {
-                    const scaled = this.scaleGeometryCoordinate(value, index % 2 === 0 ? 'x' : 'y')+this.logicalCenterOffset();
+                    const scaled = this.scaleGeometryCoordinate(value, index % 2 === 0 ? 'x' : 'y', this.backend.wrapsCanvas())+this.logicalCenterOffset();
                     return this.backend.antialiasEnabled ? scaled : Math.round(scaled);
                 });
                 brush = { ...logicalBrush, size: logicalBrush.size * this.backend.renderScale };
@@ -10565,6 +11292,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     throw new Error(`polyout expects 3 to 64 coordinate pairs followed by a color and optional thickness; got ${args.length} arguments.`);
             }
             if (name === 'mtext' && (args.length < 6 || args.length > 9)) throw new Error('mtext expects x, y, string, size, color, width[, wrap[, align[, line_height]]].');
+            if (name === 'noiserect' && (args.length < 8 || args.length > 9)) throw new Error('noiserect expects x, y, w, h, color1, color2, frequency, seed[, octaves].');
             if (name === 'ditherrect' && args.length !== 8) throw new Error(`ditherrect expects 8 arguments (x, y, w, h, color1, color2, pattern, coverage), got ${args.length}.`);
             const {values,dynamicColorIndex,colorIndexes,stringIndexes}=this.resolvePrimitiveArguments(name,args,scope,partOverride);
             const logicalArgs = this.activePartPath ? values.slice() : null;
@@ -10578,9 +11306,9 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             );
             for (const index of numericIndexes) {
                 if (!Number.isFinite(values[index])) throw new Error(`${name} argument ${index + 1} must resolve to a finite number.`);
-                if (!(name === 'ditherrect' && index === 7)) {
+                if (!(name === 'ditherrect' && index === 7) && !(name === 'noiserect' && index >= 6)) {
                     values[index] = pointIndexes.has(index)
-                        ? this.scaleGeometryCoordinate(values[index], index % 2 === 0 ? 'x' : 'y')
+                        ? this.scaleGeometryCoordinate(values[index], index % 2 === 0 ? 'x' : 'y', this.backend.wrapsCanvas())
                         : values[index] * this.backend.renderScale;
                 }
             }
@@ -10593,7 +11321,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const rawArgs = Array.isArray(replacement.args) ? replacement.args.slice() : [];
             const expanded = this.modernExpandCoordinateArgs(name, rawArgs, scope, this.instances, 0, 0);
             const dynamicColorIndex = this.primitiveColorIndex(name, expanded.length);
-            const colorIndexes = {pixel:[2],rect:[4],box:[4],bar:[4],line:[4],anti_line:[4],bezier_curve:[6],anti_bezier_curve:[6],circle:[3],circleout:[3],ellipse:[4],ellipseout:[4],triangle:[6],triangleout:[6],poly:[dynamicColorIndex],polyout:[dynamicColorIndex],gradrect:[4,5],ditherrect:[4,5],text:[4],mtext:[4]};
+            const colorIndexes = {pixel:[2],rect:[4],box:[4],bar:[4],line:[4],anti_line:[4],bezier_curve:[6],anti_bezier_curve:[6],circle:[3],circleout:[3],ellipse:[4],ellipseout:[4],triangle:[6],triangleout:[6],poly:[dynamicColorIndex],polyout:[dynamicColorIndex],gradrect:[4,5],ditherrect:[4,5],noiserect:[4,5],text:[4],mtext:[4]};
             const stringIndexes = ['gradrect','ditherrect'].includes(name) ? [6] : name === 'text' ? (expanded.length===6?[2,5]:[2]) : name === 'mtext' ? [2,7] : [];
             let values;
             if (name === 'stroke') {
@@ -10611,13 +11339,14 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const override = partPath ? this.activeInstanceData?.overrides?.[partPath] : null;
             if (override?.properties) for (const [property,value] of Object.entries(override.properties)) this.applyModernPrimitiveProperty(editable,property,value);
             const args = name === 'stroke'
-                ? [...values.slice(0, -1).map(String), `brush(${JSON.stringify(values[values.length - 1].type)}, ${JSON.stringify(values[values.length - 1].color)}, ${values[values.length - 1].size}, ${values[values.length - 1].opacity})`]
+                ? [...values.slice(0, -1).map(String), encodeNoiseBrush(values[values.length - 1])]
                 : values.map((value,index) => colorIndexes[name]?.includes(index) || stringIndexes.includes(index)
                     ? JSON.stringify(value) : String(value));
             const include=()=>{};
             const bounds=this.modernPrimitiveBounds({name,args},scope,include,this.instances);
             if (!bounds) throw new Error(`Could not resolve bounds for replacement primitive '${name}'.`);
             const old={grid:this.backend.grid,width:this.backend.width,height:this.backend.height,activeScene:this.activeScene,activePartPath:this.activePartPath};
+            this.backend.tileRasterDepth++;
             try {
                 this.backend.width=bounds.width; this.backend.height=bounds.height; this.backend.grid=this.makeRaster(this.backend.width,this.backend.height);
                 this.activePartPath=partPath;
@@ -10628,6 +11357,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 return {pixels,width:bounds.width,height:bounds.height,left:bounds.left,top:bounds.top,
                     referenceX:handle.originX,referenceY:handle.originY,part,handle};
             } finally {
+                this.backend.tileRasterDepth--;
                 this.backend.grid=old.grid; this.backend.width=old.width; this.backend.height=old.height;
                 this.activeScene=old.activeScene; this.activePartPath=old.activePartPath;
             }
@@ -10911,7 +11641,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             const call=node.spriteArgs ? {name:'sprite',args:node.spriteArgs,rest:''} : this.parseCall(node.expression.trim());
             const aliases={orect:'box',ocircle:'circleout',otriangle:'triangleout',opoly:'polyout',becur:'bezier_curve',antline:'anti_line',antbecur:'anti_bezier_curve'};
             const name=call&&!call.rest?(aliases[call.name.toLowerCase()]||call.name.toLowerCase()):'';
-            return {call,primitiveName:['pixel','fill','rect','box','bar','line','anti_line','bezier_curve','anti_bezier_curve','circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','gradrect','ditherrect','stroke','text','mtext','sprite'].includes(name)?name:''};
+            return {call,primitiveName:['pixel','fill','rect','box','bar','line','anti_line','bezier_curve','anti_bezier_curve','circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','gradrect','ditherrect','noiserect','stroke','text','mtext','sprite'].includes(name)?name:''};
         }
 
         walkModernStatements(nodes,scope,depth,offsetX,offsetY,handles,measuring,geometry) {
@@ -10951,7 +11681,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         executeModernBlock(nodes, offsetX=0, offsetY=0, scope=Object.create(null), depth=0) {
             const drawGeometry=(node,scope,assignment)=>{
                     switch(node.type) {
-                        case 'object': case 'transform': case 'sampling': case 'antialias': case 'textMode': case 'animMode': case 'animOption': case 'tick': break;
+                        case 'object': case 'transform': case 'sampling': case 'antialias': case 'tileable': case 'textMode': case 'animMode': case 'animOption': case 'tick': break;
                         case 'grid': {
                             if(node.args.length!==2) throw new Error('grid(width, height) expects two arguments.');
                             const rawWidth=this.modernNumber(node.args[0],scope),rawHeight=this.modernNumber(node.args[1],scope);
@@ -11636,6 +12366,17 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     return context.cloneModernValue(value);
                 }
                 if (name === '__ARRAY_SEQUENCE') return args.length ? args[args.length - 1] : null;
+                if (name === 'NOISE' || name === 'FBM') {
+                    const fractal = name === 'FBM';
+                    if (!(fractal ? [4,6] : [2,3,5]).includes(args.length))
+                        throw new Error(fractal?'fbm expects x, y, seed, octaves[, periodX, periodY].':'noise expects x, y[, seed[, periodX, periodY]].');
+                    if (!args.every(v=>typeof v==='number' && Number.isFinite(v))) throw new Error('noise arguments must be finite scalar numbers.');
+                    const x=args[0],y=args[1],seed=args[2]??0,octaves=fractal?args[3]:1;
+                    const periodIndex=fractal?4:3,px=args[periodIndex]??0,py=args[periodIndex+1]??0;
+                    if(args.length>periodIndex && (px<=0||py<=0)) throw new Error('noise periods must be positive integers.');
+                    validateNoise(x,y,seed,octaves,px,py);
+                    return fractal?noiseFractal(x,y,seed,octaves,px,py):noiseValue(x,y,seed,px,py);
+                }
                 if (name === 'RAND') {
                     if (args.length !== 2) throw new Error('RAND syntax: RAND(index, seed)');
                     const key = `${String(args[0])}|${String(args[1])}`;
@@ -12303,13 +13044,13 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             }
             const brushCall = /^brush\s*\(/i.test(raw) ? context.parseCall(raw) : null;
             if (brushCall && !brushCall.rest && brushCall.name.toLowerCase() === 'brush') {
-                if (brushCall.args.length < 2 || brushCall.args.length > 4)
-                    throw new Error('brush expects type, color, and optional size and opacity.');
+                if (brushCall.args.length < 2 || brushCall.args.length > 6)
+                    throw new Error('brush expects type, color, optional size and opacity; only NOISE accepts optional frequency and seed.');
                 const typeValue = context.modernEval(brushCall.args[0], scope);
                 const type = String(typeValue ?? '').trim().toUpperCase().replace(/[- ]/g, '_');
                 const normalizedType = type === 'DRYBRUSH' ? 'DRY_BRUSH' : type;
-                if (!['PAINT','AIRBRUSH','MARKER','DRY_BRUSH'].includes(normalizedType))
-                    throw new Error(`Unknown brush type '${String(typeValue)}'; use PAINT, AIRBRUSH, MARKER, or DRY_BRUSH.`);
+                if (!['PAINT','AIRBRUSH','MARKER','DRY_BRUSH','NOISE'].includes(normalizedType))
+                    throw new Error(`Unknown brush type '${String(typeValue)}'; use PAINT, AIRBRUSH, MARKER, DRY_BRUSH, or NOISE.`);
                 const color = context.modernColor(brushCall.args[1], scope);
                 const size = brushCall.args.length > 2 ? context.modernNumber(brushCall.args[2], scope) : 1;
                 const opacity = brushCall.args.length > 3 ? context.modernNumber(brushCall.args[3], scope) : 1;
@@ -12317,6 +13058,12 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     throw new Error('brush size must be greater than 0 and at most 128 pixels.');
                 if (!Number.isFinite(opacity) || opacity < 0 || opacity > 1)
                     throw new Error('brush opacity must be between 0 and 1.');
+                if(normalizedType==='NOISE'){
+                    const frequency=brushCall.args.length>4?context.modernNumber(brushCall.args[4],scope):0.25;
+                    const seed=brushCall.args.length>5?context.modernNumber(brushCall.args[5],scope):0;
+                    return context.modernBrushValue({__pixelDslBrush:true,type:normalizedType,color,size,opacity,frequency,seed},scope);
+                }
+                if(brushCall.args.length>4)throw new Error('Only NOISE brushes accept frequency and seed.');
                 return { __pixelDslBrush: true, type: normalizedType, color, size, opacity };
             }
             if (raw.includes('.')) {
@@ -12789,6 +13536,12 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         if (!['PIXEL','SMOOTH'].includes(mode)) blockError(lineNum, `sample() mode must be PIXEL or SMOOTH, got '${call.args[0].trim()}'.`);
                         return { type: 'sampling', mode, lineNum };
                     }
+                    if (rawName === 'tileable') {
+                        if (call.args.length !== 1) blockError(lineNum, 'tileable(true|false) expects exactly one boolean.');
+                        const value = call.args[0].trim().toLowerCase();
+                        if (!['true','false'].includes(value)) blockError(lineNum, 'tileable() expects true or false.');
+                        return { type: 'tileable', enabled: value === 'true', lineNum };
+                    }
                     if (rawName === 'antialias') {
                         if (call.args.length !== 1) blockError(lineNum, 'antialias(true|false) expects exactly one boolean.');
                         const value = call.args[0].trim().toLowerCase();
@@ -12823,7 +13576,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                     const name = aliases[rawName] || rawName;
                     if (name === 'grid') return { type: 'grid', args: call.args, lineNum };
                     if (name === 'bg') return { type: 'bg', args: call.args, lineNum };
-                    if (['pixel','fill','rect','box','bar','line','anti_line','bezier_curve','anti_bezier_curve','circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','gradrect','ditherrect','stroke','text','mtext'].includes(name)) {
+                    if (['pixel','fill','rect','box','bar','line','anti_line','bezier_curve','anti_bezier_curve','circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','gradrect','ditherrect','noiserect','stroke','text','mtext'].includes(name)) {
                         return { type: 'primitive', name, args: call.args, lineNum };
                     }
                     if (name === 'bbox') {
@@ -13459,7 +14212,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             let tickCount = 0;
             const validateAnimation = (nodes, insideTick = false, insideObject = false, topLevel = false) => {
                 for (const node of nodes || []) {
-                    if (insideTick && ['object','transform','sampling','antialias','textMode','animMode','animOption','mask','colors','color'].includes(node.type)) {
+                    if (insideTick && ['object','transform','sampling','antialias','tileable','textMode','animMode','animOption','mask','colors','color'].includes(node.type)) {
                         blockError(node.lineNum, 'Definitions and global settings are not allowed inside tick blocks.');
                     }
                     if (node.type === 'animMode') {
@@ -13475,7 +14228,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                         if (!topLevel || insideTick || insideObject) blockError(node.lineNum, 'tick blocks are only allowed at the top level; nested ticks are not supported.');
                         tickCount++;
                         for (const child of node.body || []) {
-                            if (['object','transform','sampling','antialias','textMode','animMode','animOption','grid','bg','colors','color'].includes(child.type)) {
+                            if (['object','transform','sampling','antialias','tileable','textMode','animMode','animOption','grid','bg','colors','color'].includes(child.type)) {
                                 blockError(child.lineNum || node.lineNum, 'Global settings and definitions are not allowed inside tick blocks.');
                             }
                         }
@@ -13532,6 +14285,19 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 }
             };
             validateAntialias(parsed.nodes, true);
+            let globalTileable = null;
+            const validateTileable = (nodes, topLevel = false) => {
+                for (const node of nodes || []) {
+                    if (node.type === 'tileable') {
+                        if (!topLevel) blockError(node.lineNum, 'tileable() is a global setting and is only allowed at the top level.');
+                        if (globalTileable !== null) blockError(node.lineNum, 'Only one global tileable(true|false) setting is allowed.');
+                        globalTileable = node.enabled;
+                    }
+                    for (const key of ['body','yes','no']) if (Array.isArray(node[key])) validateTileable(node[key], false);
+                }
+            };
+            validateTileable(parsed.nodes, true);
+            context.backend.tileableEnabled = globalTileable ?? (incremental ? context.backend.tileableEnabled : false);
             context.backend.samplingMode = globalSampling ?? (incremental ? context.backend.samplingMode : 'PIXEL');
             context.backend.textMode = globalTextMode ?? (incremental ? context.backend.textMode : 'SMOOTH');
             context.backend.antialiasEnabled = globalAntialias ?? (incremental ? context.backend.antialiasEnabled : false);
@@ -13582,7 +14348,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
             if (source === null) return this.result({ phase: 'parse' });
             if (!source.trim()) return this.result({ phase: 'execute' });
             const previous = r.programContext;
-            const settings = [r.samplingMode, r.textMode, r.antialiasEnabled];
+            const settings = [r.samplingMode, r.textMode, r.antialiasEnabled, r.tileableEnabled];
             let program;
             // Stage only declaration tables. No raster, instance or AST-body copies.
             r.programContext = previous.forkForSession();
@@ -13590,7 +14356,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
                 program = r.parseModernProgram(source, { sessionScope: this.scope });
             } catch (error) {
                 r.programContext = previous;
-                [r.samplingMode, r.textMode, r.antialiasEnabled] = settings;
+                [r.samplingMode, r.textMode, r.antialiasEnabled, r.tileableEnabled] = settings;
                 r.recordDiagnostic(error?.dslLine || r.currentDslLine || 1, error?.message || String(error));
                 return this.result({ phase: 'parse' });
             }
@@ -13647,6 +14413,182 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
       const canvasContainer = document.getElementById('canvasContainer');
       const canvasDimBadge = document.getElementById('canvasDimBadge');
       const gridToggle = document.getElementById('gridToggle');
+      const tilePreviewToggle = document.getElementById('tilePreviewToggle');
+      const tilePreviewLayer = document.getElementById('tilePreviewLayer');
+      const tilePreviewCanvas = document.getElementById('tilePreviewCanvas');
+      const tilePreviewChecker = document.getElementById('tilePreviewChecker');
+      let tilePreviewContext = null;
+      let tilePreviewRevision = 0, tilePreviewPaintedRevision = -1;
+      let tilePreviewBackground = '', tilePreviewKey = '';
+      let tileGestureFrame = 0;
+      let tilePaintedBounds = null;
+      const tilePointers = new Map();
+      let tileGestureMoved = false, tileGestureStart = null;
+
+      function getTileViewRect() {
+        const rect = previewCanvas.getBoundingClientRect();
+        const layer = tilePreviewLayer.getBoundingClientRect();
+        return {width:rect.width*3,height:rect.height*3,
+          left:rect.left-layer.left-rect.width,top:rect.top-layer.top-rect.height,
+          vw:tilePreviewLayer.clientWidth,vh:tilePreviewLayer.clientHeight};
+      }
+
+      function renderTilePreview() {
+        if (!tilePreviewToggle.checked || !pixelCanvas.width || !pixelCanvas.height) return;
+        const sw = pixelCanvas.width, sh = pixelCanvas.height;
+        const r = getTileViewRect();
+        if (r.vw < 1 || r.vh < 1 || r.width <= 0 || r.height <= 0) return;
+        const dpr = Math.min(2,window.devicePixelRatio||1);
+        const scale=Math.min(dpr,Math.sqrt(1048576/(r.vw*r.vh)),2048/Math.max(r.vw,r.vh));
+        const cw=Math.max(1,Math.floor(r.vw*scale)), ch=Math.max(1,Math.floor(r.vh*scale));
+        const left=0, top=0, cssW=r.vw, cssH=r.vh;
+        const resized=tilePreviewCanvas.width!==cw || tilePreviewCanvas.height!==ch;
+        if (tilePreviewCanvas.width!==cw) tilePreviewCanvas.width=cw;
+        if (tilePreviewCanvas.height!==ch) tilePreviewCanvas.height=ch;
+        if(tilePreviewCanvas.style.width!==`${cssW}px`||tilePreviewCanvas.style.height!==`${cssH}px`||tilePreviewCanvas.style.position!=='absolute')
+          Object.assign(tilePreviewCanvas.style,{position:'absolute',left:`${left}px`,top:`${top}px`,width:`${cssW}px`,height:`${cssH}px`});
+        const background=pixelCanvas.style.backgroundColor||'transparent';
+        const key=[r.left,r.top,r.width,r.height,cw,ch,sw,sh,gridToggle.checked,selectedInspectorPixel?.x,selectedInspectorPixel?.y].join(',');
+        if (!resized && tilePreviewPaintedRevision===tilePreviewRevision && tilePreviewBackground===background && tilePreviewKey===key) return;
+        tilePreviewPaintedRevision=tilePreviewRevision; tilePreviewBackground=background; tilePreviewKey=key;
+        const c=tilePreviewContext ||= tilePreviewCanvas.getContext('2d',{alpha:true});
+        c.imageSmoothingEnabled=false;
+        c.clearRect(0,0,cw,ch);
+        const kx=cw/cssW, ky=ch/cssH;
+        // Shared rounded boundaries prevent gaps from independently rounded tiles.
+        const xs=Array.from({length:4},(_,i)=>Math.round((r.left+r.width*i/3)*kx));
+        const ys=Array.from({length:4},(_,i)=>Math.round((r.top+r.height*i/3)*ky));
+        const checkerLeft=Math.max(0,Math.min(cw,xs[0])), checkerTop=Math.max(0,Math.min(ch,ys[0]));
+        const checkerRight=Math.max(checkerLeft,Math.min(cw,xs[3])), checkerBottom=Math.max(checkerTop,Math.min(ch,ys[3]));
+        Object.assign(tilePreviewChecker.style,{
+          left:`${checkerLeft/kx}px`,top:`${checkerTop/ky}px`,
+          width:`${(checkerRight-checkerLeft)/kx}px`,height:`${(checkerBottom-checkerTop)/ky}px`,
+          backgroundPosition:`${((xs[0]-checkerLeft)/kx)%12}px ${((ys[0]-checkerTop)/ky)%12}px`
+        });
+        tilePaintedBounds={xs,ys,sw,sh};
+        c.fillStyle=background;
+        c.fillRect(xs[0],ys[0],xs[3]-xs[0],ys[3]-ys[0]);
+        for (let y=0;y<3;y++) for (let x=0;x<3;x++) {
+          const w=xs[x+1]-xs[x], h=ys[y+1]-ys[y];
+          if(w>0&&h>0&&xs[x]<cw&&ys[y]<ch&&xs[x+1]>0&&ys[y+1]>0){
+            const dx=w/sw,dy=h/sh,l=xs[x],t=ys[y];
+            // Integer cell boundaries allow exact cropping without changing texel alignment.
+            if(Number.isInteger(dx)&&Number.isInteger(dy)&&(w>cw*2||h>ch*2)){
+              const sx=Math.max(0,Math.floor(-l/dx)),sy=Math.max(0,Math.floor(-t/dy));
+              const ex=Math.min(sw,Math.ceil((cw-l)/dx)),ey=Math.min(sh,Math.ceil((ch-t)/dy));
+              if(ex>sx&&ey>sy)c.drawImage(pixelCanvas,sx,sy,ex-sx,ey-sy,l+sx*dx,t+sy*dy,(ex-sx)*dx,(ey-sy)*dy);
+            }else c.drawImage(pixelCanvas,l,t,w,h);
+          }
+        }
+        for(let ty=0;ty<3;ty++)for(let tx=0;tx<3;tx++){
+          const l=xs[tx],t=ys[ty],r=xs[tx+1],b=ys[ty+1];
+          const dx=(r-l)/sw,dy=(b-t)/sh;
+          const cl=Math.max(0,l),ct=Math.max(0,t),cr=Math.min(cw,r),cb=Math.min(ch,b);
+          if(cl>=cr||ct>=cb)continue;
+          if(gridToggle.checked&&Math.min(dx,dy)>=4){
+            c.fillStyle='rgba(255,255,255,0.16)';
+            for(let i=Math.max(1,Math.ceil((cl-l)/dx));i<sw&&l+i*dx<cr;i++)c.fillRect(Math.round(l+i*dx),ct,1,cb-ct);
+            for(let i=Math.max(1,Math.ceil((ct-t)/dy));i<sh&&t+i*dy<cb;i++)c.fillRect(cl,Math.round(t+i*dy),cr-cl,1);
+            c.fillStyle='rgba(255,255,255,0.20)';
+            if(l>=0)c.fillRect(l,ct,1,cb-ct);
+            if(t>=0)c.fillRect(cl,t,cr-cl,1);
+            if(tx===2&&r<=cw)c.fillRect(r-1,ct,1,cb-ct);
+            if(ty===2&&b<=ch)c.fillRect(cl,b-1,cr-cl,1);
+          }
+          if(selectedInspectorPixel&&selectedInspectorPixel.x<sw&&selectedInspectorPixel.y<sh&&Math.min(dx,dy)>=3){
+            const {x,y}=selectedInspectorPixel;
+            const x0=Math.round(l+x*dx),y0=Math.round(t+y*dy),x1=Math.round(l+(x+1)*dx),y1=Math.round(t+(y+1)*dy);
+            const w=x1-x0,h=y1-y0;
+            if(x1<=cl||y1<=ct||x0>=cr||y0>=cb)continue;
+            c.strokeStyle='#ffffff';c.lineWidth=1;c.strokeRect(x0+0.5,y0+0.5,w-1,h-1);
+            if(w>=4&&h>=4){c.strokeStyle='#080808';c.strokeRect(x0+1.5,y0+1.5,w-3,h-3);}
+          }
+        }
+      }
+
+      function refreshTileGesture() {
+        if (!tileGestureFrame) tileGestureFrame=requestAnimationFrame(()=>{
+          tileGestureFrame=0; renderTilePreview();
+        });
+      }
+      function inspectTileAt(clientX,clientY) {
+        const bounds=tilePaintedBounds, rect=tilePreviewCanvas.getBoundingClientRect();
+        if(!bounds||rect.width<=0||rect.height<=0)return;
+        const {xs,ys,sw,sh}=bounds;
+        const px=Math.floor((clientX-rect.left)*tilePreviewCanvas.width/rect.width);
+        const py=Math.floor((clientY-rect.top)*tilePreviewCanvas.height/rect.height);
+        const sourceCoord=(p,edges,size)=>{
+          for(let i=0;i<3;i++)if(p>=edges[i]&&p<edges[i+1])
+            return Math.min(size-1,Math.floor((p+0.5-edges[i])*size/(edges[i+1]-edges[i])));
+          return -1;
+        };
+        const x=sourceCoord(px,xs,sw),y=sourceCoord(py,ys,sh);
+        if(x<0||y<0||x>=interpreter.width||y>=interpreter.height)return;
+        selectedInspectorPixel={x,y};
+        renderTilePreview();
+        const color=interpreter.getFinalPixel(x,y);
+        inspectCoords.textContent=`(${x}, ${y})`;
+        inspectColor.textContent=color;
+        inspectSwatch.style.backgroundColor=interpreter.rgbaToCss(interpreter.colorToRgba(color)||{r:0,g:0,b:0,a:0});
+      }
+      tilePreviewToggle.addEventListener('change',()=>{
+        const active=tilePreviewToggle.checked;
+        tilePreviewLayer.hidden=!active;
+        tilePreviewLayer.style.display=active?'flex':'none';
+        clearTimeout(compositeRefreshTimer);
+        compositeRefreshTimer=null;
+        if (active) {
+          renderTilePreview();
+        } else {
+          tilePointers.clear(); tileGestureStart=null;
+          tilePaintedBounds=null;
+          if(tileGestureFrame) cancelAnimationFrame(tileGestureFrame);
+          tileGestureFrame=0;
+          tilePreviewCanvas.width=1; tilePreviewCanvas.height=1; tilePreviewPaintedRevision=-1;
+          updateTransform();
+          syncPreviewBitmapSize();
+          renderCompositePreview();
+          animationPreviewNeedsFullRefresh=false;
+        }
+      });
+      tilePreviewLayer.addEventListener('pointerdown',e=>{
+        e.stopPropagation();
+        if(e.button!==0||tilePointers.size>=2)return;
+        tilePreviewLayer.setPointerCapture(e.pointerId);
+        if(!tilePointers.size){tileGestureMoved=false;tileGestureStart={x:e.clientX,y:e.clientY};}
+        else tileGestureMoved=true;
+        tilePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      });
+      tilePreviewLayer.addEventListener('pointermove',e=>{
+        if(!tilePointers.has(e.pointerId))return;
+        e.stopPropagation();
+        const previous=tilePointers.get(e.pointerId), next={x:e.clientX,y:e.clientY};
+        if(tilePointers.size===2){
+          const other=[...tilePointers].find(([id])=>id!==e.pointerId)[1];
+          const oldDistance=Math.hypot(previous.x-other.x,previous.y-other.y);
+          const distance=Math.hypot(next.x-other.x,next.y-other.y);
+          panX+=(next.x-previous.x)/2;panY+=(next.y-previous.y)/2;
+          if(oldDistance>0&&distance>0)zoomAt((next.x+other.x)/2,(next.y+other.y)/2,distance/oldDistance);
+          tileGestureMoved=true;
+        } else {
+          if(tileGestureStart&&Math.hypot(next.x-tileGestureStart.x,next.y-tileGestureStart.y)>3)tileGestureMoved=true;
+          if(tileGestureMoved){panX+=next.x-previous.x;panY+=next.y-previous.y;}
+        }
+        tilePointers.set(e.pointerId,next);
+        if(tileGestureMoved)updateTransform();
+      });
+      function endTilePointer(e){
+        if(!tilePointers.has(e.pointerId))return;
+        e.stopPropagation(); tilePointers.delete(e.pointerId);
+        if(e.type==='pointerup'&&!tileGestureMoved&&!tilePointers.size)inspectTileAt(e.clientX,e.clientY);
+        if(!tilePointers.size)tileGestureStart=null;
+      }
+      for(const event of ['pointerup','pointercancel','lostpointercapture'])tilePreviewLayer.addEventListener(event,endTilePointer);
+      tilePreviewLayer.addEventListener('wheel',e=>{
+        e.preventDefault();e.stopPropagation();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:0.85);
+      },{passive:false});
+      for (const event of ['mousedown','mouseup','touchstart','touchmove','touchend','touchcancel','click','dblclick'])
+        tilePreviewLayer.addEventListener(event,e=>e.stopPropagation(),{passive:true});
       const inspectCoords = document.getElementById('inspectCoords');
       const inspectColor = document.getElementById('inspectColor');
       const inspectSwatch = document.getElementById('inspectSwatch');
@@ -13830,12 +14772,18 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         baseCanvasCssHeight = h * cssCell;
       }
 
+      let normalCompositeRevision=-1, normalCompositeWidth=0, normalCompositeHeight=0;
       function renderCompositePreview() {
+        if (tilePreviewToggle.checked) { renderTilePreview(); return; }
         const width = Math.max(1, interpreter.width);
         const height = Math.max(1, interpreter.height);
         if (!previewCanvas.width || !previewCanvas.height ||
             pixelCanvas.width !== width || pixelCanvas.height !== height) return;
 
+        if(normalCompositeRevision===tilePreviewRevision && normalCompositeWidth===previewCanvas.width &&
+           normalCompositeHeight===previewCanvas.height && !animationPreviewNeedsFullRefresh)return;
+        normalCompositeRevision=tilePreviewRevision;
+        normalCompositeWidth=previewCanvas.width;normalCompositeHeight=previewCanvas.height;
         previewCtx.imageSmoothingEnabled = false;
         previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
         previewCtx.drawImage(pixelCanvas, 0, 0, width, height,
@@ -13846,6 +14794,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
       // intersects the viewport. The hidden backing-canvas area is restored
       // with a full composite when playback pauses.
       function renderCompositePreviewVisible() {
+        if (tilePreviewToggle.checked) { renderTilePreview(); return true; }
         const width = Math.max(1, interpreter.width);
         const height = Math.max(1, interpreter.height);
         if (!previewCanvas.width || !previewCanvas.height ||
@@ -13880,6 +14829,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         const destWidth = sourceWidth * scaleX;
         const destHeight = sourceHeight * scaleY;
 
+        normalCompositeRevision=-1;
         previewCtx.imageSmoothingEnabled = false;
         previewCtx.clearRect(destX, destY, destWidth, destHeight);
         previewCtx.drawImage(pixelCanvas,
@@ -14080,11 +15030,12 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
           previewCanvas.height = nextHeight;
           changed = true;
         }
-        if (changed) previewCtx.imageSmoothingEnabled = false;
+        if (changed) {previewCtx.imageSmoothingEnabled = false;normalCompositeRevision=-1;}
         return changed;
       }
 
       function syncPreviewBitmapSize() {
+        if (tilePreviewToggle.checked) return false;
         const width = Math.max(1, interpreter.width);
         const height = Math.max(1, interpreter.height);
         const dpr = window.devicePixelRatio || 1;
@@ -14104,6 +15055,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
       let compositeRefreshTimer = null;
       function scheduleCompositeRefresh(delay = 110) {
         clearTimeout(compositeRefreshTimer);
+        if (tilePreviewToggle.checked) { compositeRefreshTimer = null; return; }
         compositeRefreshTimer = setTimeout(() => {
           compositeRefreshTimer = null;
           syncPreviewBitmapSize();
@@ -14157,7 +15109,8 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
           ? `translate3d(${left}px, ${top}px, 0)`
           : `translate3d(${left}px, ${top}px, 0) scale(${zoomLevel})`;
         zoomLabel.textContent = `${Math.round(zoomLevel * 100)}%`;
-        renderViewportOverlay(left, top, zoomLevel);
+        if (tilePreviewToggle.checked) refreshTileGesture();
+        else renderViewportOverlay(left, top, zoomLevel);
       }
 
       function updateExportScaleOptions() {
@@ -14981,6 +15934,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         }
 
         if (dirtyRight >= dirtyLeft && dirtyBottom >= dirtyTop) {
+          tilePreviewRevision++;
           ctx.putImageData(renderImageData, 0, 0,
             dirtyLeft, dirtyTop,
             dirtyRight - dirtyLeft + 1,
@@ -15100,7 +16054,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
           width: interpreter.width, height: interpreter.height,
           canvasWidth: interpreter.canvasWidth, canvasHeight: interpreter.canvasHeight,
           bgColor: interpreter.bgColor, colors: interpreter.colors,
-          antialiasEnabled: interpreter.antialiasEnabled,
+          antialiasEnabled: interpreter.antialiasEnabled, tileableEnabled: interpreter.tileableEnabled,
           grid, gridCompact, frames, packed
         }};
       }
@@ -15142,6 +16096,7 @@ tick(90) { draw sparkles(11) at local; draw girl(11) at local }
         const visiblePixels = packed.visiblePixels;
 
         ctx.clearRect(0, 0, w, h);
+        tilePreviewRevision++;
         ctx.putImageData(renderImageData, 0, 0);
 
         const bgRgba = interpreter.colorToRgba(interpreter.bgColor);
@@ -16071,7 +17026,8 @@ self.onmessage = ({data}) => {
     });
     
     gridToggle.addEventListener('change', () => {
-      renderViewportOverlay();
+      if(tilePreviewToggle.checked)renderTilePreview();
+      else renderViewportOverlay();
     });
 
       livePreviewToggle.addEventListener('change', (e) => {
