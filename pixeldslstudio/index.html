@@ -1349,6 +1349,31 @@
     }
     #replDialog.repl-compact .repl-preview, #replDialog.repl-compact .repl-note { display: none; }
     #replDialog.repl-compact #replInput { height: 52px; }
+
+    .export-split-group { display: inline-flex; align-items: stretch; gap: 4px; }
+    .export-split-group > #exportPngBtn { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+    .export-menu > summary { min-height: 34px; min-width: 34px; padding: 0 8px; border-radius: 8px; background: var(--action-png, var(--cyan)); color: #07202a; display:flex; align-items:center; justify-content:center; cursor:pointer; list-style:none; }
+    .export-menu > summary::-webkit-details-marker { display: none; }
+    .export-menu[open] > summary, .export-menu > summary:hover { background: var(--action-png-hover, var(--cyan-hover)); }
+    .export-menu-panel { right: 0; left: auto; width: min(330px, calc(100vw - 16px)); min-width: 0; }
+    #animationSequenceWrap { margin-left: 4px; padding: 3px 5px; min-width: 0; max-width: 145px; }
+    #animationSequenceSelect { max-width: 105px; min-width: 0; text-overflow: ellipsis; }
+    .export-menu-panel select { flex: 1; max-width: 67%; }
+    .export-menu > summary[aria-disabled="true"] { opacity: .4; cursor: default; }
+    @media (max-width: 768px) {
+      .export-menu-panel { position: fixed; top: 60px; right: 8px; left: auto; max-height: calc(100dvh - 68px); }
+      #zoomControls { flex-wrap: wrap; justify-content: center; }
+      #animationSequenceWrap { max-width: 118px; }
+      #animationSequenceSelect { max-width: 78px; min-height: 30px; }
+      .export-split-group { gap: 2px; }
+    }
+    .export-menu .menu-option { align-items: flex-start; }
+    .export-config-row.hidden, .export-manifest-row.hidden, #pngExportModeNote.hidden { display: none !important; }
+    .export-config-row.is-disabled, .export-manifest-row.is-disabled { opacity: .58; }
+    .export-config-row.is-disabled > span, .export-manifest-row.is-disabled { color: #ff8a94; }
+    #pngExportModeNote { margin-top: 10px; }
+
+
 </style>
 </head>
 
@@ -1379,10 +1404,33 @@
 
     
     <div class="controls-group header-actions">
-      <button id="exportPngBtn" class="btn btn-cyan">
-        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        PNG
-      </button>
+      <div class="export-split-group">
+        <button id="exportPngBtn" class="btn btn-cyan" type="button">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span id="exportPngBtnLabel">PNG</span>
+        </button>
+        <details id="exportPngMenu" class="workspace-menu export-menu">
+          <summary aria-label="PNG export options" title="PNG export options"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="workspace-menu-panel export-menu-panel">
+            <div class="menu-section">
+              <div class="menu-heading">PNG / ZIP export</div>
+              <label class="select-box" for="pngExportTargetSelect"><span>Download</span><select id="pngExportTargetSelect">
+                <option value="visible_frame">Visible frame / image (.png)</option>
+                <option value="sprite_sheet">Selected animation sprite sheet (.png)</option>
+                <option value="animation_frames_zip">Selected animation frames (.zip)</option>
+                <option value="all_animations_zip">All animations bundle (.zip)</option>
+              </select></label>
+              <label class="select-box export-config-row" id="pngExportAnimationRow" for="pngExportAnimationSelect"><span>Animation</span><select id="pngExportAnimationSelect"><option value="__current__">Current selection</option></select></label>
+              <label class="select-box export-config-row" id="pngSheetColumnsRow" for="pngSheetColumnsSelect"><span>Sheet columns</span><select id="pngSheetColumnsSelect">
+                <option value="auto" selected>Auto</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option>
+              </select></label>
+              <label class="menu-option export-manifest-row" id="pngExportManifestRow"><input type="checkbox" id="pngExportManifestToggle" checked> Include JSON manifest in ZIP exports</label>
+              <p class="menu-note" id="pngExportModeNote">Visible frame exports exactly what is shown. Animated exports reveal only the settings they actually use.</p>
+            </div>
+          </div>
+        </details>
+      </div>
 
       <button id="exportSvgBtn" class="btn btn-purple">
         <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
@@ -1402,6 +1450,7 @@
           <option value="example4">Neon City</option>
           <option value="example5">Starlight Girl</option>
           <option value="example6">Moon Jellies</option>
+          <option value="example7">Slime</option>
         </select>
       </div>
 
@@ -1422,6 +1471,8 @@
           <div class="menu-section">
             <div class="menu-heading">Workspace</div>
             <label class="select-box" for="studioThemeSelect"><span>Theme</span><select id="studioThemeSelect"><option value="graphite">Graphite</option><option value="amethyst">Amethyst</option><option value="obsidian">Obsidian</option></select></label>
+            <label class="select-box" for="safetyProfileSelect"><span>Execution limits</span><select id="safetyProfileSelect"><option value="safe">Mobile safe</option><option value="balanced">Balanced</option><option value="extended">Extended</option></select></label>
+            <p class="menu-note" id="safetyProfileNote">Loop and command budgets only. Image, animation and export memory limits stay unchanged.</p>
             <label class="menu-option"><input type="checkbox" id="syntaxCheckToggle"> Live syntax check</label>
             <p class="menu-note">Checks structure in a background worker after typing stops. Does not render, run loops, or validate every runtime expression.</p>
             <label class="menu-option"><input type="checkbox" id="accessoryToggle" checked> Mobile coding keys</label>
@@ -1483,6 +1534,7 @@
             <option value="example4">Neon City</option>
             <option value="example5">Starlight Girl</option>
           <option value="example6">Moon Jellies</option>
+            <option value="example7">Slime</option>
           </select>
 
           <input id="codeFileInput" type="file" accept=".pxd,.pxdsl,.pixeldsl,.txt,.png,.gif,text/plain,image/png,image/gif" style="display:none;">
@@ -1569,6 +1621,7 @@
           <span id="zoomLabel" class="font-mono" style="padding:0 6px; font-size:0.7rem; color:var(--cyan);">100%</span>
           <button id="zoomInBtn" class="btn btn-dark" style="padding:2px 8px; border:none;">+</button>
           <button id="zoomResetBtn" class="btn btn-dark" style="padding:2px 8px; border:none; border-left:1px solid var(--border-dark);">Reset</button>
+          <div id="animationSequenceWrap" class="select-box" style="display:none;"><span>Anim</span><select id="animationSequenceSelect" aria-label="Animation sequence"></select></div>
         </div>
       </div>
 
@@ -1770,7 +1823,7 @@ fn assignedColor(n) {
 }</code>
 </div><div class="cheat-card">
 <h3>Functions, conditionals, and loops</h3>
-<p>Blocks use braces, not indentation, and may be compact or multiline. else is optional; else if and elif are supported. Ranges use an exclusive end with .. and an inclusive end with ..=. Optional steps may be positive or negative, but cannot be zero. while repeats while its condition is true; update a variable inside the body and respect the execution safety limit.</p>
+<p>Blocks use braces, not indentation, and may be compact or multiline. else is optional; else if and elif are supported. Ranges use an exclusive end with .. and an inclusive end with ..=. Optional steps may be positive or negative, but cannot be zero. while repeats while its condition is true; update a variable inside the body and respect the execution safety limit. <code>break</code> exits the innermost loop; <code>continue</code> skips the rest of its current iteration. Arithmetic compound assignments <code>+= -= *= /= %=</code> update existing variables, indexed array elements and writable instance properties. In for loops, compound assignments update the nearest existing binding; plain assignment retains its child-scope behavior. Select execution budgets in Workspace → Execution limits.</p>
 <code>fn tower_height(i) {
   20 + rand(i, 5) * 40
 }
@@ -1914,7 +1967,7 @@ sym_y(32, 32, 64, gem)</code>
 </div></div></section>
 <section class="reference-section" id="ref-animation"><h2><span>06</span> Animation<a aria-label="Back to reference contents" class="reference-top" href="#ref-contents">Contents ↑</a></h2><div class="cheat-grid"><div class="cheat-card">
 <h3>Animation and frame timelines</h3>
-<p>Animation is opt-in. Each tick creates one frame; its duration is milliseconds. Drawing outside ticks is the shared static background behind every frame. Persistent instances can be moved between frames.</p>
+<p>Animation is opt-in. Each tick creates one frame; its duration is milliseconds. For multiple named animations in one file, wrap timelines in top-level blocks such as animation("idle") { ... } and animation("walk") { ... }. The Studio preview selector and sprite-sheet exports use these names. Put ticks directly inside each named block, not inside loops or conditionals. Each sequence starts from its own copy of shared setup. Drawing outside ticks is the shared static background behind every frame. Persistent instances can be moved between frames.</p>
 <code>anim_mode(true)
 anim_option(PRESERVE) // or INDEPENDENT
 
@@ -1960,7 +2013,7 @@ CANVAS AND COLORS
 Start with grid(width, height), then declare the palette, then set the background: grid(...), colors { ... }, bg(color). In a multiline colors block, write one `NAME #hex` (or `NAME = #hex`) entry per line. In a compact one-line colors block, use semicolon-separated assignments such as `colors { RED = #f00; BLUE = #00f }`; do not put several bare `NAME #hex` entries on one line. A single named color may also be declared with `RED = #f00` or `color(RED, #f00)`. Do not call bg() with a named color before that color has been declared. Every named color must be declared before its first use anywhere, including bg(), primitives, object arguments, and sprite cells. Color names are case-sensitive and are never created automatically. Never invent a color name or assume a letter such as C, W, G, R, or B has a built-in meaning: each must be explicitly defined first. Ordinary variables must also be assigned before they are read; never use a variable or color name speculatively and declare it later. Do not rely on forward references for values. Coordinates start at the top-left; +y points down. Pixels outside the canvas are clipped by default. Declare tileable(true) once at top level to wrap drawing and flood-fill adjacency on both axes; object-local bounds and anchors remain unchanged. tileable(false) is the default. Untransformed anonymous draw scene() at local supports ordered periodic scene layers when its oversized bounds fit the bounded layer budget and it has no local fill. Named, transformed and ordinary placed objects keep their local raster semantics. To avoid oversized flattened background layers covering wrapped motifs in those cases, draw the background separately on the final canvas. This setting does not automatically make arbitrary mathematical patterns seamless. Supported color values: #RGB, #RGBA, #RRGGBB, #RRGGBBAA, rgb(), rgba(), transparent. In the default crisp mode, primitive coordinates, radii, widths, and heights are rounded to the nearest integer (half values round toward positive infinity). With `antialias(true)`, supported geometric primitives retain fractional coordinates. Sprite cells may use a declared palette name or another color expression valid in the current scope. Color names are case-sensitive. Avoid arithmetic inside color literals.
 
 OBJECTS AND FUNCTIONS
-Define drawable geometry with obj name(params) { statements }. Primitive coordinates are local to the object. To draw another object inside an object, use `draw other(args...) at (localX,localY)`; its pixels become part of the parent at those local coordinates, contribute to its bounds, and transform with it. Never call an object as a bare expression (`other(...)` does not draw), and never write `draw rect(...)`: call primitives such as `rect(...)` directly. A new object draw always needs `at` placement. `at local` is a special local-coordinate mode, never a shorthand for `grid.center`: it maps the object's authored local origin `(0,0)` to the current drawing origin (the canvas origin at top level, or the parent object's local origin inside an `obj`). Do not align the object's bounds or shift its authored primitive coordinates; bounds may size the temporary raster, but raster bookkeeping must preserve the authored origin. Primitive coordinate conventions remain unchanged, including negative coordinates. A trailing `with trans ...` is allowed and transforms the rendered raster normally. Do not combine `at local` with `anchor name`, an object source modifier such as `.left`, a canvas/handle anchor, or ordinary coordinate placement. Use `at (x,y)` or an explicit point/handle target when you need bounds-based positioning. For a zero-parameter object, both `draw tree at (x,y)` and `draw tree() at (x,y)` are valid and equivalent. If an object has parameters, pass them in parentheses: `draw tree(size, color) at (x,y)`. Parentheses after an object name contain its parameters, NEVER its placement coordinates; `draw tree(40,180)` is not a placement. To create the same object without drawing it, assign an instance: `treeRef = instance tree(args...) at (x,y)`; `ins` is an exact alias for `instance`. Instances are drawable handles, not drawing commands. Replay one with `draw treeRef` or `draw treeRef with trans flip x`; replaying does not change the saved instance. A new `draw treeRef at (x,y)` uses the default center anchor unless an explicit anchor is supplied. Numeric primitive properties are always in logical DSL units, and replacement primitive arguments are resolved at assignment time. Inside an `obj`, `frame(handle)` optionally selects a previously created primitive, draw, or instance handle as that containing object's alignment frame. Put it after the handle has been created. It changes the containing object's default center/top/bottom/left/right anchors, but does not crop, move, or hide geometry; everything still renders and still contributes to visible raster bounds. A selected nested handle's own alignment frame is inherited. Without `frame(...)`, the existing full-visible-bounds anchor behavior is unchanged. `draw` without `at` is only for an existing instance or a saved object draw result, never for an object name. A saved draw result is written `treeRef = draw tree(args...) at (x,y)`. Do not define the same obj or fn name twice: duplicate definitions are errors. Definitions may appear in any order relative to other definitions; they do not draw anything. Only drawing commands determine visual layer, in source order. Compact form is `obj name(params) => statement; statement;`. Parameters may have trailing defaults, for example `obj car(c = #ff0000, wheels = true) { ... }`; omitted trailing arguments use their default expression, evaluated left-to-right, and defaults may refer to earlier parameters. Required parameters cannot follow defaulted parameters. The same rules apply to `fn` parameters. Parameters are untyped: defaults use ordinary value expressions such as numbers, booleans, color values/names, quoted strings, points `(x,y)`, `none`, function results, and previously created handles when the body expects them. An explicit `none` is a supplied no-value argument, not an omitted argument, so it does not activate that parameter's default. `none` is falsey and can be used as the no-op branch of an expression such as `flip (flipX ? x : none)`. Axis names `x` and `y` are ordinary identifiers in expressions; a parameter with the same name shadows that axis token, so use coordinate names such as `px`/`py` or quote the axis as `"x"`/`"y"` in a conditional. Define value functions with `fn name(params) { assignments; final_expression }` or `fn name(params) => expression`. The last expression is returned; `return expression` is also accepted. Functions may use `if`/`else if`/`else` to choose a value; every branch must produce a value or assign the same result variable, which can then be the final expression. Functions compute values; use obj for drawable geometry. Assignments need no let: `x = expression`. A value-producing conditional may use implicit branch expressions with an else branch, or omit else when a later final expression supplies the fallback for unmatched conditions: `fn color(n) { if n >= 10 { IN } else if n >= 9 { C1 } C9 }` returns IN at n >= 10, C1 at n >= 9, and C9 otherwise. For assignment branches, initialize a shared result variable before the conditional when it needs a default, assign it in branches, then use it as the final expression. Keep explicit-return and implicit-value styles separate within a conditional chain. Every obj or fn name must have exactly one definition.
+Define drawable geometry with obj name(params) { statements }. Primitive coordinates are local to the object. To draw another object inside an object, use `draw other(args...) at (localX,localY)`; its pixels become part of the parent at those local coordinates, contribute to its bounds, and transform with it. Never call an object as a bare expression (`other(...)` does not draw), and never write `draw rect(...)`: call primitives such as `rect(...)` directly. A new object draw always needs `at` placement. `at local` is a special local-coordinate mode, never a shorthand for `grid.center`: it maps the object's authored local origin `(0,0)` to the current drawing origin (the canvas origin at top level, or the parent object's local origin inside an `obj`). Do not align the object's bounds or shift its authored primitive coordinates; bounds may size the temporary raster, but raster bookkeeping must preserve the authored origin. Primitive coordinate conventions remain unchanged, including negative coordinates. A trailing `with trans ...` is allowed and transforms the rendered raster normally. Do not combine `at local` with `anchor name`, an object source modifier such as `.left`, a canvas/handle anchor, or ordinary coordinate placement. Use `at (x,y)` or an explicit point/handle target when you need bounds-based positioning. For a zero-parameter object, both `draw tree at (x,y)` and `draw tree() at (x,y)` are valid and equivalent. If an object has parameters, pass them in parentheses: `draw tree(size, color) at (x,y)`. Parentheses after an object name contain its parameters, NEVER its placement coordinates; `draw tree(40,180)` is not a placement. To create the same object without drawing it, assign an instance: `treeRef = instance tree(args...) at (x,y)`; `ins` is an exact alias for `instance`. Instances are drawable handles, not drawing commands. Replay one with `draw treeRef` or `draw treeRef with trans flip x`; replaying does not change the saved instance. A new `draw treeRef at (x,y)` uses the default center anchor unless an explicit anchor is supplied. Numeric primitive properties are always in logical DSL units, and replacement primitive arguments are resolved at assignment time. Inside an `obj`, `frame(handle)` optionally selects a previously created primitive, draw, or instance handle as that containing object's alignment frame. Put it after the handle has been created. It changes the containing object's default center/top/bottom/left/right anchors, but does not crop, move, or hide geometry; everything still renders and still contributes to visible raster bounds. A selected nested handle's own alignment frame is inherited. Without `frame(...)`, the existing full-visible-bounds anchor behavior is unchanged. `draw` without `at` is only for an existing instance or a saved object draw result, never for an object name. A saved draw result is written `treeRef = draw tree(args...) at (x,y)`. Do not define the same obj or fn name twice: duplicate definitions are errors. Definitions may appear in any order relative to other definitions; they do not draw anything. Only drawing commands determine visual layer, in source order. Compact form is `obj name(params) => statement; statement;`. Parameters may have trailing defaults, for example `obj car(c = #ff0000, wheels = true) { ... }`; omitted trailing arguments use their default expression, evaluated left-to-right, and defaults may refer to earlier parameters. Required parameters cannot follow defaulted parameters. The same rules apply to `fn` parameters. Parameters are untyped: defaults use ordinary value expressions such as numbers, booleans, color values/names, quoted strings, points `(x,y)`, `none`, function results, and previously created handles when the body expects them. An explicit `none` is a supplied no-value argument, not an omitted argument, so it does not activate that parameter's default. `none` is falsey and can be used as the no-op branch of an expression such as `flip (flipX ? x : none)`. Axis names `x` and `y` are ordinary identifiers in expressions; a parameter with the same name shadows that axis token, so use coordinate names such as `px`/`py` or quote the axis as `"x"`/`"y"` in a conditional. Define value functions with `fn name(params) { assignments; final_expression }` or `fn name(params) => expression`. The last expression is returned; `return expression` is also accepted. Functions may use `if`/`else if`/`else` to choose a value; every branch must produce a value or assign the same result variable, which can then be the final expression. Functions compute values; use obj for drawable geometry. Assignments need no let: `x = expression`. Arithmetic compound assignments (`+=`, `-=`, `*=`, `/=`, `%=`) update existing variables, indexed array elements or writable instance properties. A compound assignment updates the nearest existing binding in drawing loops; in a fn it writes locally. Use `break` and `continue` inside drawing `for`/`while` loops to exit or skip the innermost loop. Value functions do not support loops. A value-producing conditional may use implicit branch expressions with an else branch, or omit else when a later final expression supplies the fallback for unmatched conditions: `fn color(n) { if n >= 10 { IN } else if n >= 9 { C1 } C9 }` returns IN at n >= 10, C1 at n >= 9, and C9 otherwise. For assignment branches, initialize a shared result variable before the conditional when it needs a default, assign it in branches, then use it as the final expression. Keep explicit-return and implicit-value styles separate within a conditional chain. Every obj or fn name must have exactly one definition.
 
 EDITABLE INSTANCE PARTS
 Inside an obj, a named assignment creates an addressable part. Unassigned drawing commands remain ordinary geometry. Create an instance with `carA = ins car(RED) at local`, then edit named paths such as `carA.body.color = BLUE`, `carA.front.hub.r = 4`, and `carA.front.hub.xy = (10,14)`. Read them back with expressions such as `p = carA.front.hub.xy` or `r = carA.front.hub.r`. Rebuild happens before a later draw or bounds-dependent read; edits do not retroactively change pixels already drawn.
@@ -2045,18 +2098,18 @@ draw sigil_intersection at (32, 32)
 The same draw arguments are forwarded to both source shapes, so their parameter lists should be compatible. A mask preserves source objects' local coordinates and does not draw until placed. MINUS cuts B's alpha out of A (a transparent hole); AND keeps only overlap using A's color; PLUS unions both and A wins overlap; OVER composites B on top of A, so B's color appears in overlap. PLUS and OVER are not equivalent. For testing, give A and B visibly different colors and use a transparent background to distinguish a hole from a colored overlap. Never omit the parentheses.
 
 ARRAYS AND ITERATION
-Arrays use `[value, ...]` and zero-based indexes. They must contain one value type; numbers share a type, while strings, colors, booleans, points, handles, and nested arrays are distinct types. Nested arrays are supported. Assignments and function/object arguments copy arrays, including nested arrays; mutating a function parameter does not mutate the caller's value. `items.size` returns the count; `items[i]` reads; `items[i] = value` replaces an existing element. Indexed assignment supports numeric `+=`, `-=`, `*=`, `/=`. It cannot append: use `items.push(value)`. Methods: `push(value)`, `pop()`, `insert(index,value)`, `remove(index)`, `clear()`, `contains(value)`, `indexOf(value)`, `reverse()`, `slice(start[,end])`. Push/insert/clear/reverse return the resulting size; pop/remove return the removed value; contains returns a boolean; indexOf returns an index or -1; slice returns a copy with an exclusive end. `for value in items { ... }` iterates a snapshot. `range(end)` returns 0 through end-1; `range(start,end[,step])` is end-exclusive and defaults to step +1; pass a negative step to count down. Existing `for i in start..end` and `..=` numeric loop forms remain supported. Example indexed sprite data can use a nested matrix of palette indexes: `palette = [DARK, LIGHT, ACCENT]`, `sprite = [[0,0,1],[0,2,2]]`, then `for y in range(sprite.size) { row = sprite[y]; for x in range(row.size) { pixel(x,y,palette[row[x]]) } }`. Keep array declarations before use; do not use arrays as a substitute for named editable part declarations. Arrays are limited to 100,000 entries and 32 nesting levels.
+Arrays use `[value, ...]` and zero-based indexes. They must contain one value type; numbers share a type, while strings, colors, booleans, points, handles, and nested arrays are distinct types. Nested arrays are supported. Assignments and function/object arguments copy arrays, including nested arrays; mutating a function parameter does not mutate the caller's value. `items.size` returns the count; `items[i]` reads; `items[i] = value` replaces an existing element. Indexed assignment supports arithmetic `+=`, `-=`, `*=`, `/=`, `%=` for numbers and points. It cannot append: use `items.push(value)`. Methods: `push(value)`, `pop()`, `insert(index,value)`, `remove(index)`, `clear()`, `contains(value)`, `indexOf(value)`, `reverse()`, `slice(start[,end])`. Push/insert/clear/reverse return the resulting size; pop/remove return the removed value; contains returns a boolean; indexOf returns an index or -1; slice returns a copy with an exclusive end. `for value in items { ... }` iterates a snapshot. `range(end)` returns 0 through end-1; `range(start,end[,step])` is end-exclusive and defaults to step +1; pass a negative step to count down. Existing `for i in start..end` and `..=` numeric loop forms remain supported. Example indexed sprite data can use a nested matrix of palette indexes: `palette = [DARK, LIGHT, ACCENT]`, `sprite = [[0,0,1],[0,2,2]]`, then `for y in range(sprite.size) { row = sprite[y]; for x in range(row.size) { pixel(x,y,palette[row[x]]) } }`. Keep array declarations before use; do not use arrays as a substitute for named editable part declarations. Arrays are limited to 100,000 entries and 32 nesting levels.
 
 CONTROL FLOW AND EXPRESSIONS
 Blocks use balanced braces and may be multiline or compact on one line. Examples: `if cond { pixel(x,y,C) }`, `if cond { ... } else { ... }`, and `if a { ... } else if b { ... } elif c { ... } else { ... }`. The first true branch runs; later branches are skipped. `else` is optional for ordinary statement conditionals. `else if` and `elif` mean the same thing, and any number of branches may be chained. `for i in 0..10 { ... }` uses an exclusive end; use `..=` for an inclusive end. Optional step: `for i in 0..20 step 2 { ... }`. `while condition { ... }` repeats while its condition is true; update a variable inside the body so it eventually becomes false. Both loop types have safety limits. Steps may be positive or negative, but must be non-zero and move toward the range end (e.g. `for i in 10..0 step -1 { ... }`). Object bodies may contain `if`/`else`, `for`, `while`, and local assignments.
 
-A `fn` must produce one value. Function and object parameters may use trailing expression defaults: `fn shade(c = RED, amount = 0.5) => ...` and `obj car(c = #ff0000) { ... }`. Parameters are untyped; defaults may be the same kinds of values accepted by the body, including numbers, booleans, colors, quoted strings, points `(x,y)`, handles, function calls, or `none`. Omitted trailing arguments use defaults evaluated left-to-right; a default can use earlier parameters, but a required parameter cannot follow a defaulted one. Explicitly passing `none` supplies no value and does not activate the default. `none` is falsey; in `flip (condition ? x : none)`, it means no flip. The bare flip-axis identifiers `x` and `y` can be shadowed by parameters named `x` or `y`; prefer `px`/`py` coordinate names or quote an axis (`"x"`/`"y"`) in a conditional. Keep `ins`/`instance` handles and their recursively editable parts conceptually separate from ordinary parameter values; handles may be passed as values, but the `ins` handle itself remains the editable instance root. It may return explicitly with `return expression`; this immediately exits the function, so put a return in every branch that should produce a value and do not add a trailing result expression. Alternatively, conditional branches may end with value expressions; an `else` may be omitted when a following final expression supplies the fallback. A shared result variable assigned in branches and read as the final expression is also supported. Function local assignments execute once in source order; arrays are copied on assignment. A simple function may also consist of assignments followed by one final expression, or use the one-line `fn name(args) => expression` form. Nest braces correctly; separate multiple statements with semicolons when they share a line. Arithmetic: + - * / %. Comparisons: == != < <= > >=. Boolean: && || ! and and/or/not. Ternary: condition ? valueA : valueB. Logical &&, || (and/or) and ternary evaluate only the necessary branch, including user-function arguments. Arithmetic + - * / % operates component-wise on points, with scalar broadcasting; unary + and - also accept points. For example a.p.xy = a.p.xy + (1,2). Use parentheses around compound expressions when needed. `WIDTH` and `HEIGHT` are numeric canvas dimensions. Constants: `PI` and `E` (case-insensitive). Math functions: `abs(x)`, `floor(x)`, `ceil(x)`, `trunc(x)`, `round(x)` (half values round toward positive infinity), `sign(x)`, `sqrt(x)`, `pow(x,y)`, `exp(x)`, `log(x)`/`log10(x)` (base 10), `ln(x)` (natural logarithm), `log2(x)`, `sin(x)`, `cos(x)`, `tan(x)`, `asin(x)`, `acos(x)`, `atan(x)`, `atan2(y,x)`, `min(a,...)`, `max(a,...)`, `hypot(a,...)`, `clamp(x,lo,hi)`, `lerp(a,b,t)`, `fract(x)`, `deg(x)` (radians to degrees), and `rad(x)` (degrees to radians). Trigonometric inputs and outputs use radians. Every listed numeric math function accepts scalar values as before, or point tuples `(x,y)` including grid/handle anchors, point variables, and point-valued expressions. With any point argument, it returns a new point by applying the same function independently to x and y; scalar arguments are broadcast to both components. Examples: `p = round(grid.center)`, `q = floor(h.bottom(2,3))`, `r = ceil(h.c)`, `rect(p,6,6,GOLD)`, `box(round(grid.center(-8,-8)),6,6,GOLD)`, `sin(rad((30,90)))`, `lerp((10,20),(30,40),0.5)`, `clamp((-2,15),0,(10,12))`. `hypot(p)` is component-wise; use `hypot(p.x,p.y)` for a scalar vector length. For placement use `draw thing() at p`, `draw thing() at p + (2,3)` or `draw thing() at (round(grid.center))`. Point expressions also work in primitive coordinates, instance part .xy assignments, and single-point transform components. Both tuple components must remain finite; ordinary arrays `[x,y]` are not tuples and are not automatically mapped. Rounding uses logical DSL coordinates and preserves anchor semantics; it can eliminate fractional AA coverage at 1×, but does not change the export coordinate mapping. `rand`, `noise`, `fbm`, `pick`, `range`, `rgb`, and `rgba` are not component-wise math functions. `rand(index,seed)` is deterministic in [0,1); `pick(random,value1,weight1,...)` selects by positive weights, while `pick(random,value1,value2,...)` selects uniformly when the alternatives are nonnumeric values such as colors. `anchor(name,value)` stores a reusable scalar or point, and `anchor(name,x,y)` creates a point explicitly. `base_at(value)` (alias `baseat`) sets BASE; `base_at(x,y)` stores a point whose components are `BASE.x` and `BASE.y`. Use a scalar BASE for `bar`, which uses an inclusive bottom-row coordinate.
+A `fn` must produce one value. Function and object parameters may use trailing expression defaults: `fn shade(c = RED, amount = 0.5) => ...` and `obj car(c = #ff0000) { ... }`. Parameters are untyped; defaults may be the same kinds of values accepted by the body, including numbers, booleans, colors, quoted strings, points `(x,y)`, handles, function calls, or `none`. Omitted trailing arguments use defaults evaluated left-to-right; a default can use earlier parameters, but a required parameter cannot follow a defaulted one. Explicitly passing `none` supplies no value and does not activate the default. `none` is falsey; in `flip (condition ? x : none)`, it means no flip. The bare flip-axis identifiers `x` and `y` can be shadowed by parameters named `x` or `y`; prefer `px`/`py` coordinate names or quote an axis (`"x"`/`"y"`) in a conditional. Keep `ins`/`instance` handles and their recursively editable parts conceptually separate from ordinary parameter values; handles may be passed as values, but the `ins` handle itself remains the editable instance root. It may return explicitly with `return expression`; this immediately exits the function, so put a return in every branch that should produce a value and do not add a trailing result expression. Alternatively, conditional branches may end with value expressions; an `else` may be omitted when a following final expression supplies the fallback. A shared result variable assigned in branches and read as the final expression is also supported. Function local assignments execute once in source order; arrays are copied on assignment. Arithmetic compound assignments +=, -=, *=, /=, %= are supported on existing variables, array elements and writable instance properties (member writes in drawing blocks). In drawing loops they update the nearest existing variable binding; plain = retains its existing scope behavior. Use break or continue inside for/while loops; they apply to the innermost loop. No bitwise assignments or loops in value functions. A simple function may also consist of assignments followed by one final expression, or use the one-line `fn name(args) => expression` form. Nest braces correctly; separate multiple statements with semicolons when they share a line. Arithmetic: + - * / %. Comparisons: == != < <= > >=. Boolean: && || ! and and/or/not. Ternary: condition ? valueA : valueB. Logical &&, || (and/or) and ternary evaluate only the necessary branch, including user-function arguments. Arithmetic + - * / % operates component-wise on points, with scalar broadcasting; unary + and - also accept points. For example a.p.xy = a.p.xy + (1,2). Use parentheses around compound expressions when needed. `WIDTH` and `HEIGHT` are numeric canvas dimensions. Constants: `PI` and `E` (case-insensitive). Math functions: `abs(x)`, `floor(x)`, `ceil(x)`, `trunc(x)`, `round(x)` (half values round toward positive infinity), `sign(x)`, `sqrt(x)`, `pow(x,y)`, `exp(x)`, `log(x)`/`log10(x)` (base 10), `ln(x)` (natural logarithm), `log2(x)`, `sin(x)`, `cos(x)`, `tan(x)`, `asin(x)`, `acos(x)`, `atan(x)`, `atan2(y,x)`, `min(a,...)`, `max(a,...)`, `hypot(a,...)`, `clamp(x,lo,hi)`, `lerp(a,b,t)`, `fract(x)`, `deg(x)` (radians to degrees), and `rad(x)` (degrees to radians). Trigonometric inputs and outputs use radians. Every listed numeric math function accepts scalar values as before, or point tuples `(x,y)` including grid/handle anchors, point variables, and point-valued expressions. With any point argument, it returns a new point by applying the same function independently to x and y; scalar arguments are broadcast to both components. Examples: `p = round(grid.center)`, `q = floor(h.bottom(2,3))`, `r = ceil(h.c)`, `rect(p,6,6,GOLD)`, `box(round(grid.center(-8,-8)),6,6,GOLD)`, `sin(rad((30,90)))`, `lerp((10,20),(30,40),0.5)`, `clamp((-2,15),0,(10,12))`. `hypot(p)` is component-wise; use `hypot(p.x,p.y)` for a scalar vector length. For placement use `draw thing() at p`, `draw thing() at p + (2,3)` or `draw thing() at (round(grid.center))`. Point expressions also work in primitive coordinates, instance part .xy assignments, and single-point transform components. Both tuple components must remain finite; ordinary arrays `[x,y]` are not tuples and are not automatically mapped. Rounding uses logical DSL coordinates and preserves anchor semantics; it can eliminate fractional AA coverage at 1×, but does not change the export coordinate mapping. `rand`, `noise`, `fbm`, `pick`, `range`, `rgb`, and `rgba` are not component-wise math functions. `rand(index,seed)` is deterministic in [0,1); `pick(random,value1,weight1,...)` selects by positive weights, while `pick(random,value1,value2,...)` selects uniformly when the alternatives are nonnumeric values such as colors. `anchor(name,value)` stores a reusable scalar or point, and `anchor(name,x,y)` creates a point explicitly. `base_at(value)` (alias `baseat`) sets BASE; `base_at(x,y)` stores a point whose components are `BASE.x` and `BASE.y`. Use a scalar BASE for `bar`, which uses an inclusive bottom-row coordinate.
 
 DITHERING AND COLOR
 Dither patterns: CHECKER, BAYER2, BAYER4, BAYER8, CLUSTER, DIAGONAL, HORIZONTAL, VERTICAL, ATKINSON, FLOYD (alias FLOYDSTEINBERG), JARVIS, STUCKI, SIERRA, SIERRALITE. Coverage ranges 0..1 and controls the approximate share of color2. At 0.5 several patterns render as checkerboards; try 0.3–0.4 or 0.6–0.7 for other textures. Alpha colors composite in draw order using source-over. `transparent` is alpha zero, so drawing it does not erase existing pixels; use masks when you need transparent cutouts. FILL is order-dependent: draw boundaries first; it fills the 4-connected matching region on the current raster.
 
 ANIMATION (OPT-IN)
-Animation is supported when the user asks for a GIF, looping animation, or moving artwork. For a static image, do not add animation commands. Enable animation with `anim_mode(true)`. Set the global instance-state behavior with `anim_option(INDEPENDENT)` (default) or `anim_option(PRESERVE)`. Each `tick(duration)` creates one frame; duration is milliseconds. Ticks can use multiline blocks or compact inline blocks such as `tick(100) { draw scene(0) at local }`; separate multiple statements inside an inline block with semicolons. A tick may override the global mode: `tick(100, INDEPENDENT) { ... }` or `tick(100, PRESERVE) { ... }`. Put all object/function definitions and animation settings at top level. Drawing commands outside ticks form a shared static background visible behind every animation frame, regardless of where they appear in source order. Use `ins`/`instance` outside ticks for persistent objects, then move them inside ticks with reassignment such as `ball = ball at (40,100)` and draw them with `draw ball`. `ball = ball at (...)` sets position without changing pose; `ball = ball mv (...)` moves relatively; `ball = ball trans ...` composes pose; and `ball = ball with trans ...` replaces pose (`with none` resets it). In combined assignments, write position first, e.g. `ball = ball at (160,170) trans rot 90`. INDEPENDENT starts each tick from the initial persistent-instance state and discards its edits. PRESERVE starts from the last preserved state and carries edits into later preserved ticks. A tick-local INDEPENDENT override must not modify the preserved state. Local variables and local instances are recreated each tick; do not rely on their values in later ticks. Keep ticks top-level and non-nested. Do not put obj/fn definitions or animation settings inside a tick. Keep durations positive and reasonable, and avoid generating huge frame counts or oversized canvases. The standalone Studio bundles gifenc 1.0.3 and its multi-worker encoder; no extra files are needed. The GIF button exports at the selected Export Scale and embeds the original PixelDSL source. Use Open to recover source from a PixelDSL-exported GIF. GIF output supports binary transparency only: partially transparent pixels are thresholded at 50%, and opaque bg() is composited into the exported frames. GIF export is a Studio UI action, not a PixelDSL source command; do not invent an export DSL statement.
+Animation is supported when the user asks for a GIF, looping animation, or moving artwork. For a static image, do not add animation commands. Enable animation with `anim_mode(true)`. Set the global instance-state behavior with `anim_option(INDEPENDENT)` (default) or `anim_option(PRESERVE)`. Each `tick(duration)` creates one frame; duration is milliseconds. Ticks can use multiline blocks or compact inline blocks such as `tick(100) { draw scene(0) at local }`; separate multiple statements inside an inline block with semicolons. A tick may override the global mode: `tick(100, INDEPENDENT) { ... }` or `tick(100, PRESERVE) { ... }`. Put all object/function definitions and animation settings at top level. Drawing commands outside ticks form a shared static background visible behind every animation frame, regardless of where they appear in source order. Use `ins`/`instance` outside ticks for persistent objects, then move them inside ticks with reassignment such as `ball = ball at (40,100)` and draw them with `draw ball`. `ball = ball at (...)` sets position without changing pose; `ball = ball mv (...)` moves relatively; `ball = ball trans ...` composes pose; and `ball = ball with trans ...` replaces pose (`with none` resets it). In combined assignments, write position first, e.g. `ball = ball at (160,170) trans rot 90`. INDEPENDENT starts each tick from the initial persistent-instance state and discards its edits. PRESERVE starts from the last preserved state and carries edits into later preserved ticks. A tick-local INDEPENDENT override must not modify the preserved state. Local variables and local instances are recreated each tick; do not rely on their values in later ticks. Keep ticks top-level or directly inside top-level animation("name") blocks. Do not nest ticks in loops or conditionals. Each named sequence starts from shared setup independently. The PNG menu exports the visible frame, a sprite sheet, or ZIP frames. Do not put obj/fn definitions or animation settings inside a tick. Keep durations positive and reasonable, and avoid generating huge frame counts or oversized canvases. The standalone Studio bundles gifenc 1.0.3 and its multi-worker encoder; no extra files are needed. The GIF button exports at the selected Export Scale and embeds the original PixelDSL source. Use Open to recover source from a PixelDSL-exported GIF. GIF output supports binary transparency only: partially transparent pixels are thresholded at 50%, and opaque bg() is composited into the exported frames. GIF export is a Studio UI action, not a PixelDSL source command; do not invent an export DSL statement.
 
 ARTWORK RULES
 Compose back-to-front: background, distant shapes, midground, foreground, details, highlights. Use a limited coherent palette, clear silhouettes, meaningful large shapes, and reusable objects. Prefer shapes and loops over many individual pixels. Keep the sky open unless the scene calls for clouds or structures. Do not place filler rectangles or cover finished foreground with later background bands. Use triangles for roofs, mountains, fins, shards, and other pointed silhouettes. Use deterministic randomness. Keep repeated structures aligned to intentional baselines. Remove debug bbox calls from final art.
@@ -4232,6 +4285,221 @@ tick(140) { draw scene(17 * 2 * PI / 20) at local }
 tick(140) { draw scene(18 * 2 * PI / 20) at local }
 tick(140) { draw scene(19 * 2 * PI / 20) at local }
 
+`,
+example7: `# Slime - PixelDSL V2
+
+grid(64, 64)
+antialias(true)
+sample(PIXEL)
+
+anim_mode(true)
+anim_option(INDEPENDENT)
+
+colors {
+  OUT #173c36
+  DARK #23735a
+  BODY #46c98b
+  MID #70e6a1
+  LIGHT #afffc0
+  SHINE #e7ffda
+  EYE #142b32
+  WHITE #ffffff
+  CHEEK #ff91ac
+  GOLD #ffdc76
+  HIT #ff727c
+  SHADOW #142b3230
+  DUST #a8d8b090
+  LEAF #287e46
+  LEAF_L #92e86c
+}
+
+obj slime(sx, sy, blink, direction, hurt) {
+  w = 17 * sx
+  h = 15 * sy
+
+  c = hurt ? HIT : BODY
+
+  ellipse(0, -h + 2, w + 1, h + 1, OUT)
+  ellipse(0, -h + 1, w - 1, h - 1, DARK)
+  ellipse(0, -h - 2, w - 2, h - 4, c)
+  ellipse(-3 * sx, -h - 6 * sy, 9 * sx, 5 * sy, MID)
+
+  ellipse(-7 * sx, -h - 7 * sy, 4 * sx, 2 * sy, LIGHT)
+  ellipse(-8 * sx, -h - 8 * sy, 2 * sx, sy, SHINE)
+
+  ex = direction * 3
+  ey = -h + 2
+
+  if blink {
+    line(ex - 7, ey, ex - 3, ey, EYE)
+    line(ex + 3, ey, ex + 7, ey, EYE)
+  } else {
+    ellipse(ex - 5, ey, 2.5, 3.5, EYE)
+    ellipse(ex + 5, ey, 2.5, 3.5, EYE)
+
+    circle(ex - 5.5, ey - 1, 0.8, WHITE)
+    circle(ex + 4.5, ey - 1, 0.8, WHITE)
+  }
+
+  ellipse(ex - 10, ey + 4, 2.5, 1.3, CHEEK)
+  ellipse(ex + 10, ey + 4, 2.5, 1.3, CHEEK)
+
+  bezier_curve(ex - 2, ey + 5, ex, ey + 8, ex + 2, ey + 5, EYE, 1)
+
+  ly = -h * 2 + 1
+
+  line(0, ly + 2, 0, ly - 5, OUT, 2)
+  ellipse(-4, ly - 4, 5, 2.5, LEAF)
+  ellipse(-4, ly - 5, 3.5, 1.5, LEAF_L)
+
+  ellipse(4, ly - 6, 5, 2.5, LEAF)
+  ellipse(4, ly - 7, 3.5, 1.5, LEAF_L)
+}
+
+obj shadow(s) {
+  ellipse(0, 0, 18 * s, 3 * s, SHADOW)
+}
+
+obj sparkle(r, c) {
+  poly(0, -r, r * 0.22, -r * 0.22,
+       r, 0, r * 0.22, r * 0.22,
+       0, r, -r * 0.22, r * 0.22,
+       -r, 0, -r * 0.22, -r * 0.22, c)
+}
+
+obj idle_pose(i) {
+  t = i * 2 * PI / 8
+  s = sin(t) * 0.06
+
+  draw shadow(1) at (32, 54)
+  draw slime(1 + s, 1 - s, i == 4, 0, false) at (32, 52) anchor bottom
+}
+
+obj walk_pose(i) {
+  t = i * 2 * PI / 8
+  lift = abs(sin(t)) * 5
+
+  draw shadow(1 - lift * 0.035) at (32, 54)
+
+  draw slime(1 + cos(t) * 0.1,
+             1 - cos(t) * 0.1,
+             false, 1, false) at (32, 52 - lift) anchor bottom
+
+  for j in 0..3 {
+    x = 13 - j * 3 + i % 4
+    y = 51 - j
+    circle(x, y, 1.8 - j * 0.4, DUST)
+  }
+}
+
+obj jump_pose(i) {
+  t = i * PI / 7
+  lift = sin(t) * 8
+  stretch = sin(t) * 0.08
+
+  draw shadow(1 - lift / 35) at (32, 54)
+  draw slime(1 - stretch, 1 + stretch,
+             false, 0, false) at (32, 52 - lift) anchor bottom
+
+  if i == 1 || i == 6 {
+    for j in 0..5 {
+      a = j * PI / 4
+      x = 32 + cos(a) * 20
+      y = 54 - sin(a) * 7
+      circle(x, y, 1.5, DUST)
+    }
+  }
+}
+
+obj attack_pose(i) {
+  reach = sin(i * PI / 5)
+
+  draw shadow(1 + reach * 0.1) at (32, 54)
+  draw slime(1 + reach * 0.2,
+             1 - reach * 0.15,
+             false, 1, false) at (30, 52) anchor bottom
+
+  if i >= 2 && i <= 4 {
+    a = -0.9 + (i - 2) * 0.9
+
+    for j in 0..12 {
+      b = a - j * 0.065
+      x = 33 + cos(b) * 26
+      y = 36 + sin(b) * 24
+      r = 2.5 - j * 0.12
+
+      circle(x, y, r, GOLD)
+      circle(x, y, r * 0.45, SHINE)
+    }
+
+    draw sparkle(4, WHITE) at (55, 29 + i * 3)
+  }
+}
+
+obj hurt_pose(i) {
+  shake = i % 2 == 0 ? -2 : 2
+
+  draw shadow(1) at (32, 54)
+  draw slime(1.12, 0.85, true, -1,
+             i % 2 == 0) at (32 + shake, 52) anchor bottom
+
+  for j in 0..3 {
+    a = j * 2 * PI / 3 + i * 0.3
+    x = 32 + cos(a) * 21
+    y = 17 + sin(a) * 5
+
+    draw sparkle(2.5, GOLD) at (x, y)
+  }
+}
+
+animation("idle") {
+  tick(130) { draw idle_pose(0) at local }
+  tick(130) { draw idle_pose(1) at local }
+  tick(130) { draw idle_pose(2) at local }
+  tick(130) { draw idle_pose(3) at local }
+  tick(90)  { draw idle_pose(4) at local }
+  tick(130) { draw idle_pose(5) at local }
+  tick(130) { draw idle_pose(6) at local }
+  tick(130) { draw idle_pose(7) at local }
+}
+
+animation("walk") {
+  tick(80) { draw walk_pose(0) at local }
+  tick(80) { draw walk_pose(1) at local }
+  tick(80) { draw walk_pose(2) at local }
+  tick(80) { draw walk_pose(3) at local }
+  tick(80) { draw walk_pose(4) at local }
+  tick(80) { draw walk_pose(5) at local }
+  tick(80) { draw walk_pose(6) at local }
+  tick(80) { draw walk_pose(7) at local }
+}
+
+animation("jump") {
+  tick(100) { draw jump_pose(0) at local }
+  tick(80)  { draw jump_pose(1) at local }
+  tick(80)  { draw jump_pose(2) at local }
+  tick(100) { draw jump_pose(3) at local }
+  tick(100) { draw jump_pose(4) at local }
+  tick(80)  { draw jump_pose(5) at local }
+  tick(80)  { draw jump_pose(6) at local }
+  tick(150) { draw jump_pose(7) at local }
+}
+
+animation("attack") {
+  tick(120) { draw attack_pose(0) at local }
+  tick(90)  { draw attack_pose(1) at local }
+  tick(50)  { draw attack_pose(2) at local }
+  tick(50)  { draw attack_pose(3) at local }
+  tick(70)  { draw attack_pose(4) at local }
+  tick(160) { draw attack_pose(5) at local }
+}
+
+animation("hurt") {
+  tick(80)  { draw hurt_pose(0) at local }
+  tick(80)  { draw hurt_pose(1) at local }
+  tick(80)  { draw hurt_pose(2) at local }
+  tick(180) { draw hurt_pose(3) at local }
+}
 `
     };
 
@@ -8915,6 +9183,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
         this.colors = Object.create(null);
         this.programContext = new PixelDSLProgramContext();
         this.instances = Object.create(null);
+        this.instanceRasterCandidates = new Map();
         this.currentDslLine = 1;
         this.backend.samplingMode = 'PIXEL';
         this.backend.textMode = 'SMOOTH';
@@ -8980,9 +9249,13 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
         this.executionLimitHit = false;
         this.boundsWork = null;
         this.animationFrames = [];
+        this.availableAnimations = [];
+        this.selectedAnimationName = null;
         this.animationFrameCount = 0;
         this.maxExecutionSteps = 150000;
         this.maxLoopIterations = 50000;
+        this.maxSingleLoopIterations = 10000;
+        this.safetyProfile = 'safe';
         this.backend.maxCoordinateMagnitude = 100000;
         this.backend.maxPrimitivePixels = 4194304;
         this.backend.maxRasterDimension = 4096;
@@ -9320,6 +9593,20 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             return a === b;
         }
 
+        compoundArithmetic(left,right,operator) {
+            const scalar=(a,b)=>{
+                if(typeof a!=='number'||typeof b!=='number'||!Number.isFinite(a)||!Number.isFinite(b))
+                    throw new Error(`Operator '${operator}' requires finite numbers or points.`);
+                const result=operator==='+='?a+b:operator==='-='?a-b:operator==='*='?a*b:operator==='/='?a/b:operator==='%='?a%b:NaN;
+                if(!Number.isFinite(result)) throw new Error(`Operator '${operator}' must produce a finite result.`);
+                return result;
+            };
+            if(left?.__pixelDslPoint||right?.__pixelDslPoint) {
+                return this.cloneModernValue({__pixelDslPoint:true,x:scalar(left?.__pixelDslPoint?left.x:left,right?.__pixelDslPoint?right.x:right),y:scalar(left?.__pixelDslPoint?left.y:left,right?.__pixelDslPoint?right.y:right)});
+            }
+            return scalar(left,right);
+        }
+
         setModernArrayTarget(target, value, scope, operator = '=') {
             const match=String(target).trim().match(/^([A-Za-z_][A-Za-z0-9_]*)([\s\S]+)$/);
             if (!match || !scope || !(match[1] in scope)) throw new Error(`Unknown array variable in assignment '${target}'.`);
@@ -9333,10 +9620,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                 if(i===indexes.length-1) {
                     let next=value;
                     if(operator!=='=') {
-                        const current=container[index];
-                        const a=Number(current), b=Number(value);
-                        if(!Number.isFinite(a)||!Number.isFinite(b)) throw new Error(`Operator '${operator}' requires numeric array elements.`);
-                        next=operator==='+='?a+b:operator==='-='?a-b:operator==='*='?a*b:b===0?NaN:a/b;
+                        next=this.compoundArithmetic(container[index],value,operator);
                     }
                     if(container.length && index<container.length && this.modernArrayType(container[index])!==this.modernArrayType(next))
                         throw new Error('Array values must all have the same type.');
@@ -9906,8 +10190,9 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                 partPath = this.partPathJoin(partPath, path[index]);
             }
             if (!parent) throw new Error(`Unknown instance part in '${node.path}'.`);
+            const compound=node.operator && node.operator!=='=';
             const raw = node.expression.trim();
-            const call = this.parseCall(raw);
+            const call = compound ? null : this.parseCall(raw);
             const aliases = { orect:'box', ocircle:'circleout', otriangle:'triangleout', opoly:'polyout', becur:'bezier_curve', antline:'anti_line', antbecur:'anti_bezier_curve' };
             const primitiveName = call && !call.rest ? (aliases[call.name.toLowerCase()] || call.name.toLowerCase()) : '';
             const primitives = ['pixel','rect','box','bar','line','circle','circleout','ellipse','ellipseout','triangle','triangleout','poly','polyout','bezier_curve','anti_line','anti_bezier_curve','gradrect','ditherrect','noiserect','stroke','text','mtext'];
@@ -9920,7 +10205,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                 data.dirty = true;
                 return;
             }
-            if (child && /^draw\s+/i.test(raw)) {
+            if (!compound && child && /^draw\s+/i.test(raw)) {
                 const replacementNodes=this.parseModernProgram(raw, { drawReplacement: true });
                 const replacementNode=replacementNodes.length === 1 && replacementNodes[0].type === 'draw' ? replacementNodes[0] : null;
                 if (!replacementNode) throw new Error(`Expected a valid nested object draw for '${node.path}'.`);
@@ -9960,7 +10245,9 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                 data.dirty=true;
                 return;
             }
+            const current=compound?this.resolveModernMemberPath(node.path,scope):undefined;
             let value = this.modernCoordinateValue(raw, scope);
+            if(compound) value=this.compoundArithmetic(current,value,node.operator);
             if (parent === data.scene && final === 'xy') {
                 if (!value?.__pixelDslPoint) throw new Error('Instance .xy expects a point value.');
                 const target = this.pointToRaster(value);
@@ -11372,6 +11659,34 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             return scene;
         }
 
+        internModernInstanceRaster(node, placement) {
+            const raster=placement.original;
+            // Share only already-rendered identical pixels, never editable metadata.
+            if(this.activeScene || this.activeInstanceData || this.boundsWork ||
+                !this.programContext.macros[node.shape.name] || raster!==placement.transformed ||
+                !raster?.pixels || raster.width*raster.height<256 || raster.width*raster.height>65536) return;
+            const key=`${node.shape.name}|${raster.width}|${raster.height}`;
+            const candidates=this.instanceRasterCandidates;
+            const previousName=candidates.get(key);
+            if(previousName!==undefined && previousName!==node.handle) {
+                const previous=this.instances[previousName]?.instanceData;
+                const other=previous?.rawRaster;
+                if(previous?.objectName===node.shape.name && other && other===previous.raster &&
+                    other.width===raster.width && other.height===raster.height) {
+                    const a=other.pixels,b=raster.pixels;
+                    let identical=true;
+                    for(let y=0;y<raster.height&&identical;y++) {
+                        const ar=a[y],br=b[y];
+                        for(let x=0;x<raster.width;x++) if(ar[x]!==br[x]) {identical=false;break;}
+                    }
+                    if(identical) raster.pixels=a;
+                }
+            }
+            // Retain candidate names, not extra raster references.
+            if(candidates.size>=64&&!candidates.has(key)) candidates.delete(candidates.keys().next().value);
+            candidates.set(key,node.handle);
+        }
+
         executeModernInstance(node, offsetX, offsetY, scope) {
             const parentPath=this.activePartPath;
             const partPath=node.handle ? this.partPathJoin(parentPath,node.handle) : '';
@@ -11381,6 +11696,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             try { placement=this.modernDrawPlacement(node,scope,this.instances,offsetX,offsetY); }
             finally { this.activePartPath=oldPath; }
             if(placement.error) throw new Error(placement.error);
+            this.internModernInstanceRaster(node,placement);
             const sourceAnchor=node.anchorExplicit?node.anchor:(node.shape.sourceAnchor||'center');
             const scene=this.makeModernObjectPart(node.shape.name,placement.original,placement,offsetX,offsetY);
             const handle={__pixelDslHandle:true,left:offsetX+placement.left,top:offsetY+placement.top,
@@ -11575,7 +11891,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                             const value=this.modernEval(node.condition,scope);
                             if(typeof value==='number'&&!Number.isFinite(value)) throw new Error(`Invalid if condition: ${node.condition}`);
                             const truth=typeof value==='boolean'?value:typeof value==='number'?value!==0:!!value;
-                            recurse(truth?node.yes:node.no,scope);break;
+                            return recurse(truth?node.yes:node.no,scope);
                         }
                         case 'while': {
                             let iterations = 0;
@@ -11583,7 +11899,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                                 const value = this.modernEval(node.condition, scope);
                                 const truth = typeof value === 'boolean' ? value : typeof value === 'number' ? Number.isFinite(value) && value !== 0 : !!value;
                                 if (!truth) break;
-                                if (iterations++ >= Math.min(10000, this.maxLoopIterations) || this.loopIterations >= this.maxLoopIterations) {
+                                if (iterations++ >= Math.min(this.maxSingleLoopIterations, this.maxLoopIterations) || this.loopIterations >= this.maxLoopIterations) {
                                     const error = new Error('Execution stopped safely: while-loop iteration limit exceeded.');
                                     error.dslLine = node.lineNum || this.currentDslLine || 1;
                                     error.dslFatal = true;
@@ -11591,7 +11907,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                                 }
                                 this.loopIterations++;
                                 if(this.boundsWork) this.chargeBoundsWork('loops');
-                                recurse(node.body,scope);
+                                if (recurse(node.body,scope) === 'break') break;
                                 if (this.executionSteps > this.maxExecutionSteps) break;
                             }
                             break;
@@ -11600,14 +11916,14 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                             if (node.forEach) {
                                 const values=this.modernEval(node.iterable,scope);
                                 if (!Array.isArray(values)) throw new Error(`for ${node.variable} in ... expects an array.`);
-                                if (values.length>Math.min(10000,this.maxLoopIterations)) throw new Error('Array iteration exceeds the loop iteration limit.');
+                                let iterations=0;
                                 const snapshot=this.cloneModernValue(values);
                                 for (const item of snapshot) {
-                                    if (this.loopIterations++ >= this.maxLoopIterations) {
+                                    if (iterations++ >= this.maxSingleLoopIterations || this.loopIterations++ >= this.maxLoopIterations) {
                                         const error=new Error('Execution stopped safely: loop iteration limit exceeded.'); error.dslFatal=true; throw error;
                                     }
                                     if(this.boundsWork) this.chargeBoundsWork('loops');
-                                    const iterationScope=Object.create(scope || null); iterationScope[node.variable]=this.cloneModernValue(item); recurse(node.body,iterationScope);
+                                    const iterationScope=Object.create(scope || null); iterationScope[node.variable]=this.cloneModernValue(item); if(recurse(node.body,iterationScope)==='break') break;
                                 }
                                 break;
                             }
@@ -11621,7 +11937,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                                     ? (node.inclusive ? value<=end+tolerance : value<end)
                                     : (node.inclusive ? value>=end-tolerance : value>end);
                                 if(!Number.isFinite(value)||!inRange) break;
-                                if(iterations++>=Math.min(10000,this.maxLoopIterations)||this.loopIterations>=this.maxLoopIterations) {
+                                if(iterations++>=Math.min(this.maxSingleLoopIterations,this.maxLoopIterations)||this.loopIterations>=this.maxLoopIterations) {
                     const error = new Error('Execution stopped safely: loop iteration limit exceeded. Reduce the loop range or nesting.');
                     error.dslLine = node.lineNum || this.currentDslLine || 1;
                     error.dslFatal = true;
@@ -11629,7 +11945,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                 }
                                 this.loopIterations++;
                                 if(this.boundsWork) this.chargeBoundsWork('loops');
-                                const iterationScope=Object.create(scope || null); iterationScope[node.variable]=value; recurse(node.body,iterationScope);
+                                const iterationScope=Object.create(scope || null); iterationScope[node.variable]=value; if(recurse(node.body,iterationScope)==='break') break;
                                 if(this.executionSteps>this.maxExecutionSteps) break;
                             }
                             break;
@@ -11652,14 +11968,27 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                 if(this.boundsWork) this.chargeBoundsWork('steps');
                 if(this.executionSteps>this.maxExecutionSteps) {
                     const error=new Error(measuring?'Execution stopped safely: object measurement command limit exceeded.':'Execution stopped safely: command limit exceeded. Simplify the script or reduce nested loop ranges.');
-                    if(measuring) {error.dslFatal=true;error.dslLine=node.lineNum||1;}
+                    error.dslFatal=true;error.dslLine=node.lineNum||1;
                     throw error;
                 }
                 if(!measuring) this.currentDslLine=node.lineNum||1;
                 try {
                     switch(node.type) {
-                        case 'if': case 'while': case 'for':
-                            this.executeModernControl(node,scope,(body,childScope)=>this.walkModernStatements(body,childScope,depth+1,offsetX,offsetY,handles,measuring,geometry));break;
+                        case 'break': case 'continue': return node.type;
+                        case 'if': case 'while': case 'for': {
+                            const flow=this.executeModernControl(node,scope,(body,childScope)=>this.walkModernStatements(body,childScope,depth+1,offsetX,offsetY,handles,measuring,geometry));
+                            if(flow) return flow;
+                            break;
+                        }
+                        case 'compoundAssign': {
+                            let owner=scope;
+                            while(owner && !Object.prototype.hasOwnProperty.call(owner,node.name)) owner=Object.getPrototypeOf(owner);
+                            if(!owner) throw new Error(`Unknown variable '${node.name}' in compound assignment.`);
+                            const current=owner[node.name];
+                            const value=this.modernCoordinateValue(node.expression,scope,measuring?handles:this.instances,offsetX,offsetY);
+                            owner[node.name]=this.compoundArithmetic(current,value,node.operator);
+                            break;
+                        }
                         case 'bg': case 'colors': case 'color': case 'memberAssign': case 'indexAssign': case 'expression':
                             this.executeModernValueStatement(node,scope);break;
                         case 'assign': {
@@ -11681,7 +12010,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
         executeModernBlock(nodes, offsetX=0, offsetY=0, scope=Object.create(null), depth=0) {
             const drawGeometry=(node,scope,assignment)=>{
                     switch(node.type) {
-                        case 'object': case 'transform': case 'sampling': case 'antialias': case 'tileable': case 'textMode': case 'animMode': case 'animOption': case 'tick': break;
+                        case 'object': case 'transform': case 'sampling': case 'antialias': case 'tileable': case 'textMode': case 'animMode': case 'animOption': case 'tick': case 'animation': break;
                         case 'grid': {
                             if(node.args.length!==2) throw new Error('grid(width, height) expects two arguments.');
                             const rawWidth=this.modernNumber(node.args[0],scope),rawHeight=this.modernNumber(node.args[1],scope);
@@ -11827,7 +12156,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             return PixelDSLInterpreter.readAnimationFrameColor(frame, pixelIndex, this.backend.width);
         }
 
-        createCompactAnimationFrame(grid, duration) {
+        createCompactAnimationFrame(grid, duration, scratch = null) {
             const height = grid.length;
             const width = height ? grid[0].length : 0;
             const pixelCount = width * height;
@@ -11835,9 +12164,10 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             const palette = [];
             const paletteIndexes = new Map();
             const maxRuns = Math.min(pixelCount, Math.max(64, Math.min(262144, Math.ceil(pixelCount * 0.35))));
-            let runCapacity = Math.min(maxRuns, 1024);
-            let runEnds = new Uint16Array(runCapacity);
-            let runCodes = new Uint32Array(runCapacity);
+            let runCapacity = Math.min(maxRuns, scratch?.ends?.length ?? 1024);
+            let runEnds = scratch?.ends || new Uint16Array(runCapacity);
+            let runCodes = scratch?.codes || new Uint32Array(runCapacity);
+            if(scratch) { scratch.ends=runEnds; scratch.codes=runCodes; }
             let runCount = 0;
             let aborted = false;
 
@@ -11857,11 +12187,12 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                     const nextCapacity = Math.min(maxRuns, Math.max(runCapacity + 1, runCapacity * 2));
                     const nextEnds = new Uint16Array(nextCapacity);
                     const nextCodes = new Uint32Array(nextCapacity);
-                    nextEnds.set(runEnds);
-                    nextCodes.set(runCodes);
+                    nextEnds.set(runEnds.subarray(0,runCount));
+                    nextCodes.set(runCodes.subarray(0,runCount));
                     runEnds = nextEnds;
                     runCodes = nextCodes;
                     runCapacity = nextCapacity;
+                    if(scratch) { scratch.ends=runEnds; scratch.codes=runCodes; }
                 }
                 runEnds[runCount] = endX;
                 runCodes[runCount] = paletteCode;
@@ -11951,6 +12282,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             let preservedInstances = initialInstances;
             const persistentNames = new Set(Object.keys(initialInstances));
             const frames = [];
+            const compactScratch = {};
             const initialExecutionSteps = this.executionSteps;
             const pixelsPerFrame = this.backend.width * this.backend.height;
             if (ticks.length > 300 || pixelsPerFrame * ticks.length > 16000000) {
@@ -11981,7 +12313,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
 
                 this.executeModernBlock(tick.body, 0, 0, scope, 0);
                 frames.push(ticks.length > 1
-                    ? this.createCompactAnimationFrame(this.backend.grid, Math.round(duration))
+                    ? this.createCompactAnimationFrame(this.backend.grid, Math.round(duration), compactScratch)
                     : { duration: Math.round(duration), width: this.backend.width, height: this.backend.height, grid: this.backend.grid });
                 this.backend.grid = null;
 
@@ -12005,8 +12337,15 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             this.executionSteps = initialExecutionSteps;
         }
 
+        setSafetyProfile(profile) {
+            const limits = {safe:[10000,50000,150000], balanced:[25000,100000,300000], extended:[100000,300000,1000000]};
+            this.safetyProfile = Object.prototype.hasOwnProperty.call(limits,profile) ? profile : 'safe';
+            [this.maxSingleLoopIterations,this.maxLoopIterations,this.maxExecutionSteps] = limits[this.safetyProfile];
+        }
+
         prepareRender(options = {}) {
             this.reset();
+            this.setSafetyProfile(options.safetyProfile);
             const requestedScale = Number(options?.renderScale ?? 1);
             if (!Number.isInteger(requestedScale) || requestedScale < 1 || requestedScale > 32) {
                 this.errors.push({ line: 1, message: 'Render scale must be an integer from 1x through 32x.' });
@@ -12038,14 +12377,51 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             return source;
         }
 
+        collectAvailableAnimations(program) {
+            const animations = [];
+            const topTicks = [];
+            for (const node of program || []) {
+                if (node.type === 'tick') topTicks.push(node);
+                else if (node.type === 'animation') animations.push({ name: String(node.name), label: String(node.name), body: node.body || [] });
+            }
+            const available = [];
+            if (topTicks.length) available.push({ name: '__main__', label: 'Timeline', kind: 'top', frameCount: topTicks.length });
+            for (const entry of animations) available.push({ name: entry.name, label: entry.label, kind: 'named', frameCount: entry.body.filter(node => node.type === 'tick').length });
+            return available;
+        }
+
+        createSelectedAnimationProgram(program, selectedAnimationName = null) {
+            const setup = [];
+            const topTicks = [];
+            const animations = [];
+            for (const node of program || []) {
+                if (node.type === 'tick') topTicks.push(node);
+                else if (node.type === 'animation') animations.push(node);
+                else setup.push(node);
+            }
+            const available = this.collectAvailableAnimations(program);
+            const resolvedName = available.some(entry => entry.name === selectedAnimationName) ? selectedAnimationName : available[0]?.name ?? null;
+            if (!resolvedName) return { program: setup, available, selectedAnimationName: null };
+            if (resolvedName === '__main__') return { program: [...setup, ...topTicks], available, selectedAnimationName: resolvedName };
+            const selected = animations.find(node => String(node.name) === String(resolvedName));
+            if (!selected) throw new Error(`Unknown animation '${resolvedName}'.`);
+            return { program: [...setup, ...selected.body], available, selectedAnimationName: String(resolvedName) };
+        }
+
         // Execute with the same context used during parsing, without resetting.
         // Prepared nodes may depend on runtime-expanded expressions.
         executeRenderProgram(program, options = {}) {
             if (this.programContext.animationConfig.enabled) {
                 if (!this.programContext.animationConfig.tickCount) throw new Error('anim_mode(true) requires at least one tick(duration) block.');
+                const selected = this.createSelectedAnimationProgram(program, options.selectedAnimationName ?? null);
+                this.availableAnimations = selected.available;
+                this.selectedAnimationName = selected.selectedAnimationName;
+                if (!selected.program.some(node => node.type === 'tick')) throw new Error('The selected animation does not contain any tick(duration) blocks.');
                 this.animationFrames = [];
-                this.renderAnimationProgram(program, options);
+                this.renderAnimationProgram(selected.program, options);
             } else {
+                this.availableAnimations = [];
+                this.selectedAnimationName = null;
                 this.animationFrames = [];
                 this.executeModernBlock(program, 0, 0, Object.create(null), 0);
             }
@@ -12093,7 +12469,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             this.modernFunctions = Object.create(null);
             this.modernFunctionCallRegex = null;
             this.modernTransforms = Object.create(null);
-            this.animationConfig = { enabled: false, option: 'INDEPENDENT', tickCount: 0 };
+            this.animationConfig = { enabled: false, option: 'INDEPENDENT', tickCount: 0, animationNames: [] };
         }
 
         forkForSession() {
@@ -12671,8 +13047,8 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                 .replace(/}\s*;\s*(?=(?:else|elif)\b)/gi, '} ');
             const statements = value => context.splitTopLevel(value, ';').map(v => v.trim()).filter(Boolean);
             const names = Object.assign(Object.create(null), parameters);
-            const assignment = /^(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*([\s\S]+)$/i;
-            const indexed = /^(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]+\])+)\s*(\+=|-=|\*=|\/=|=)(?!=)\s*([\s\S]+)$/i;
+            const assignment = /^(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(\+=|-=|\*=|\/=|%=|=)(?!=)\s*([\s\S]+)$/i;
+            const indexed = /^(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]+\])+)\s*(\+=|-=|\*=|\/=|%=|=)(?!=)\s*([\s\S]+)$/i;
             const block = (value, open) => {
                 let depth = 0, quote = '', escaped = false;
                 for (let i = open; i < value.length; i++) {
@@ -12706,10 +13082,11 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                     }
                     const explicit = statement.match(/^return\s+([\s\S]+)$/i);
                     if (explicit) return {kind:'return', expression:explicit[1]};
+                    if (/^(break|continue)$/i.test(statement)) throw new Error('Loop control is not supported in value functions.');
                     const match = statement.match(assignment);
                     if (match) {
                         if (!Object.prototype.hasOwnProperty.call(names, match[1])) names[match[1]] = /^(?:width|height|pi|e|true|false|none|null|and|or|not)$/i.test(match[1]) ? `__pixelDslLocal_${match[1]}` : match[1];
-                        return {kind:'assign', name:match[1], expression:match[2]};
+                        return {kind:'assign', name:match[1], operator:match[2], expression:match[3]};
                     }
                     const index = statement.match(indexed);
                     if (index) return {kind:'index', target:index[1], operator:index[2], expression:index[3]};
@@ -12766,7 +13143,13 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                         continue;
                     }
                     value = evaluate(node); produced = true;
-                    if (node.kind === 'assign') scope[node.name] = context.cloneModernValue(value);
+                    if (node.kind === 'assign') {
+                        if(node.operator!=='=') {
+                            if(!(node.name in scope)) throw new Error(`Unknown variable '${node.name}' in compound assignment.`);
+                            value=context.compoundArithmetic(scope[node.name],value,node.operator);
+                        }
+                        scope[node.name] = context.cloneModernValue(value);
+                    }
                     else if (node.kind === 'index') context.setModernArrayTarget(node.target, value, scope, node.operator);
                     else if (node.kind === 'return' || (branch && i === body.length - 1 && node.kind === 'value')) return { returned:true, produced:true, value };
                 }
@@ -12802,7 +13185,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             return expressions.length === 1 ? expressions[0] : `__ARRAY_SEQUENCE(${expressions.join(', ')})`;
         };
         const compileIndexedAssignment = statement => {
-            const assignment = statement.match(/^(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]+\])+ )\s*(\+=|-=|\*=|\/=|=)\s*([\s\S]+)$/i);
+            const assignment = statement.match(/^(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]+\])+ )\s*(\+=|-=|\*=|\/=|%=|=)\s*([\s\S]+)$/i);
             if (!assignment) return null;
             const target = applyReplacements(assignment[1].trim());
             let close = target.length - 1, depth = 0, open = -1;
@@ -13642,11 +14025,14 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                         return { type: 'instanceTransform', name, source, transform: context.parseModernTransform(tail), lineNum };
                 }
 
-                const indexedAssignment = text.match(/^(let\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]+\])+?)\s*(\+=|-=|\*=|\/=|=)\s*(.+)$/i);
+                if (/^(break|continue)$/i.test(text)) return {type:text.toLowerCase(),lineNum};
+                const compoundAssignment=text.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*(\+=|-=|\*=|\/=|%=)\s*(.+)$/i);
+                if(compoundAssignment) return {type:'compoundAssign',name:compoundAssignment[1],operator:compoundAssignment[2],expression:compoundAssignment[3].trim(),lineNum};
+                const indexedAssignment = text.match(/^(let\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]+\])+?)\s*(\+=|-=|\*=|\/=|%=|=)\s*(.+)$/i);
                 if (indexedAssignment) return { type: 'indexAssign', target: indexedAssignment[2].replace(/\s+/g,''), operator: indexedAssignment[3], expression: indexedAssignment[4].trim(), lineNum };
 
-                const memberAssignment = text.match(/^(let\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\s*=(?!=)\s*(.+)$/i);
-                if (memberAssignment) return { type: 'memberAssign', path: memberAssignment[2], expression: memberAssignment[3].trim(), declared: !!memberAssignment[1], lineNum };
+                const memberAssignment = text.match(/^(let\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\s*(\+=|-=|\*=|\/=|%=|=)(?!=)\s*(.+)$/i);
+                if (memberAssignment) return { type: 'memberAssign', path: memberAssignment[2], operator:memberAssignment[3], expression: memberAssignment[4].trim(), declared: !!memberAssignment[1], lineNum };
 
                 const colorAssignment = text.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(#[0-9a-fA-F]{3,8}|transparent|rgba?\s*\(.+\))$/i);
                 if (colorAssignment) return { type: 'color', name: colorAssignment[1], value: colorAssignment[2], lineNum };
@@ -13763,6 +14149,17 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                             body: parseInline(body, lineNum, depth + 1),
                             lineNum
                         }];
+                    }
+                    match = head.match(/^animation\s*\((.*)\)$/i);
+                    if (match) {
+                        if (tail) blockError(lineNum, `Unexpected text after animation block: ${tail}`);
+                        const args = context.splitTopLevel(match[1]);
+                        if (args.length !== 1 || !args[0].trim()) blockError(lineNum, 'animation(name) expects exactly one animation name.');
+                        const rawName = args[0].trim();
+                        let name = rawName;
+                        if ((rawName.startsWith('"') && rawName.endsWith('"')) || (rawName.startsWith("'") && rawName.endsWith("'"))) name = rawName.slice(1, -1);
+                        if (!name.trim()) blockError(lineNum, 'animation(name) requires a non-empty name.');
+                        return [{ type: 'animation', name: String(name), body: parseInline(body, lineNum, depth + 1), lineNum }];
                     }
                     match = head.match(/^obj\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\((.*?)\))?$/i);
                     if (match) {
@@ -13889,6 +14286,20 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                         const inner = parseSequence(true);
                         if (inner.end !== 'close') blockError(item.lineNum, 'Tick is missing its closing brace.');
                         nodes.push({ type: 'tick', duration: args[0].trim(), option, body: inner.nodes, lineNum: item.lineNum });
+                        continue;
+                    }
+                    match = text.match(/^animation\s*\((.*)\)\s*\{\s*$/i);
+                    if (match) {
+                        const args = context.splitTopLevel(match[1]);
+                        if (args.length !== 1 || !args[0].trim()) blockError(item.lineNum, 'animation(name) expects exactly one animation name.');
+                        const rawName = args[0].trim();
+                        let name = rawName;
+                        if ((rawName.startsWith('"') && rawName.endsWith('"')) || (rawName.startsWith("'") && rawName.endsWith("'"))) name = rawName.slice(1, -1);
+                        if (!String(name).trim()) blockError(item.lineNum, 'animation(name) requires a non-empty name.');
+                        cursor++;
+                        const inner = parseSequence(true);
+                        if (inner.end !== 'close') blockError(item.lineNum, 'Animation block is missing its closing brace.');
+                        nodes.push({ type: 'animation', name: String(name), body: inner.nodes, lineNum: item.lineNum });
                         continue;
                     }
                     match = text.match(/^obj\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\((.*?)\))?\s*\{\s*$/i);
@@ -14032,6 +14443,15 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             const parsed = parseSequence(false);
             if (parsed.end === 'else') blockError(parsed.lineNum, 'else must follow an if block.');
             if (parsed.end === 'close') blockError(parsed.lineNum, 'Unexpected closing brace.');
+            const validateLoopControl=(nodes,depth=0)=>{
+                for(const node of nodes) {
+                    if((node.type==='break'||node.type==='continue')&&!depth) blockError(node.lineNum,`${node.type} is only valid inside a loop.`);
+                    if(node.type==='if') {validateLoopControl(node.yes,depth);validateLoopControl(node.no,depth);}
+                    else if(node.type==='for'||node.type==='while') validateLoopControl(node.body,depth+1);
+                    else if(node.type==='object'||node.type==='tick') validateLoopControl(node.body,0);
+                }
+            };
+            validateLoopControl(parsed.nodes);
             // A replacement draw uses the active program's declarations and settings.
             if (drawReplacement) return parsed.nodes;
 
@@ -14046,7 +14466,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                         program.macros[node.name] = { params: node.params, defaults: node.defaults || [], body: node.body, ast: true, name: node.name, lineNum: node.lineNum };
                         register(node.body);
                     }
-                    if (node.type === 'for') register(node.body);
+                    if (node.type === 'for' || node.type === 'while') register(node.body);
                     if (node.type === 'if') { register(node.yes); register(node.no); }
                 }
             };
@@ -14058,7 +14478,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                         if (previousTransforms?.has(node.name)) blockError(node.lineNum, `Duplicate transform definition '${node.name}'.`);
                         program.modernTransforms[node.name] = node.transform;
                     }
-                    if (node.type === 'object' || node.type === 'for') scanTransforms(node.body);
+                    if (node.type === 'object' || node.type === 'for' || node.type === 'while') scanTransforms(node.body);
                     if (node.type === 'if') { scanTransforms(node.yes); scanTransforms(node.no); }
                 }
             };
@@ -14076,7 +14496,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                         maskNodes.push(node);
                     }
                     if (node.type === 'object') collectMasks(node.body, true);
-                    else if (node.type === 'for') collectMasks(node.body, insideObject);
+                    else if (node.type === 'for' || node.type === 'while') collectMasks(node.body, insideObject);
                     else if (node.type === 'if') { collectMasks(node.yes, insideObject); collectMasks(node.no, insideObject); }
                 }
             };
@@ -14210,10 +14630,14 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
             let animationOption = 'INDEPENDENT';
             let animationOptionSeen = false;
             let tickCount = 0;
-            const validateAnimation = (nodes, insideTick = false, insideObject = false, topLevel = false) => {
+            const animationNames = new Set();
+            const validateAnimation = (nodes, insideTick = false, insideObject = false, topLevel = false, insideAnimation = false) => {
                 for (const node of nodes || []) {
                     if (insideTick && ['object','transform','sampling','antialias','tileable','textMode','animMode','animOption','mask','colors','color'].includes(node.type)) {
                         blockError(node.lineNum, 'Definitions and global settings are not allowed inside tick blocks.');
+                    }
+                    if (insideAnimation && ['grid','bg','sampling','antialias','tileable','textMode','animMode','animOption','object','transform','mask','colors','color'].includes(node.type)) {
+                        blockError(node.lineNum, 'Global canvas and mode settings are only allowed at the top level, not inside animation(name) blocks.');
                     }
                     if (node.type === 'animMode') {
                         if (!topLevel) blockError(node.lineNum, 'anim_mode() is only allowed at the top level.');
@@ -14224,28 +14648,40 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
                         if (animationOptionSeen) blockError(node.lineNum, 'Only one anim_option() setting is allowed.');
                         animationOptionSeen = true;
                         animationOption = node.option;
+                    } else if (node.type === 'animation') {
+                        if (!topLevel || insideTick || insideObject || insideAnimation) blockError(node.lineNum, 'animation(name) blocks are only allowed at the top level.');
+                        const name = String(node.name || '').trim();
+                        node.name = name;
+                        if (['__main__','__current__'].includes(name) || name.length > 80 || /[\x00-\x1f\x7f]/.test(name)) blockError(node.lineNum, 'Invalid or reserved animation name.');
+                        if (!name) blockError(node.lineNum, 'animation(name) requires a non-empty name.');
+                        if (animationNames.has(name)) blockError(node.lineNum, `Duplicate animation name '${name}'.`);
+                        animationNames.add(name);
+                        const beforeTicks = tickCount;
+                        validateAnimation(node.body, false, false, true, true);
+                        if (tickCount === beforeTicks) blockError(node.lineNum, `Animation '${name}' must contain at least one tick(duration) block.`);
                     } else if (node.type === 'tick') {
-                        if (!topLevel || insideTick || insideObject) blockError(node.lineNum, 'tick blocks are only allowed at the top level; nested ticks are not supported.');
+                        if (!topLevel || insideTick || insideObject) blockError(node.lineNum, 'tick blocks are only allowed at the top level or directly inside animation(name) blocks; nested ticks are not supported.');
                         tickCount++;
                         for (const child of node.body || []) {
                             if (['object','transform','sampling','antialias','tileable','textMode','animMode','animOption','grid','bg','colors','color'].includes(child.type)) {
                                 blockError(child.lineNum || node.lineNum, 'Global settings and definitions are not allowed inside tick blocks.');
                             }
                         }
-                        validateAnimation(node.body, true, false, false);
+                        validateAnimation(node.body, true, false, false, insideAnimation);
                     }
-                    if (node.type === 'object') validateAnimation(node.body, insideTick, true, false);
-                    else if (node.type === 'for' || node.type === 'while') validateAnimation(node.body, insideTick, insideObject, false);
-                    else if (node.type === 'if') { validateAnimation(node.yes, insideTick, insideObject, false); validateAnimation(node.no, insideTick, insideObject, false); }
+                    if (node.type === 'object') validateAnimation(node.body, insideTick, true, false, false);
+                    else if (node.type === 'for' || node.type === 'while') validateAnimation(node.body, insideTick, insideObject, false, insideAnimation);
+                    else if (node.type === 'if') { validateAnimation(node.yes, insideTick, insideObject, false, insideAnimation); validateAnimation(node.no, insideTick, insideObject, false, insideAnimation); }
                 }
             };
-            validateAnimation(parsed.nodes, false, false, true);
+            validateAnimation(parsed.nodes, false, false, true, false);
             if (incremental && (animationMode !== null || animationOptionSeen || tickCount)) {
-                blockError(parsed.nodes.find(node => ['animMode','animOption','tick'].includes(node.type))?.lineNum || 1,
+                blockError(parsed.nodes.find(node => ['animMode','animOption','tick','animation'].includes(node.type))?.lineNum || 1,
                     'Animation timelines require batch rendering; interactive sessions execute static commands only.');
             }
             if (tickCount && animationMode === null) blockError(1, 'tick() blocks require anim_mode(true).');
-            program.animationConfig = { enabled: animationMode === true, option: animationOption, tickCount };
+            if (animationNames.size && animationMode !== true) blockError(1, 'Named animations require anim_mode(true).');
+            program.animationConfig = { enabled: animationMode === true, option: animationOption, tickCount, animationNames: [...animationNames] };
 
             let globalSampling = null;
             let globalTextMode = null;
@@ -14615,6 +15051,8 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
       const livePreviewToggle = document.getElementById('livePreviewToggle');
       const renderBtn = document.getElementById('renderBtn');
       const animationControls = document.getElementById('animationControls');
+      const animationSequenceWrap = document.getElementById('animationSequenceWrap');
+      const animationSequenceSelect = document.getElementById('animationSequenceSelect');
       const animationPrevBtn = document.getElementById('animationPrevBtn');
       const animationPlayBtn = document.getElementById('animationPlayBtn');
       const animationNextBtn = document.getElementById('animationNextBtn');
@@ -14678,6 +15116,17 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
       const inspectCoordsEl = document.getElementById('inspectCoords');
       const copyPromptTemplateBtn = document.getElementById('copyPromptTemplateBtn');
       const exportPngBtn = document.getElementById('exportPngBtn');
+      const exportPngBtnLabel = document.getElementById('exportPngBtnLabel');
+      const exportPngMenu = document.getElementById('exportPngMenu');
+      const pngExportTargetSelect = document.getElementById('pngExportTargetSelect');
+      const pngExportAnimationSelect = document.getElementById('pngExportAnimationSelect');
+      const pngSheetColumnsSelect = document.getElementById('pngSheetColumnsSelect');
+      const pngExportManifestToggle = document.getElementById('pngExportManifestToggle');
+      const exportPngSummary = exportPngMenu.querySelector('summary');
+      const pngExportAnimationRow = document.getElementById('pngExportAnimationRow');
+      const pngSheetColumnsRow = document.getElementById('pngSheetColumnsRow');
+      const pngExportManifestRow = document.getElementById('pngExportManifestRow');
+      const pngExportModeNote = document.getElementById('pngExportModeNote');
       const exportSvgBtn = document.getElementById('exportSvgBtn');
       const exportLoadingOverlay = document.getElementById('exportLoadingOverlay');
       const exportLoadingTitle = document.getElementById('exportLoadingTitle');
@@ -15128,7 +15577,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
 
       function renderPixelDslAtExportScale(source, scale, options = {}) {
         const exportInterpreter = new PixelDSLInterpreter();
-        const result = exportInterpreter.parse(source, { ...options, renderScale: scale });
+        const result = exportInterpreter.parse(source, { safetyProfile:lastRenderedSafetyProfile, ...options, renderScale: scale });
         if (result.errors.length) {
           const first = result.errors[0];
           throw new Error(`High-resolution export render failed at line ${first.line}: ${first.message}`);
@@ -15835,9 +16284,13 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
         }
       }
 
+      let availableAnimationChoices = [];
+      let selectedAnimationName = null;
+      let lastRenderedAnimationSelection = null;
       let animationFrameIndex = 0;
       let animationPlaybackTimer = null;
       let lastRenderedPixelDslSource = null;
+      let lastRenderedSafetyProfile = 'safe';
       let lastSuccessfulRenderTime = '';
       let animationIsPlaying = false;
 
@@ -15969,8 +16422,71 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
         }, duration);
       }
 
+      function syncAnimationSelectors() {
+        availableAnimationChoices = Array.isArray(interpreter.availableAnimations) ? interpreter.availableAnimations.slice() : [];
+        const choices = availableAnimationChoices;
+        const active = choices.some(choice => choice.name === interpreter.selectedAnimationName) ? interpreter.selectedAnimationName : choices[0]?.name ?? null;
+        selectedAnimationName = active;
+        const previousExportChoice = pngExportAnimationSelect.value;
+
+        animationSequenceSelect.innerHTML = '';
+        pngExportAnimationSelect.innerHTML = '';
+        const currentOption = document.createElement('option');
+        currentOption.value = '__current__';
+        currentOption.textContent = 'Current selection';
+        pngExportAnimationSelect.appendChild(currentOption);
+        for (const choice of choices) {
+          const optA = document.createElement('option');
+          optA.value = choice.name;
+          optA.textContent = choice.label;
+          animationSequenceSelect.appendChild(optA);
+          const optB = document.createElement('option');
+          optB.value = choice.name;
+          optB.textContent = choice.label;
+          pngExportAnimationSelect.appendChild(optB);
+        }
+        animationSequenceSelect.value = active ?? '';
+        pngExportAnimationSelect.value = choices.some(choice => choice.name === previousExportChoice) ? previousExportChoice : '__current__';
+        const showSequence = choices.length > 1 || (choices.length === 1 && choices[0].name !== '__main__');
+        animationSequenceWrap.style.display = showSequence ? 'inline-flex' : 'none';
+      }
+
+      function updatePngExportUi() {
+        const hasAnimations = (interpreter.animationFrames?.length || 0) > 0;
+        const multiAnimations = availableAnimationChoices.length > 1;
+        exportPngMenu.style.display = hasAnimations ? '' : 'none';
+        if (!hasAnimations) exportPngMenu.open = false;
+        for (const option of pngExportTargetSelect.options) {
+          const requiresAnimation = option.value !== 'visible_frame';
+          option.disabled = requiresAnimation && !hasAnimations;
+          if (option.value === 'all_animations_zip') option.disabled = !hasAnimations || !multiAnimations;
+        }
+        if (pngExportTargetSelect.selectedOptions[0]?.disabled) pngExportTargetSelect.value = 'visible_frame';
+        const targetNow = pngExportTargetSelect.value;
+        const zipMode = targetNow === 'animation_frames_zip' || targetNow === 'all_animations_zip';
+        exportPngBtnLabel.textContent = zipMode ? 'ZIP' : 'PNG';
+        const showAnimation = hasAnimations && (targetNow === 'sprite_sheet' || targetNow === 'animation_frames_zip');
+        const showColumns = hasAnimations && targetNow !== 'visible_frame';
+        const showManifest = targetNow === 'animation_frames_zip' || targetNow === 'all_animations_zip';
+        pngExportAnimationRow.classList.toggle('hidden', !showAnimation);
+        pngSheetColumnsRow.classList.toggle('hidden', !showColumns);
+        pngExportManifestRow.classList.toggle('hidden', !showManifest);
+        pngExportAnimationSelect.disabled = !showAnimation;
+        pngSheetColumnsSelect.disabled = !showColumns;
+        pngExportManifestToggle.disabled = !showManifest;
+
+        let note = 'Visible frame exports exactly what is shown in the preview.';
+        if (!hasAnimations) note = 'This project is not animated, so only the visible frame PNG export is available.';
+        else if (targetNow === 'sprite_sheet') note = 'Exports one PNG sprite sheet for the selected animation.';
+        else if (targetNow === 'animation_frames_zip') note = 'Exports a ZIP with each frame PNG plus a sprite sheet for the selected animation.';
+        else if (targetNow === 'all_animations_zip') note = 'Exports a ZIP bundle for every named animation, each with its own frames and sprite sheet.';
+        pngExportModeNote.textContent = note;
+      }
+
       function configureAnimationControls() {
         pauseAnimationPlayback();
+        syncAnimationSelectors();
+        updatePngExportUi();
         const count = interpreter.animationFrames?.length || 0;
         if (!count) {
           animationControls.style.display = 'none';
@@ -16055,6 +16571,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
           canvasWidth: interpreter.canvasWidth, canvasHeight: interpreter.canvasHeight,
           bgColor: interpreter.bgColor, colors: interpreter.colors,
           antialiasEnabled: interpreter.antialiasEnabled, tileableEnabled: interpreter.tileableEnabled,
+          availableAnimations: interpreter.availableAnimations || [], selectedAnimationName: interpreter.selectedAnimationName || null,
           grid, gridCompact, frames, packed
         }};
       }
@@ -16125,6 +16642,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
         animationPreviewNeedsFullRefresh = false;
         lastSuccessfulRenderTime = renderTimeMs.textContent;
         lastRenderedPixelDslSource = code;
+        lastRenderedAnimationSelection = selectedAnimationName;
       }
 
 
@@ -16140,12 +16658,15 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
       function syncPreviewExports() {
         const blocked = !!previewJob || exportBusy || lastRenderedPixelDslSource === null;
         exportPngBtn.disabled = blocked;
+        if (exportPngMenu) exportPngMenu.open = blocked ? false : exportPngMenu.open;
         exportSvgBtn.disabled = blocked;
         exportGifBtn.disabled = blocked;
         animationPlayBtn.disabled = blocked;
         animationPrevBtn.disabled = blocked;
         animationNextBtn.disabled = blocked;
         animationFrameSlider.disabled = blocked;
+        animationSequenceSelect.disabled = blocked || availableAnimationChoices.length <= 1;
+        exportPngSummary.setAttribute('aria-disabled', String(blocked));
       }
       function releaseIdlePreviewWorker() {
         clearTimeout(idlePreviewTimer);
@@ -16171,7 +16692,9 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
         }
         previewLoading.classList.add('hidden');
         previewLoading.setAttribute('aria-hidden', 'true');
+        if (!success) { selectedAnimationName = interpreter.selectedAnimationName ?? null; animationSequenceSelect.value = selectedAnimationName ?? ''; }
         syncPreviewExports();
+        updatePngExportUi();
         job.resolve(success);
       }
       function cancelPreviewRender() {
@@ -16199,7 +16722,7 @@ tick(140) { draw scene(19 * 2 * PI / 20) at local }
 self.onmessage = ({data}) => {
   try {
     const renderer = new PixelDSLInterpreter();
-    const result = renderer.parse(data.code);
+    const result = renderer.parse(data.code, {safetyProfile:data.safetyProfile, selectedAnimationName:data.selectedAnimationName});
     if (result.errors.length) { self.postMessage({error:result.errors[0]}); return; }
     const {state, transfers} = serializePreview(renderer);
     self.postMessage({state}, transfers);
@@ -16212,9 +16735,9 @@ self.onmessage = ({data}) => {
       function renderScene(force = false) {
         if (!canRenderHere() || exportBusy) { markRenderPending(); return Promise.resolve(false); }
         const code = codeEditor.value;
-        if (previewJob?.code === code) return previewJob.promise;
+        if (previewJob?.code === code && previewJob.safetyProfile===safetyProfileSelect.value && previewJob.selectedAnimationName===selectedAnimationName) return previewJob.promise;
         cancelPreviewRender();
-        if (!force && lastRenderedPixelDslSource === code) {
+        if (!force && lastRenderedPixelDslSource === code && lastRenderedSafetyProfile===safetyProfileSelect.value && lastRenderedAnimationSelection===selectedAnimationName) {
           errorBanner.classList.add('hidden');
           statusText.textContent = 'Render OK';
           statusText.style.color = 'var(--emerald)';
@@ -16225,7 +16748,7 @@ self.onmessage = ({data}) => {
           return Promise.resolve(true);
         }
         pauseAnimationPlayback();
-        const job = { code, start: performance.now(), worker: null, url: null };
+        const job = { code, safetyProfile:safetyProfileSelect.value, selectedAnimationName, start: performance.now(), worker: null, url: null };
         job.promise = new Promise(resolve => { job.resolve = resolve; });
         previewJob = job;
         syncPreviewExports();
@@ -16242,6 +16765,7 @@ self.onmessage = ({data}) => {
             lastRenderedPixelDslSource = null;
             interpreter = next;
             presentPreview(code, packed, job.start);
+            lastRenderedSafetyProfile=job.safetyProfile;
             finishPreviewJob(job, true);
           } catch (error) { previewFailure(job, error?.message || String(error)); }
         };
@@ -16252,7 +16776,7 @@ self.onmessage = ({data}) => {
             if (previewJob !== job) return;
             try {
               const next = new PixelDSLInterpreter();
-              const result = next.parse(code);
+              const result = next.parse(code, {safetyProfile:job.safetyProfile, selectedAnimationName:job.selectedAnimationName});
               if (result.errors.length) { const e = result.errors[0]; previewFailure(job, e.message, e.line); return; }
               accept(next, packPreviewPixels(next));
             } catch (error) { previewFailure(job, error?.message || String(error)); }
@@ -16279,7 +16803,7 @@ self.onmessage = ({data}) => {
             };
             job.worker.onerror = event => { event.preventDefault(); previewFailure(job, event.message || 'Background renderer failed.'); };
             job.worker.onmessageerror = () => previewFailure(job, 'Could not transfer preview data.');
-            job.worker.postMessage({code});
+            job.worker.postMessage({code,safetyProfile:job.safetyProfile,selectedAnimationName:job.selectedAnimationName});
           } catch (error) {
             job.worker?.terminate(); job.worker = null;
             if (job.url) URL.revokeObjectURL(job.url); job.url = null;
@@ -16300,6 +16824,7 @@ self.onmessage = ({data}) => {
         if (!canRenderHere()) { clearTimeout(renderTimeout); renderTimeout = null; cancelPreviewRender(); releaseIdlePreviewWorker(); pauseAnimationPlayback(); }
       });
       syncPreviewExports();
+      updatePngExportUi();
 
       function markRenderPending() {
         cancelPreviewRender();
@@ -16389,6 +16914,20 @@ self.onmessage = ({data}) => {
       function writeStudioPreference(key, value) {
         try { localStorage.setItem('pixeldsl-ui-' + key, value); } catch {}
       }
+      const safetyProfileSelect=document.getElementById('safetyProfileSelect');
+      safetyProfileSelect.value=readStudioPreference('safety-profile',isMobileViewport()?'safe':'balanced');
+      if(!safetyProfileSelect.value) safetyProfileSelect.value='safe';
+      function updateSafetyProfileNote() {
+        const descriptions={safe:'10k per loop · 50k total · 150k commands',balanced:'25k per loop · 100k total · 300k commands',extended:'100k per loop · 300k total · 1M commands'};
+        document.getElementById('safetyProfileNote').textContent=descriptions[safetyProfileSelect.value]+'. Image and export memory limits unchanged. Extended may be slow.';
+      }
+      updateSafetyProfileNote();
+      safetyProfileSelect.addEventListener('change',()=>{
+        writeStudioPreference('safety-profile',safetyProfileSelect.value);
+        updateSafetyProfileNote();
+        cancelPreviewRender();
+        if(canRenderHere()&&!exportBusy) renderScene(true); else markRenderPending();
+      });
       function applyStudioTheme() {
         const theme = ['graphite','amethyst','obsidian'].includes(themeSelect.value) ? themeSelect.value : 'graphite';
         document.documentElement.dataset.studioTheme = theme;
@@ -16452,13 +16991,21 @@ self.onmessage = ({data}) => {
 
       document.addEventListener('pointerdown', event => {
         if (workspaceMenu.open && !workspaceMenu.contains(event.target)) workspaceMenu.open = false;
+        if (exportPngMenu.open && !exportPngMenu.contains(event.target)) exportPngMenu.open = false;
       });
       document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && exportPngMenu.open) {
+          exportPngMenu.open = false;
+          exportPngSummary.focus();
+        }
         if (event.key === 'Escape' && workspaceMenu.open) {
           workspaceMenu.open = false;
           workspaceMenu.querySelector('summary').focus();
         }
       });
+      exportPngSummary.addEventListener('click', event => { if (exportPngBtn.disabled) event.preventDefault(); });
+      exportPngMenu.addEventListener('toggle', () => { if (exportPngMenu.open) workspaceMenu.open = false; });
+      workspaceMenu.addEventListener('toggle', () => { if (workspaceMenu.open) exportPngMenu.open = false; });
       for (const id of ['cheatSheetBtn','llmPromptBtn']) document.getElementById(id).addEventListener('click', () => { workspaceMenu.open = false; });
 
       const HISTORY_BYTES = 2 * 1024 * 1024;
@@ -16953,7 +17500,7 @@ self.onmessage = ({data}) => {
         if (useSupersampling) {
           exportGifBtn.textContent = `Rendering ${exportScale}x…`;
           updateExportLoading(`Rendering high-resolution GIF (${exportScale}×)`, 'Rendering every animation frame. Large scenes may take a while.');
-          exportInterpreter = renderPixelDslAtExportScale(sourceSnapshot, exportScale, { materializeAnimationPreview: false });
+          exportInterpreter = renderPixelDslAtExportScale(sourceSnapshot, exportScale, { materializeAnimationPreview: false, selectedAnimationName: interpreter.selectedAnimationName });
           frames = exportInterpreter.animationFrames || [];
           if (!frames.length) throw new Error('High-resolution GIF render did not produce animation frames.');
           encoderScale = 1;
@@ -16996,6 +17543,16 @@ self.onmessage = ({data}) => {
         exportGifBtn.textContent = originalLabel;
         if (codeEditor.value !== lastRenderedPixelDslSource && livePreviewEnabled && !isMobileViewport()) requestLiveRender();
       }
+    });
+
+
+    pngExportTargetSelect.addEventListener('change', updatePngExportUi);
+    pngExportAnimationSelect.addEventListener('change', updatePngExportUi);
+    animationSequenceSelect.addEventListener('change', () => {
+      const next = animationSequenceSelect.value || '__main__';
+      if (next === selectedAnimationName) return;
+      selectedAnimationName = next;
+      renderScene(true);
     });
 
     animationPlayBtn.addEventListener('click', () => {
@@ -17053,6 +17610,7 @@ self.onmessage = ({data}) => {
       // EXPORT ENGINES
       exportPngBtn.addEventListener('click', async () => {
         if (exportPngBtn.disabled || previewJob || exportBusy) return;
+        if (pngExportTargetSelect.value !== 'visible_frame') { await exportAnimationAssets(); return; }
         exportBusy = true; syncPreviewExports();
         const exportName = currentFileName;
         pauseAnimationPlayback();
@@ -17070,7 +17628,7 @@ self.onmessage = ({data}) => {
             await waitForExportOverlayPaint();
           }
           const exportInterpreter = supersample
-            ? renderPixelDslAtExportScale(exportSource, selectedScale, { materializeAnimationPreview: false })
+            ? renderPixelDslAtExportScale(exportSource, selectedScale, { materializeAnimationPreview: false, selectedAnimationName: interpreter.selectedAnimationName })
             : interpreter;
           const rasterScale = supersample ? 1 : selectedScale;
           const width = exportInterpreter.width;
@@ -17589,6 +18147,203 @@ self.onmessage = ({data}) => {
         return (crc ^ 0xffffffff) >>> 0;
       }
 
+
+      function chooseSpriteSheetLayout(frameCount, preferredColumns = 'auto') {
+        const count = Math.max(1, Number(frameCount) || 1);
+        let columns = preferredColumns === 'auto' ? 0 : Math.max(1, Math.round(Number(preferredColumns) || 1));
+        if (!columns) columns = Math.ceil(Math.sqrt(count));
+        columns = Math.max(1, Math.min(columns, count));
+        const rows = Math.max(1, Math.ceil(count / columns));
+        return { columns, rows };
+      }
+
+      function makeFrameCanvas(sourceInterpreter, scale) {
+        const canvas = document.createElement('canvas');
+        canvas.width = sourceInterpreter.width; canvas.height = sourceInterpreter.height;
+        const context = canvas.getContext('2d', {willReadFrequently:true});
+        const output = scale === 1 ? canvas : document.createElement('canvas');
+        output.width = canvas.width * scale; output.height = canvas.height * scale;
+        const outputContext = output.getContext('2d');
+        if (!context || !outputContext) throw new Error('PNG export requires Canvas 2D support.');
+        return {
+          output,
+          draw(frame) {
+            const grid = frame.grid;
+            try {
+              writePngRaster(context, sourceInterpreter, grid);
+              if (output !== canvas) {
+                outputContext.clearRect(0, 0, output.width, output.height);
+                outputContext.imageSmoothingEnabled = false;
+                outputContext.drawImage(canvas, 0, 0, output.width, output.height);
+              }
+            } finally {
+              if (grid !== sourceInterpreter.grid) sourceInterpreter.releaseAnimationFrameGrid(frame, grid);
+            }
+          },
+          release() { canvas.width = canvas.height = 0; output.width = output.height = 0; }
+        };
+      }
+
+      function planSpriteSheet(count, width, height, columns) {
+        const layout = chooseSpriteSheetLayout(count, columns);
+        const w = width * layout.columns, h = height * layout.rows;
+        if (w > 32767 || h > 32767 || w*h > 32000000) throw new Error('Sprite sheet exceeds the 32-megapixel PNG limit. Reduce scale or change columns.');
+        return {...layout, width:w, height:h};
+      }
+
+      async function exportAnimationAssets() {
+        const target = pngExportTargetSelect.value;
+        const scale = Number(exportScaleSelect.value) || 1;
+        const columns = pngSheetColumnsSelect.value;
+        const manifest = pngExportManifestToggle.checked;
+        const source = lastRenderedPixelDslSource;
+        const name = normalizeExportAnimationName(pngExportAnimationSelect.value);
+        const choices = target === 'all_animations_zip' ? availableAnimationChoices.slice() : availableAnimationChoices.filter(item => item.name === name);
+        const zipMode = target !== 'sprite_sheet';
+        const w = interpreter.width * scale, h = interpreter.height * scale;
+        const aa = interpreter.antialiasEnabled && scale > 1;
+        exportBusy = true; syncPreviewExports(); pauseAnimationPlayback();
+        showExportLoading(zipMode ? 'Preparing ZIP export' : 'Preparing sprite sheet', 'Checking output dimensions…');
+        try {
+          if (!choices.length || !source) throw new Error('No animation is available for export.');
+          let totalPixels = 0;
+          for (const choice of choices) {
+            const count = choice.frameCount;
+            if (!count) throw new Error('Animation has no frames.');
+            const plan = planSpriteSheet(count,w,h,columns);
+            if (aa && w*h*count > 16000000) throw new Error('High-resolution animation exceeds the safe in-memory frame limit. Reduce scale.');
+            totalPixels += plan.width * plan.height + (zipMode ? w*h*count : 0);
+          }
+          if (totalPixels > 32000000) throw new Error('Combined export exceeds the 32-megapixel output budget. Reduce scale or export one animation at a time.');
+          await waitForExportOverlayPaint();
+          const entries = [];
+          let zipBytes = 0;
+          async function addEntry(name, data) {
+            const bytes = data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : encodeUtf8(data);
+            zipBytes += bytes.length;
+            if (zipBytes > 128*1024*1024) throw new Error('ZIP exceeds the 128 MiB archive budget. Reduce scale or export fewer animations.');
+            if (entries.length >= 10000) throw new Error('ZIP exceeds the 10,000-file safety limit.');
+            entries.push({name,data:bytes});
+          }
+          const usedFolders = new Set();
+          const baseName = imageExportBaseName(currentFileName, 'script');
+          const stamp = new Date().toISOString().replace(/[-:TZ.]/g,'');
+          for (const choice of choices) {
+            let folder = sanitizeFileStem(choice.label), suffix = 2;
+            const stem = folder;
+            while (usedFolders.has(folder.toLowerCase())) folder = `${stem}_${suffix++}`;
+            usedFolders.add(folder.toLowerCase());
+            updateExportLoading('Rendering animation', choice.label);
+            const current = interpreter.selectedAnimationName === choice.name;
+            const renderer = current && !aa ? interpreter : renderPixelDslAtExportScale(source, aa ? scale : 1, {materializeAnimationPreview:false, selectedAnimationName:choice.name});
+            if (renderer.selectedAnimationName !== choice.name) throw new Error('Selected animation is unavailable.');
+            const frames = renderer.animationFrames;
+            if (frames.length !== choice.frameCount) throw new Error('Animation frame count changed.');
+            const plan = planSpriteSheet(frames.length,w,h,columns);
+            const frameCanvas = makeFrameCanvas(renderer, aa ? 1 : scale);
+            const sheet = document.createElement('canvas');
+            try {
+              sheet.width = plan.width; sheet.height = plan.height;
+              const ctx = sheet.getContext('2d');
+              if (!ctx) throw new Error('Sprite sheet requires Canvas 2D support.');
+              ctx.imageSmoothingEnabled = false;
+              for (let i=0;i<frames.length;i++) {
+                updateExportLoading('Exporting animation', `${choice.label} · ${i+1}/${frames.length}`);
+                frameCanvas.draw(frames[i]);
+                ctx.drawImage(frameCanvas.output, (i%plan.columns)*w, Math.floor(i/plan.columns)*h);
+                if (zipMode) await addEntry(`${folder}/frames/${String(i+1).padStart(4,'0')}.png`, await canvasToPngBlob(frameCanvas.output));
+                if (i%4===3) await new Promise(resolve=>setTimeout(resolve,0));
+              }
+              const blob = await canvasToPngBlob(sheet);
+              if (!zipMode) {
+                const url = await embedPixelDslInPng(blob,source);
+                triggerDownload(url,`${baseName}_${folder}_${stamp}.png`,1000);
+              } else {
+                await addEntry(`${folder}/${folder}_sheet.png`,blob);
+                if (manifest) await addEntry(`${folder}/manifest.json`, JSON.stringify(makeAnimationManifest(choice.label, frames,w,h,{selectedScale:scale,columns:plan.columns,rows:plan.rows, sheet:`${folder}_sheet.png`,selectedAnimationName:choice.name}),null,2));
+              }
+            } finally { frameCanvas.release(); sheet.width = sheet.height = 0; }
+          }
+          if (zipMode) {
+            if (manifest) await addEntry('project_source.pxd',source);
+            triggerDownload(await createStoredZip(entries),`${baseName}_${stamp}.zip`);
+          }
+        } catch (error) { showDiagnostic(`PNG/ZIP export failed: ${error?.message || String(error)}`); }
+        finally {
+          hideExportLoading(); exportBusy = false; syncPreviewExports(); updatePngExportUi();
+          if (codeEditor.value !== lastRenderedPixelDslSource && livePreviewEnabled && !isMobileViewport()) requestLiveRender();
+        }
+      }
+
+      function normalizeExportAnimationName(value) {
+        return value && value !== '__current__' ? value : (interpreter.selectedAnimationName || '__main__');
+      }
+
+      function sanitizeFileStem(value, fallback = 'animation') {
+        const cleaned = String(value ?? '').trim().replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^[._]+|[._]+$/g, '').slice(0,80); 
+        return /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(cleaned) ? `_${cleaned}` : cleaned || fallback;
+      }
+
+      function makeAnimationManifest(label, frames, width, height, extra = {}) {
+        return {
+          name: label,
+          frameWidth: width,
+          frameHeight: height,
+          frameCount: frames.length,
+          frames: frames.map((frame, index) => ({ index, duration: Math.round(frame.duration || 0), file: `frames/${String(index + 1).padStart(4, '0')}.png`, x:(index%(extra.columns||1))*width, y:Math.floor(index/(extra.columns||1))*height, w:width, h:height })),
+          ...extra
+        };
+      }
+
+      const ZIP_CRC_TABLE = (() => {
+        const table = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          table[i] = c >>> 0;
+        }
+        return table;
+      })();
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) crc = ZIP_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+      function encodeUtf8(text) { return new TextEncoder().encode(String(text)); }
+      function writeU16(view, offset, value) { view.setUint16(offset, value, true); }
+      function writeU32(view, offset, value) { view.setUint32(offset, value >>> 0, true); }
+      async function createStoredZip(entries) {
+        if (entries.length > 10000) throw new Error('ZIP exceeds the 10,000-file safety limit.');
+        const parts = [], central = [];
+        let offset = 0, centralSize = 0;
+        for (const entry of entries) {
+          const name = encodeUtf8(entry.name);
+          const data = entry.data instanceof Uint8Array ? entry.data : encodeUtf8(entry.data ?? '');
+          const crc = crc32(data);
+          const local = new Uint8Array(30 + name.length), lv = new DataView(local.buffer);
+          writeU32(lv,0,0x04034b50); writeU16(lv,4,20); writeU16(lv,6,0x800); writeU16(lv,12,33);
+          writeU32(lv,14,crc); writeU32(lv,18,data.length); writeU32(lv,22,data.length); writeU16(lv,26,name.length);
+          local.set(name,30);
+          const directory = new Uint8Array(46 + name.length), dv = new DataView(directory.buffer);
+          writeU32(dv,0,0x02014b50); writeU16(dv,4,20); writeU16(dv,6,20); writeU16(dv,8,0x800); writeU16(dv,14,33);
+          writeU32(dv,16,crc); writeU32(dv,20,data.length); writeU32(dv,24,data.length); writeU16(dv,28,name.length); writeU32(dv,42,offset);
+          directory.set(name,46);
+          parts.push(local,data); central.push(directory);
+          offset += local.length + data.length; centralSize += directory.length;
+        }
+        const end = new Uint8Array(22), ev = new DataView(end.buffer);
+        writeU32(ev,0,0x06054b50); writeU16(ev,8,entries.length); writeU16(ev,10,entries.length); writeU32(ev,12,centralSize); writeU32(ev,16,offset);
+        return new Blob([...parts,...central,end],{type:'application/zip'});
+      }
+
+      function triggerDownload(blobOrUrl, downloadName, revokeDelay = 30000) {
+        const link = document.createElement('a');
+        const url = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+        link.download = downloadName;
+        link.href = url;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), revokeDelay);
+      }
       function readU32BE(bytes, offset) {
         return (((bytes[offset] << 24) >>> 0) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
       }
@@ -17887,6 +18642,21 @@ self.onmessage = ({data}) => {
 
       llmPromptBtn.addEventListener('click', () => llmPromptModal.classList.remove('hidden'));
       closeLlmModalBtn.addEventListener('click', () => llmPromptModal.classList.add('hidden'));
+      for (const modal of [cheatSheetModal, llmPromptModal]) {
+        modal.addEventListener('click', event => {
+          if (event.target === modal) modal.classList.add('hidden');
+        });
+      }
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.isComposing) return;
+        for (const modal of [cheatSheetModal, llmPromptModal]) {
+          if (!modal.classList.contains('hidden')) {
+            modal.classList.add('hidden');
+            workspaceMenu.querySelector('summary').focus({preventScroll:true});
+            event.preventDefault();
+          }
+        }
+      });
 
       inspectColorEl.addEventListener('click', async () => {
         const hexText = inspectColorEl.innerText.trim();
@@ -18093,7 +18863,7 @@ Close preserves your session and history. End discards them and closes.`;
         info.textContent = `${width} × ${height} · ${r.antialiasEnabled ? 'AA on' : 'AA off'}` + (factor < 1 ? ` · sampled ${w} × ${h}` : '');
       }
       function reset() {
-        session = new PixelDSLSession();
+        session = new PixelDSLSession({safetyProfile:document.getElementById('safetyProfileSelect').value});
         history = []; cursor = 0; draft = ''; input.value = '';
         clearLog(); append('New independent session. Type :help for commands.', 'info'); preview();
       }
