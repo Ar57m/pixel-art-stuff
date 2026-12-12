@@ -1772,7 +1772,7 @@ obj badge(c) {
     c, c, c
   ]
 }</code>
-</div><article class="cheat-card"><h3>Antialiasing and sampling</h3><p><code>tileable(true)</code> wraps drawing across both canvas edges. It is independent of AA, sampling and animation. An untransformed anonymous <code>draw scene() at local</code> can wrap scene layers in draw order before flattening, so a full-tile background cannot cover the wrapped foreground. Ordinary placed objects, handles and local flood fills retain local raster semantics; for a scene that needs these, draw its background and edge-crossing motifs separately on the canvas. The Tiles checkbox shows a 3×3 repeat preview sharing zoom and pan with the normal view with grid lines and repeated pixel inspection markers, without changing exports or normal viewport geometry.</p><p><code>antialias(true)</code> enables global 4×4 subpixel coverage for <code>rect</code>, <code>bar</code>, <code>box</code>, lines and quadratic curves, circles, ellipses, triangles, and polygons. Fractional geometry coordinates are retained while it is enabled. Declare it once at the top level; <code>antialias(false)</code> or omitting the setting keeps the legacy crisp rasterizers (the default). Pixel uses the same fractional 1×1 coverage as rect when AA is enabled. Sprites, gradients, and dithered rectangles retain fractional cell boundaries in AA mode; dither patterns remain in logical pixels with partial last cells. Brush strokes retain fractional center coordinates at every AA scale. Fill and text retain their existing coordinate snapping; use <code>text_mode(...)</code> for text and <code>sample(...)</code> for transformed rasters.</p><p><strong>AA seams:</strong> adjacent opaque shapes can show thin background-colored seams because edge coverage is blended separately for each primitive. With AA enabled, triangle/poly and their outline variants use the same logical cell boundaries as rect: vertices at (x,y) lie on the top-left boundary of that cell, and outlines are centered on those vertices. Integer horizontal and vertical shared edges align exactly; diagonal or fractional edges may still show seams. Pixel, rect, sprite, gradrect and ditherrect start at cell boundaries; line, curves, brush strokes, circle and ellipse use cell centers, half a logical pixel down and right of a boundary. To center a line on a polygon edge, subtract (0.5,0.5) from both vertices. Bar retains its inclusive bottom row. Box retains its inward border. AA-off retains its legacy pixel-center rasterization. For solid composite shapes, draw an opaque backing or let the rear face overlap the front face by about 1–2 logical pixels, then draw the front face on top. Keep intentional gaps; avoid overlapping translucent shapes just to hide seams, as this changes opacity. For example:</p><code>obj building(w, h, side) {
+</div><article class="cheat-card"><h3>Antialiasing and sampling</h3><p><code>tileable(true)</code> wraps drawing across both canvas edges. It is independent of AA, sampling and animation. An untransformed anonymous <code>draw scene() at local</code> can wrap scene layers in draw order before flattening, so a full-tile background cannot cover the wrapped foreground. Ordinary placed objects, handles and local flood fills retain local raster semantics; for a scene that needs these, draw its background and edge-crossing motifs separately on the canvas. The Tiles checkbox shows a 3×3 repeat preview sharing zoom and pan with the normal view with grid lines and repeated pixel inspection markers, without changing exports or normal viewport geometry.</p><p><code>antialias(true)</code> enables global 4×4 subpixel coverage for <code>rect</code>, <code>bar</code>, <code>box</code>, lines and quadratic curves, circles, ellipses, triangles, and polygons. Fractional geometry coordinates are retained while it is enabled. Declare it once at the top level; <code>antialias(false)</code> or omitting the setting keeps the legacy crisp rasterizers (the default). Pixel uses the same fractional 1×1 coverage as rect when AA is enabled. Sprites, gradients, and dithered rectangles retain fractional cell boundaries in AA mode; dither patterns remain in logical pixels with partial last cells. Brush strokes retain fractional center coordinates at every AA scale. Fill and text retain their existing coordinate snapping; use <code>text_mode(...)</code> for text and <code>sample(...)</code> for transformed rasters. For AA-off animation, compute one rounded displacement (for example <code>bob = round(sin(phase)*2)</code>) and reuse it across related rigid features. Fractional movement remains valid; independently quantized primitives may jitter. Bitmap text can still snap with AA enabled.</p><p><strong>AA seams:</strong> adjacent opaque shapes can show thin background-colored seams because edge coverage is blended separately for each primitive. With AA enabled, triangle/poly and their outline variants use the same logical cell boundaries as rect: vertices at (x,y) lie on the top-left boundary of that cell, and outlines are centered on those vertices. Integer horizontal and vertical shared edges align exactly; diagonal or fractional edges may still show seams. Pixel, rect, sprite, gradrect and ditherrect start at cell boundaries; line, curves, brush strokes, circle and ellipse use cell centers, half a logical pixel down and right of a boundary. To center a line on a polygon edge, subtract (0.5,0.5) from both vertices. Bar retains its inclusive bottom row. Box retains its inward border. AA-off retains its legacy pixel-center rasterization. For solid composite shapes, draw an opaque backing or let the rear face overlap the front face by about 1–2 logical pixels, then draw the front face on top. Keep intentional gaps; avoid overlapping translucent shapes just to hide seams, as this changes opacity. For example:</p><code>obj building(w, h, side) {
   poly(w - 1, 0, w + side, 4, w + side, h, w - 1, h, #41465e)
   rect(0, 0, w, h, #69677d)
 }</code><p>Declare one top-level global raster sampler with <code>sample(PIXEL)</code> or <code>sample(SMOOTH)</code>; the default is <code>PIXEL</code> (nearest-neighbor).</p><p>A transform may override it at the end with <code>sample(PIXEL)</code>/<code>sample(SMOOTH)</code> or <code>sampling PIXEL</code>/<code>sampling SMOOTH</code>, for example <code>draw bird at (80, 40) with trans rot 27 sample(SMOOTH)</code>. The local mode overrides the global mode. <code>SMOOTH</code> uses 4×4 coverage sampling with premultiplied-alpha filtering.</p></article></div></section>
@@ -1854,7 +1854,12 @@ stroke((0,10),(24,16),brush(NOISE,#fff,5,0.8,0.4,42))</code>
 rect(x, y, 5, 8, window)</code>
 </div></div></section>
 <section class="reference-section" id="ref-objects"><h2><span>04</span> Objects, anchors &amp; instances<a aria-label="Back to reference contents" class="reference-top" href="#ref-contents">Contents ↑</a></h2><div class="cheat-grid"><div class="cheat-card">
-<h3>Reusable objects (obj)</h3>
+<h3>Reusable objects (obj)</h3><p>Objects read current top-level ordinary values, but assignments, compound assignments and array mutations affect local copies. Parameters shadow globals. Use <code>global.name</code> to bypass a local shadow; explicit global access is read-only. Nested objects do not inherit parent locals. Brushes and transform values are also readable globals; pass handles explicitly. Instances capture global values at creation for later rebuilds. Functions retain their existing caller-scope behavior.</p><code>size = 20
+obj demo() {
+  circle(0, 0, size, RED)
+  size = 8
+  circle(40, 0, global.size, RED)
+}</code>
 <p>An obj is reusable geometry in local coordinates. Parameters are passed by position and may have trailing expression defaults; omitted trailing values use their defaults from left to right. Defaults may refer to earlier parameters.</p><p>Parameters are untyped, so defaults can be numbers, booleans, colors, strings, points, function results, handles, or <code>none</code>. Explicit <code>none</code> is supplied as-is and does not activate a default. Required parameters cannot follow defaulted ones.</p><p>An obj can draw another non-recursive obj inside itself; nested pixels are composed at those local coordinates and contribute to its visible bounds. Object and function names must be unique.</p>
 <code>obj car(c = #ff0000, wheels = true) {
   rect(0, 0, 30, 11, c)
@@ -1943,7 +1948,7 @@ bbox(carDraw, #00ff80)</code>
 </div></div></section>
 <section class="reference-section" id="ref-transforms"><h2><span>05</span> Transforms &amp; compositing<a aria-label="Back to reference contents" class="reference-top" href="#ref-contents">Contents ↑</a></h2><div class="cheat-grid"><div class="cheat-card">
 <h3>Transforms</h3>
-<p>Transforms operate on the rendered object raster before placement. Components are <code>rot</code> (clockwise degrees), <code>scale</code> (one uniform or two independent non-zero factors), and <code>flip x</code>/<code>flip y</code>. <code>mv (dx,dy)</code> and alias <code>translate (dx,dy)</code> move the draw/instance reference by a relative offset; <code>at (x,y)</code> sets its exact position and takes precedence over relative movement when both appear in one transform.</p><p><code>pivot (x,y)</code> sets the pivot for following geometric transforms. <code>skew (xAngle,yAngle)</code> shears the raster with degree angles whose absolute values must be below 89.</p><p><code>perspective (tl) (tr) (br) (bl)</code> maps the raster's four corners to destination points ordered clockwise from top-left; those points are local to the raster's top-left corner. The target quadrilateral must be non-degenerate and cannot cross the projective horizon.</p><p>These are raster transforms, not analytic edits to every primitive. Optional transform components accept <code>none</code> where defined; <code>with none</code> is an identity transform. A function may return a transform value, e.g. <code>fn flipIf(b) =&gt; trans flip (b ? x : none)</code>.</p>
+<p>Transforms operate on the rendered object raster before placement. Components are <code>rot</code> (clockwise degrees), <code>scale</code> (one uniform or two independent non-zero factors), and <code>flip x</code>/<code>flip y</code>. <code>mv (dx,dy)</code> and alias <code>translate (dx,dy)</code> move the draw/instance reference by a relative offset; <code>at (x,y)</code> sets its exact position and takes precedence over relative movement when both appear in one transform.</p><p><code>pivot (x,y)</code> selects an authored object-local point for following geometric transforms, including negative or outside-bounds coordinates. <code>pivot self.origin()</code> means <code>pivot (0,0)</code>; <code>pivot self.left()</code>, <code>self.center()</code>, <code>self.br()</code> and the other normal anchors refer to the original alignment frame (including <code>frame()</code>), with optional logical offsets such as <code>self.left(2,0)</code>. With an explicit pivot, placement/anchor offsets align the untransformed object first, then geometry transforms around the selected point. Without a pivot, existing transformed-bounds alignment is unchanged. <code>at</code> and <code>mv</code> move the entire pose without changing its alignment. For example, <code>draw arm() at local with trans at (80,60) pivot self.origin() rot 30</code> keeps the authored origin at (80,60). Instances retain the selected local pivot for subsequent composed transforms; replacement poses (<code>with trans ...</code>) select a new pivot or reset to normal alignment, and <code>with none</code> resets geometry. Self anchors are resolved when the pose is applied; a later geometry edit does not recompute a saved pivot. <code>skew (xAngle,yAngle)</code> shears the raster with degree angles whose absolute values must be below 89.</p><p><code>perspective (tl) (tr) (br) (bl)</code> maps the raster's four corners to destination points ordered clockwise from top-left; those points are local to the raster's top-left corner. The target quadrilateral must be non-degenerate and cannot cross the projective horizon. When an explicit pivot precedes perspective, the resulting quadrilateral is translated to keep the pivot stationary; points at infinity are rejected.</p><p><code>draw arm() at (80,60) anchor pivot with trans pivot (4,2) rot 45</code> aligns the selected transformed pivot directly to (80,60). This is available for ordinary unassigned object draws only and requires an explicit pivot; do not combine with <code>at local</code>, saved draws or instances. Named and function-returned transforms support <code>with global.pose</code>; named declarations remain deferred recipes evaluated in the use scope. Local transform values shadow named declarations.</p><p>These are raster transforms, not analytic edits to every primitive. Optional transform components accept <code>none</code> where defined; <code>with none</code> is an identity transform. A function may return a transform value, e.g. <code>fn flipIf(b) =&gt; trans flip (b ? x : none)</code>.</p>
 <code>sample(SMOOTH)
 pose = trans rot 25 scale 1.2
 fn flipIf(enabled) =&gt; trans flip (enabled ? x : none)
@@ -2013,6 +2018,7 @@ CANVAS AND COLORS
 Start with grid(width, height), then declare the palette, then set the background: grid(...), colors { ... }, bg(color). In a multiline colors block, write one `NAME #hex` (or `NAME = #hex`) entry per line. In a compact one-line colors block, use semicolon-separated assignments such as `colors { RED = #f00; BLUE = #00f }`; do not put several bare `NAME #hex` entries on one line. A single named color may also be declared with `RED = #f00` or `color(RED, #f00)`. Do not call bg() with a named color before that color has been declared. Every named color must be declared before its first use anywhere, including bg(), primitives, object arguments, and sprite cells. Color names are case-sensitive and are never created automatically. Never invent a color name or assume a letter such as C, W, G, R, or B has a built-in meaning: each must be explicitly defined first. Ordinary variables must also be assigned before they are read; never use a variable or color name speculatively and declare it later. Do not rely on forward references for values. Coordinates start at the top-left; +y points down. Pixels outside the canvas are clipped by default. Declare tileable(true) once at top level to wrap drawing and flood-fill adjacency on both axes; object-local bounds and anchors remain unchanged. tileable(false) is the default. Untransformed anonymous draw scene() at local supports ordered periodic scene layers when its oversized bounds fit the bounded layer budget and it has no local fill. Named, transformed and ordinary placed objects keep their local raster semantics. To avoid oversized flattened background layers covering wrapped motifs in those cases, draw the background separately on the final canvas. This setting does not automatically make arbitrary mathematical patterns seamless. Supported color values: #RGB, #RGBA, #RRGGBB, #RRGGBBAA, rgb(), rgba(), transparent. In the default crisp mode, primitive coordinates, radii, widths, and heights are rounded to the nearest integer (half values round toward positive infinity). With `antialias(true)`, supported geometric primitives retain fractional coordinates. Sprite cells may use a declared palette name or another color expression valid in the current scope. Color names are case-sensitive. Avoid arithmetic inside color literals.
 
 OBJECTS AND FUNCTIONS
+GLOBAL VALUES AND SCOPE (Studio JS): Ordinary objects read current top-level value variables (numbers, booleans, strings/colors stored as values, none, points, brushes, transform values and homogeneous arrays of readable values). A nested object reads the same global scope, not its caller object's local variables. Parameters and local assignments shadow globals; compound assignments and array mutations inside an object affect only its local copy. Use `global.name` to explicitly read a top-level value even when a local or parameter shadows it. Example: `size = 20`; `obj demo() { circle(0,0,size,RED); size = 8; circle(40,0,global.size,RED) }`. Do not write `global.name = ...`, mutate `global.arr` directly, or use `global` as a handle name. To edit an explicit global array value, first copy it: `a = global.arr`. Global handles are not inherited; pass them explicitly where supported. Brushes are read-only configuration values: `soft = brush(AIRBRUSH, WHITE, 5, 0.6)`; inside an object, `stroke((10,10),soft)` and `stroke((10,10),global.soft)` are valid. To construct a brush array, assign each brush to a variable first, then use `[soft,hard]`. Palette names remain separately resolved. Ordinary draws read the current globals; `ins` captures ordinary global values at creation and uses them on rebuild, including nested geometry. Instance pose copies preserve that snapshot. Each animation tick begins with setup globals; PRESERVE retains instance state, not ordinary variable assignments from the previous tick. Named sequences are isolated. Existing function caller-scope and default-argument evaluation rules are unchanged; `global.name` also works in functions. Top-level loop-local bindings are not globals. This extension is not yet supported by native C++.
 Define drawable geometry with obj name(params) { statements }. Primitive coordinates are local to the object. To draw another object inside an object, use `draw other(args...) at (localX,localY)`; its pixels become part of the parent at those local coordinates, contribute to its bounds, and transform with it. Never call an object as a bare expression (`other(...)` does not draw), and never write `draw rect(...)`: call primitives such as `rect(...)` directly. A new object draw always needs `at` placement. `at local` is a special local-coordinate mode, never a shorthand for `grid.center`: it maps the object's authored local origin `(0,0)` to the current drawing origin (the canvas origin at top level, or the parent object's local origin inside an `obj`). Do not align the object's bounds or shift its authored primitive coordinates; bounds may size the temporary raster, but raster bookkeeping must preserve the authored origin. Primitive coordinate conventions remain unchanged, including negative coordinates. A trailing `with trans ...` is allowed and transforms the rendered raster normally. Do not combine `at local` with `anchor name`, an object source modifier such as `.left`, a canvas/handle anchor, or ordinary coordinate placement. Use `at (x,y)` or an explicit point/handle target when you need bounds-based positioning. For a zero-parameter object, both `draw tree at (x,y)` and `draw tree() at (x,y)` are valid and equivalent. If an object has parameters, pass them in parentheses: `draw tree(size, color) at (x,y)`. Parentheses after an object name contain its parameters, NEVER its placement coordinates; `draw tree(40,180)` is not a placement. To create the same object without drawing it, assign an instance: `treeRef = instance tree(args...) at (x,y)`; `ins` is an exact alias for `instance`. Instances are drawable handles, not drawing commands. Replay one with `draw treeRef` or `draw treeRef with trans flip x`; replaying does not change the saved instance. A new `draw treeRef at (x,y)` uses the default center anchor unless an explicit anchor is supplied. Numeric primitive properties are always in logical DSL units, and replacement primitive arguments are resolved at assignment time. Inside an `obj`, `frame(handle)` optionally selects a previously created primitive, draw, or instance handle as that containing object's alignment frame. Put it after the handle has been created. It changes the containing object's default center/top/bottom/left/right anchors, but does not crop, move, or hide geometry; everything still renders and still contributes to visible raster bounds. A selected nested handle's own alignment frame is inherited. Without `frame(...)`, the existing full-visible-bounds anchor behavior is unchanged. `draw` without `at` is only for an existing instance or a saved object draw result, never for an object name. A saved draw result is written `treeRef = draw tree(args...) at (x,y)`. Do not define the same obj or fn name twice: duplicate definitions are errors. Definitions may appear in any order relative to other definitions; they do not draw anything. Only drawing commands determine visual layer, in source order. Compact form is `obj name(params) => statement; statement;`. Parameters may have trailing defaults, for example `obj car(c = #ff0000, wheels = true) { ... }`; omitted trailing arguments use their default expression, evaluated left-to-right, and defaults may refer to earlier parameters. Required parameters cannot follow defaulted parameters. The same rules apply to `fn` parameters. Parameters are untyped: defaults use ordinary value expressions such as numbers, booleans, color values/names, quoted strings, points `(x,y)`, `none`, function results, and previously created handles when the body expects them. An explicit `none` is a supplied no-value argument, not an omitted argument, so it does not activate that parameter's default. `none` is falsey and can be used as the no-op branch of an expression such as `flip (flipX ? x : none)`. Axis names `x` and `y` are ordinary identifiers in expressions; a parameter with the same name shadows that axis token, so use coordinate names such as `px`/`py` or quote the axis as `"x"`/`"y"` in a conditional. Define value functions with `fn name(params) { assignments; final_expression }` or `fn name(params) => expression`. The last expression is returned; `return expression` is also accepted. Functions may use `if`/`else if`/`else` to choose a value; every branch must produce a value or assign the same result variable, which can then be the final expression. Functions compute values; use obj for drawable geometry. Assignments need no let: `x = expression`. Arithmetic compound assignments (`+=`, `-=`, `*=`, `/=`, `%=`) update existing variables, indexed array elements or writable instance properties. A compound assignment updates the nearest existing binding in drawing loops; in a fn it writes locally. Use `break` and `continue` inside drawing `for`/`while` loops to exit or skip the innermost loop. Value functions do not support loops. A value-producing conditional may use implicit branch expressions with an else branch, or omit else when a later final expression supplies the fallback for unmatched conditions: `fn color(n) { if n >= 10 { IN } else if n >= 9 { C1 } C9 }` returns IN at n >= 10, C1 at n >= 9, and C9 otherwise. For assignment branches, initialize a shared result variable before the conditional when it needs a default, assign it in branches, then use it as the final expression. Keep explicit-return and implicit-value styles separate within a conditional chain. Every obj or fn name must have exactly one definition.
 
 EDITABLE INSTANCE PARTS
@@ -2082,7 +2088,12 @@ Primitive calls can also be assigned to variables and return drawing handles: `c
 
 `place(point,handle[,anchor])` or `place(x,y,handle[,anchor])` creates a virtual handle without drawing pixels. It keeps the source handle's bounds, anchor behavior, and drawable raster when present, but repositions it so the chosen anchor (default `center`) is at `(x,y)`: `p = place(10,0,h)`. You can then use `p.x`, `p.y`, `p.top()`, `p.bottom()`, and component access such as `p.c.x` as coordinate values; if h is drawable, `draw p` draws that same raster at the new position. `place` repositions an existing handle; it does not create an object instance. A virtual handle can be created from a primitive handle, an instance, or an assigned draw handle, and can be used inside objects too.
 
-Reusable transforms: `pose = trans rot 25 scale 1.2 flip x`; use it with `draw tent at (64,99) with pose`, or write an inline `with trans ...`. Components are `rot` (clockwise degrees), `scale` (one factor for uniform scaling or two independent non-zero factors), and `flip x`/`flip y`; scale and flip act in source axes before rotation. An omitted second scale factor follows the first, while an explicit `none` factor is 1 for that axis. `none` means no optional transform component (`rot none` = 0, `scale none` = 1, `flip none` = no flip); `with none` is identity. Functions may return transforms, e.g. `fn flipIf(b) => trans flip (b ? x : none)`. Declare one top-level global sampler with `sample(PIXEL)` or `sample(SMOOTH)` (default `PIXEL`). Add a local transform override at the end of the transform: `draw tent at (64,99) with trans rot 25 sample(SMOOTH)` or `... sampling PIXEL`. Local sampling overrides the global setting; for a chained instance, the latest explicit local mode is retained by following transforms without a sampler. `PIXEL` is nearest-neighbor; `SMOOTH` uses 4×4 coverage samples with premultiplied-alpha accumulation. Instance assignments keep position and geometric pose separate: `at (x,y)` sets absolute position only and `mv (dx,dy)` moves relatively; both preserve the saved pose. `trans ...` composes with that pose, so two `trans rot 90` assignments produce 180°. `with trans ...` replaces the pose, while `with none` resets it to identity. Put position first in combined assignments: `ball = ball at (160,170) trans rot 90` or `ball = ball at (160,170) with trans rot 180`. `draw ball with trans ...` is temporary and does not modify the saved instance. Chained geometry transforms are resampled once from the original raster. `place()` preserves instance state. Transforms are raster-space and do not transform vector paths analytically. The `with transformName` (or inline `with trans ...`) clause and `anchor name` clause may appear in either order. Keep helper semantics distinct: `stamp(x,y,obj(args...))` draws the object centered at the point; `rotate(x,y,angle,obj(args...))` rotates its raster clockwise and stamps it centered there. `mirror_h`/`mirror_v`, `symmetry_x`/`symmetry_y` and aliases are drawing helpers too. `multiply(x,y,obj(args...))` stamps with per-channel RGB multiply and source-over alpha. These helpers take an `obj` name or call, not a primitive.
+Reusable transforms: `pose = trans rot 25 scale 1.2 flip x`; use it with `draw tent at (64,99) with pose`, or write an inline `with trans ...`. Components are `rot` (clockwise degrees), `scale` (one factor for uniform scaling or two independent non-zero factors), and `flip x`/`flip y`; scale and flip act in source axes before rotation. An omitted second scale factor follows the first, while an explicit `none` factor is 1 for that axis. `none` means no optional transform component (`rot none` = 0, `scale none` = 1, `flip none` = no flip); `with none` is identity. Functions may return transforms, e.g. `fn flipIf(b) => trans flip (b ? x : none)`. Named declarations `pose = trans rot angle` remain deferred recipes; operands are evaluated in the use scope, not when declared. Both `with pose` and `with global.pose` work. A function-returned transform stored as `pose = flipIf(true)` is a resolved value; objects inherit it, local bindings shadow it, and `global.pose` bypasses shadows. `alias = global.pose` also copies a named recipe or resolved value. Existing instance replacement accepts `h = h with global.pose` and `h = h at (x,y) with global.pose`. Do not assign to `global.pose`. Declare one top-level global sampler with `sample(PIXEL)` or `sample(SMOOTH)` (default `PIXEL`). Add a local transform override at the end of the transform: `draw tent at (64,99) with trans rot 25 sample(SMOOTH)` or `... sampling PIXEL`. Local sampling overrides the global setting; for a chained instance, the latest explicit local mode is retained by following transforms without a sampler. `PIXEL` is nearest-neighbor; `SMOOTH` uses 4×4 coverage samples with premultiplied-alpha accumulation. Instance assignments keep position and geometric pose separate: `at (x,y)` sets absolute position only and `mv (dx,dy)` moves relatively; both preserve the saved pose. `trans ...` composes with that pose, so two `trans rot 90` assignments produce 180°. `with trans ...` replaces the pose, while `with none` resets it to identity. Put position first in combined assignments: `ball = ball at (160,170) trans rot 90` or `ball = ball at (160,170) with trans rot 180`. `draw ball with trans ...` is temporary and does not modify the saved instance. Chained geometry transforms are resampled once from the original raster. `place()` preserves instance state. Transforms are raster-space and do not transform vector paths analytically. The `with transformName` (or inline `with trans ...`) clause and `anchor name` clause may appear in either order. Keep helper semantics distinct: `stamp(x,y,obj(args...))` draws the object centered at the point; `rotate(x,y,angle,obj(args...))` rotates its raster clockwise and stamps it centered there. `mirror_h`/`mirror_v`, `symmetry_x`/`symmetry_y` and aliases are drawing helpers too. `multiply(x,y,obj(args...))` stamps with per-channel RGB multiply and source-over alpha. These helpers take an `obj` name or call, not a primitive.
+
+EXPLICIT PIVOTS AND STABLE ARTICULATION
+`pivot (x,y)` selects an authored object-local point in logical pixels, not a raster index or canvas position. Negative and outside-bounds pivots are valid. `pivot self.origin()` means `(0,0)`; `pivot self.left()`, `self.center()`, `self.br()` and all normal anchor names/aliases refer to the original alignment frame, including `frame(handle)`. Bare forms such as `self.left` and optional offsets such as `self.left(2,0)` are accepted. `self` is available only as a pivot operand; do not use an instance's world-space anchor as its local pivot. Point variables and point-valued functions can supply local pivots.
+Without a pivot, keep normal transformed-bounds placement. With an explicit pivot followed by geometry, align the original object first and transform around that pivot. The target `at (x,y)` is not automatically the pivot position. Match the source anchor to the pivot, or use local placement for an authored joint. `draw arm() at local with trans at (80,60) pivot self.origin() rot 45` pins the authored origin at (80,60). `draw arm() at (80,60) anchor left with trans pivot self.left() rot 45` pins the original left anchor there. For an ordinary unassigned object draw only, `draw arm() at (80,60) anchor pivot with trans pivot (4,2) rot 45` directly aligns the transformed selected pivot to (80,60), even for outside-bounds pivots. `anchor pivot` requires an explicit pivot operand (numeric point, point expression or self anchor). With several pivot components, alignment uses the final transformed position of the last selected authored point. It works with `mv` and transform `at` as usual. Do not combine it with `at local`, `ins`, assigned draw results or saved handle draws. Never invent `anchor origin` or `anchor local`. `mv (dx,dy)` (alias `translate`) shifts the whole pose; transform `at (x,y)` sets its absolute reference and overrides relative motion within the same transform without changing alignment mode. A nested draw uses its parent's coordinate space. For deforming limbs, define the joint at a fixed local point and use local placement; bounds-based placement may still drift if the original bounds change.
+Geometric components after a pivot use that selected point. `skew (xAngle,yAngle)` uses degrees with absolute angles below 89. `perspective (tlX,tlY) (trX,trY) (brX,brY) (blX,blY)` maps raster corners in that order to raster-top-left-relative points; after an explicit pivot, the quad is shifted to preserve the pivot. Avoid degenerate quads and projective horizon crossings. Instances retain the selected local pivot when composing `a = a trans rot 30`; `a = a with trans ...` replaces pose and pivot, and `a = a with none` resets both. Self anchors resolve when a pose is applied and saved pivots do not move when geometry is edited. Prefer instances over previously transformed saved draw results when original geometry must be retained.
 
 MASKS
 A mask is a top-level declaration, not a drawing command; do not place mask() inside an obj body. ALWAYS write it as a function call with parentheses and exactly four comma-separated arguments: mask(resultName, sourceA, OP, sourceB). Never write a bare form such as `mask resultName, sourceA, OP, sourceB`. The first argument is the new mask name; sourceA and sourceB must be names of obj or mask shapes; OP must be MINUS, AND, PLUS, or OVER. Object and mask dependencies are registered before drawing, so a source may be defined later in the file; mask dependency cycles are errors. Example:
@@ -2110,6 +2121,10 @@ Dither patterns: CHECKER, BAYER2, BAYER4, BAYER8, CLUSTER, DIAGONAL, HORIZONTAL,
 
 ANIMATION (OPT-IN)
 Animation is supported when the user asks for a GIF, looping animation, or moving artwork. For a static image, do not add animation commands. Enable animation with `anim_mode(true)`. Set the global instance-state behavior with `anim_option(INDEPENDENT)` (default) or `anim_option(PRESERVE)`. Each `tick(duration)` creates one frame; duration is milliseconds. Ticks can use multiline blocks or compact inline blocks such as `tick(100) { draw scene(0) at local }`; separate multiple statements inside an inline block with semicolons. A tick may override the global mode: `tick(100, INDEPENDENT) { ... }` or `tick(100, PRESERVE) { ... }`. Put all object/function definitions and animation settings at top level. Drawing commands outside ticks form a shared static background visible behind every animation frame, regardless of where they appear in source order. Use `ins`/`instance` outside ticks for persistent objects, then move them inside ticks with reassignment such as `ball = ball at (40,100)` and draw them with `draw ball`. `ball = ball at (...)` sets position without changing pose; `ball = ball mv (...)` moves relatively; `ball = ball trans ...` composes pose; and `ball = ball with trans ...` replaces pose (`with none` resets it). In combined assignments, write position first, e.g. `ball = ball at (160,170) trans rot 90`. INDEPENDENT starts each tick from the initial persistent-instance state and discards its edits. PRESERVE starts from the last preserved state and carries edits into later preserved ticks. A tick-local INDEPENDENT override must not modify the preserved state. Local variables and local instances are recreated each tick; do not rely on their values in later ticks. Keep ticks top-level or directly inside top-level animation("name") blocks. Do not nest ticks in loops or conditionals. Each named sequence starts from shared setup independently. The PNG menu exports the visible frame, a sprite sheet, or ZIP frames. Do not put obj/fn definitions or animation settings inside a tick. Keep durations positive and reasonable, and avoid generating huge frame counts or oversized canvases. The standalone Studio bundles gifenc 1.0.3 and its multi-worker encoder; no extra files are needed. The GIF button exports at the selected Export Scale and embeds the original PixelDSL source. Use Open to recover source from a PixelDSL-exported GIF. GIF output supports binary transparency only: partially transparent pixels are thresholded at 50%, and opaque bg() is composited into the exported frames. GIF export is a Studio UI action, not a PixelDSL source command; do not invent an export DSL statement.
+
+NAMED SEQUENCES AND MOTION QUALITY
+Use top-level `animation("idle") { tick(100) { draw scene(0) at local } }` and `animation("walk") { ... }` for separate named sequences in one project. Names must be unique after trimming, nonempty, at most 80 characters, without control characters, and not `__main__` or `__current__`. Put ticks directly in these blocks; keep definitions and global settings at top level. Legacy top-level ticks remain the Timeline. Each sequence starts independently from shared setup. Sprite sheets and ZIPs are UI exports, not DSL commands.
+For crisp AA-off animation, compute a shared integer displacement once per rigid group, e.g. `bob = round(sin(phase) * 2)`, then reuse it for the eyes, highlights and other attached features. Do not independently round each related coordinate or repeatedly snap already transformed points. For intentionally deforming parts use shared joint positions and explicit pivots. Fractional coordinates are valid, but differing primitive quantization can cause one-pixel jitter. With AA enabled, retain fractional movement when smooth motion is desired. BITMAP text and fill can still snap even with AA enabled; consider SMOOTH text or a common snapped offset for a label and its backing. `sample(SMOOTH)` controls raster transforms, not primitive AA or text mode. Avoid compounding absolute frame angles with `trans rot`: use `with trans ...` for an absolute pose, or compose only the per-frame angle increment.
 
 ARTWORK RULES
 Compose back-to-front: background, distant shapes, midground, foreground, details, highlights. Use a limited coherent palette, clear silhouettes, meaningful large shapes, and reusable objects. Prefer shapes and loops over many individual pixels. Keep the sky open unless the scene calls for clouds or structures. Do not place filler rectangles or cover finished foreground with later background bands. Use triangles for roofs, mountains, fins, shards, and other pointed silhouettes. Use deterministic randomness. Keep repeated structures aligned to intentional baselines. Remove debug bbox calls from final art.
@@ -9201,6 +9216,8 @@ animation("hurt") {
         this.errors = [];
         this.renderingMacros = [];
         this.renderingMacroScopes = [];
+        this.globalScope = Object.create(null);
+        this.globalSnapshots = new WeakMap();
         this.activeInstanceData = null;
         this.activePartPath = '';
         this.activeScene = null;
@@ -9464,6 +9481,56 @@ animation("hurt") {
         return { pixels, width, height, originX, originY };
         }
 
+        globalValueAllowed(value) {
+            return value === null || ['number','boolean','string'].includes(typeof value) ||
+                value?.__pixelDslPoint === true || value?.__pixelDslBrush === true ||
+                !!value?.__pixelDslResolvedTransform || !!value?.__pixelDslDeferredTransform || (Array.isArray(value) && value.every(item => this.globalValueAllowed(item)));
+        }
+
+        sameGlobalValue(a,b) {
+            if (a === b) return true;
+            if (a?.__pixelDslPoint && b?.__pixelDslPoint) return a.x === b.x && a.y === b.y;
+            if ((a?.__pixelDslBrush && b?.__pixelDslBrush) || (a?.__pixelDslResolvedTransform && b?.__pixelDslResolvedTransform) || (a?.__pixelDslDeferredTransform && b?.__pixelDslDeferredTransform))
+                return JSON.stringify(a) === JSON.stringify(b);
+            return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v,i)=>this.sameGlobalValue(v,b[i]));
+        }
+
+        captureGlobalValues() {
+            const root = this.globalScope;
+            const previous = this.globalSnapshots.get(root);
+            const values = Object.create(null);
+            let changed = false;
+            for (const [name,value] of Object.entries(root)) {
+                if (/^__pixelDsl/.test(name) || !this.globalValueAllowed(value)) continue;
+                if (previous && Object.prototype.hasOwnProperty.call(previous,name) && this.sameGlobalValue(previous[name],value)) values[name] = previous[name];
+                else { values[name] = this.cloneModernValue(value); changed = true; }
+            }
+            if (previous && !changed && Object.keys(previous).length === Object.keys(values).length) return previous;
+            this.globalSnapshots.set(root,values);
+            return values;
+        }
+
+        createObjectScope() {
+            const scope = Object.create(null);
+            for (const [name,value] of Object.entries(this.globalScope)) {
+                if (/^__pixelDsl/.test(name) || !this.globalValueAllowed(value)) continue;
+                const bind = v => Object.defineProperty(scope,name,{value:v,writable:true,enumerable:true,configurable:true});
+                Object.defineProperty(scope,name,{enumerable:true,configurable:true,get:()=>{const v=this.cloneModernValue(value);bind(v);return v;},set:bind});
+            }
+            return scope;
+        }
+
+        readGlobalValue(name) {
+            const values = this.globalScope;
+            if (values && Object.prototype.hasOwnProperty.call(values,name) && !/^__pixelDsl/.test(name)) {
+                if (!this.globalValueAllowed(values[name])) throw Object.assign(new Error(`Global '${name}' is not a readable value; pass handles explicitly.`),{pixelDslGlobalError:true});
+                return this.cloneModernValue(values[name]);
+            }
+            const declaration=this.programContext.modernTransforms?.[name];
+            if (declaration) return this.cloneModernValue({__pixelDslDeferredTransform:declaration});
+            throw Object.assign(new Error(`Undefined global variable '${name}'. Declare it before reading it.`),{pixelDslGlobalError:true});
+        }
+
         getObjectRaster(name, args = [], scope = {}, periodicLocal = false) {
         if (this.programContext.objects[name]) {
             const object = this.programContext.objects[name];
@@ -9514,7 +9581,15 @@ animation("hurt") {
         }
 
         cloneModernValue(value, depth = 0) {
-            if (value?.__pixelDslPoint === true) return { ...value };
+            if (value?.__pixelDslPoint === true || value?.__pixelDslBrush === true) return { ...value };
+            if (value?.__pixelDslDeferredTransform) {
+                const t=value.__pixelDslDeferredTransform;
+                return {__pixelDslDeferredTransform:{...t,components:t.components.map(c=>({...c,values:c.values.slice()}))}};
+            }
+            if (value?.__pixelDslResolvedTransform) {
+                const t=value.__pixelDslResolvedTransform;
+                return {__pixelDslResolvedTransform:{...t,components:t.components.map(c=>({...c,values:c.values.map(v=>v&&typeof v==='object'?{...v}:v)})),absoluteAt:t.absoluteAt?{...t.absoluteAt}:null}};
+            }
             if (!Array.isArray(value)) return value;
             if (depth >= 32) throw new Error('Array nesting exceeds 32 levels.');
             return value.map(item => this.cloneModernValue(item, depth + 1));
@@ -9526,6 +9601,8 @@ animation("hurt") {
             if (typeof value === 'boolean') return 'boolean';
             if (typeof value === 'string') return PixelDSLInterpreter.HEX_VALUE_RE.test(value) || PixelDSLInterpreter.RGBA_PREFIX_RE.test(value) ? 'color' : 'string';
             if (value?.__pixelDslPoint) return 'point';
+            if (value?.__pixelDslBrush) return 'brush';
+            if (value?.__pixelDslResolvedTransform || value?.__pixelDslDeferredTransform) return 'transform';
             if (value?.__pixelDslHandle) return 'handle';
             if (value === null || value === undefined) return 'none';
             return typeof value;
@@ -9759,15 +9836,28 @@ animation("hurt") {
             if(samplingTail) {
                 sampling=String(samplingTail[1]||samplingTail[2]).toUpperCase();
                 source=source.slice(0,samplingTail.index).trim();
-            } else if(/\b(?:sample|sampling)\b/i.test(source)) {
+            } else if(/(?:^|\s)(?:sample\s*\(|sampling\s+)/i.test(source)) {
                 throw new Error("Transform sampling must be 'sample(PIXEL)', 'sample(SMOOTH)', 'sampling PIXEL', or 'sampling SMOOTH'.");
             }
             // `trans` may separate position from geometry in an instance assignment:
             // `ball at (x,y) trans rot 90`. It is a composition delimiter, not a component.
-            source=source.replace(/\btrans\s+(?=(?:rot|scale|flip|mv|translate|skew|perspective|pivot|at)\s+)/ig,'').trim();
+            source=source.replace(/(^|\s)trans\s+(?=(?:rot|scale|flip|mv|translate|skew|perspective|pivot|at)\s+)/ig,'$1').trim();
             const marker=/\b(rot|scale|flip|mv|translate|skew|perspective|pivot|at)\s+/ig;
-            const found=[]; let match;
-            while((match=marker.exec(source))) found.push({name:match[1].toLowerCase(),start:match.index,valueStart:marker.lastIndex});
+            const found=[]; let match,cursor=0,depth=0,quote='',escaped=false;
+            while((match=marker.exec(source))) {
+                for(;cursor<match.index;cursor++) {
+                    const ch=source[cursor];
+                    if(quote) {
+                        if(escaped) escaped=false;
+                        else if(ch==='\\') escaped=true;
+                        else if(ch===quote) quote='';
+                    } else if(ch==='"' || ch==="'") quote=ch;
+                    else if(ch==='(' || ch==='[') depth++;
+                    else if(ch===')' || ch===']') depth--;
+                }
+                if(depth || quote || source[match.index-1]==='.' || found.at(-1)?.valueStart===match.index) continue;
+                found.push({name:match[1].toLowerCase(),start:match.index,valueStart:marker.lastIndex});
+            }
             const components=[];
             const parsePoints=(raw,count,name)=>{
                 const result=[]; let cursor=0;
@@ -9792,7 +9882,7 @@ animation("hurt") {
                 else if(item.name==='scale') {
                     values=this.splitTopLevel(value);
                     if(values.length===1) {
-                        const atom=String.raw`(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_$][A-Za-z0-9_$]*|\([^()]+\)|[A-Za-z_$][A-Za-z0-9_$]*\([^()]*\))`;
+                        const atom=String.raw`(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*|\([^()]+\)|[A-Za-z_$][A-Za-z0-9_$]*\([^()]*\))`;
                         const pair=values[0].match(new RegExp(`^\\s*(${atom})\\s+(${atom})\\s*$`,'i'));
                         if(pair) values=[pair[1],pair[2]];
                     }
@@ -9810,9 +9900,10 @@ animation("hurt") {
             const text=String(name).trim();
             if(/^trans\s+/i.test(text)) return this.parseModernTransform(text);
             const pose=this.programContext.modernTransforms?.[text];
-            if(pose) return pose;
+            if(pose) return {expression:text};
             const call=this.parseCall(text);
             if(call&&!call.rest&&this.programContext.modernFunctions[call.name]) return { expression: text };
+            if (/^global\.[A-Za-z_][A-Za-z0-9_]*$/.test(text) || PixelDSLInterpreter.IDENT_RE.test(text)) return {expression:text};
             throw new Error(`Unknown transform '${name}'. Define it with 'name = trans ...' or return one from a fn.`);
         }
 
@@ -9970,17 +10061,21 @@ animation("hurt") {
             if (!instanceData || !instanceData.dirty || this.activeInstanceData === instanceData) return;
             const oldData = this.activeInstanceData;
             const oldPath = this.activePartPath;
+            const oldGlobals = this.globalScope;
+            this.globalScope = instanceData.globalValues || oldGlobals;
             this.activeInstanceData = instanceData;
             this.activePartPath = '';
             try {
                 const raw = this.getObjectRaster(instanceData.objectName, instanceData.args);
                 if (!raw) throw new Error(`Cannot rebuild instance object '${instanceData.objectName}'.`);
                 let raster = this.getPlacementRaster(raw);
-                if (instanceData.applyTransform)
+                const trimmed=raster;
+                if(instanceData.pivotMatrix) raster=this.renderAuthoredPivot(trimmed,instanceData.pivotMatrix,instanceData.samplingOverride||this.backend.samplingMode);
+                else if (instanceData.applyTransform)
                     raster = this.transformForDrawMatrix(raster,instanceData.matrix || [1,0,0,0,1,0,0,0,1],
                         instanceData.samplingOverride || this.backend.samplingMode);
                 instanceData.scene = raw.scene || instanceData.scene;
-                instanceData.rawRaster = raw;
+                instanceData.rawRaster = instanceData.pivotMatrix?trimmed:raw;
                 instanceData.raster = raster;
                 const anchor = instanceData.anchor || 'center';
                 let left, top;
@@ -9991,6 +10086,11 @@ animation("hurt") {
                     const [ax, ay] = this.anchorPointForRaster(raster, anchor);
                     left = instanceData.originX + this.logicalCenterOffset() - ax - (instanceData.anchorDx || 0);
                     top = instanceData.originY + this.logicalCenterOffset() - ay - (instanceData.anchorDy || 0);
+                }
+                if(instanceData.pivotMatrix) {
+                    const [dx,dy]=this.transformedPlacementDelta(raster,anchor,instanceData.anchorDx,instanceData.anchorDy);
+                    left=instanceData.originX+dx+(instanceData.offsetX??0); top=instanceData.originY+dy+(instanceData.offsetY??0);
+                    instanceData.matrix=this.authoredToRasterMatrix(trimmed,instanceData.pivotMatrix);
                 }
                 const handle = instanceData.handle;
                 if (handle) {
@@ -10014,6 +10114,7 @@ animation("hurt") {
                 instanceData.dirty = false;
             } finally {
                 this.activeInstanceData = oldData;
+                this.globalScope = oldGlobals;
                 this.activePartPath = oldPath;
             }
         }
@@ -10127,7 +10228,7 @@ animation("hurt") {
 
         resolveModernMemberPath(expression, scope = {}) {
             const parts = String(expression ?? '').trim().split('.');
-            if (parts.length < 2 || parts.some(part => !PixelDSLInterpreter.IDENT_RE.test(part))) return undefined;
+            if (parts.length < 2 || parts[0] === 'global' || parts.some(part => !PixelDSLInterpreter.IDENT_RE.test(part))) return undefined;
             let current = scope?.[parts[0]] || this.instances?.[parts[0]];
             if (!current?.__pixelDslHandle || !current.part) return undefined;
             const instanceData = current.instanceData || null;
@@ -10398,11 +10499,18 @@ animation("hurt") {
             return PixelDSLExpressions.evaluateModern(this, expression, scope);
         }
 
+        isUnboundValueName(expression,scope,value) {
+            const name=String(expression).trim();
+            return PixelDSLInterpreter.IDENT_RE.test(name) && value===name && !(name in (scope||{})) && !this.instances?.[name];
+        }
+
         modernNumber(expression, scope = {}, fallback = NaN) {
             const value = typeof expression === 'number' ? expression : this.modernEval(expression, scope);
             if (typeof value === 'number' && Number.isFinite(value)) return value;
             if (typeof value === 'boolean') return value ? 1 : 0;
             if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value);
+            if (typeof expression === 'string' && this.isUnboundValueName(expression,scope,value))
+                throw new Error(`Undefined numeric variable '${expression.trim()}'. Declare it or pass it as a parameter.`);
             return fallback;
         }
 
@@ -10521,7 +10629,7 @@ animation("hurt") {
                 if (typeof value === 'number' && Number.isFinite(value)) return value;
                 if (typeof value === 'boolean') return value ? 1 : 0;
                 if (Array.isArray(value)) return this.cloneModernValue(value);
-                if (typeof value === 'string' || value?.__pixelDslHandle === true || value?.__pixelDslPoint === true || value?.__pixelDslBrush === true) return value;
+                if (typeof value === 'string' || value?.__pixelDslHandle === true || value?.__pixelDslPoint === true || value?.__pixelDslBrush === true || value?.__pixelDslResolvedTransform || value?.__pixelDslDeferredTransform) return value;
                 return arg;
                 });
             }
@@ -10538,7 +10646,7 @@ animation("hurt") {
                 if (typeof value === 'number' && Number.isFinite(value)) return value;
                 if (typeof value === 'boolean') return value ? 1 : 0;
                 if (Array.isArray(value)) return this.cloneModernValue(value);
-                if (typeof value === 'string' || value?.__pixelDslHandle === true || value?.__pixelDslPoint === true || value?.__pixelDslBrush === true) return value;
+                if (typeof value === 'string' || value?.__pixelDslHandle === true || value?.__pixelDslPoint === true || value?.__pixelDslBrush === true || value?.__pixelDslResolvedTransform || value?.__pixelDslDeferredTransform) return value;
                 return raw;
             };
             for (let i = 0; i < params.length; i++) {
@@ -10575,16 +10683,28 @@ animation("hurt") {
 
         modernLogicalTransformValues(transform, scope = {}) {
             let t=transform||{components:[],sampling:null};
+            if(t.position && t.pose) {
+                const position=this.modernLogicalTransformValues(t.position,scope), pose=this.modernLogicalTransformValues(t.pose,scope);
+                return {...pose,components:[...position.components,...pose.components],sampling:pose.sampling??position.sampling,
+                    moveX:position.moveX+pose.moveX,moveY:position.moveY+pose.moveY,absoluteAt:pose.absoluteAt??position.absoluteAt};
+            }
             if(t.expression) {
                 const value=this.modernEval(t.expression,scope);
                 if(value?.__pixelDslResolvedTransform) return value.__pixelDslResolvedTransform;
-                if(value===null || String(value).toLowerCase()==='none') t={components:[],sampling:null};
+                if(value?.__pixelDslDeferredTransform) t=value.__pixelDslDeferredTransform;
+                else if(this.isUnboundValueName(t.expression,scope,value) && this.programContext.modernTransforms?.[t.expression])
+                    t=this.programContext.modernTransforms[t.expression];
+                else if(value===null || String(value).toLowerCase()==='none') t={components:[],sampling:null};
                 else throw new Error(`Unknown transform '${t.expression}'. Define it with 'name = trans ...' or return one from a fn.`);
             }
             const components=[];
             const point=(expression,kind)=>{
-                const value=this.modernCoordinatePoint(expression,scope,this.instances,0,0,0,()=>{});
-                if(!value||!Number.isFinite(value.x)||!Number.isFinite(value.y)) throw new Error(`${kind} expects a finite point (x, y).`);
+                let scalar;
+                const value=this.modernCoordinatePoint(expression,scope,this.instances,0,0,0,v=>{scalar=v;});
+                if(!value||!Number.isFinite(value.x)||!Number.isFinite(value.y)) {
+                    if(this.isUnboundValueName(expression,scope,scalar)) throw new Error(`Undefined point variable '${String(expression).trim()}' in ${kind}. Declare it or pass it as a parameter.`);
+                    throw new Error(`${kind} expects a finite point (x, y); got '${expression}'.`);
+                }
                 return {x:value.x,y:value.y};
             };
             for(const component of (t.components||[])) {
@@ -10605,7 +10725,16 @@ animation("hurt") {
                     if(!['none','x','y'].includes(axis)) throw new Error(`flip expects x or y, got '${axis}'.`);
                     components.push({kind,values:[axis]});
                 } else if(['mv','translate','skew','pivot','at'].includes(kind)) {
-                    components.push({kind,values:[point(raw[0],kind)]});
+                    const own=kind==='pivot' && String(raw[0]).match(/^self\.([a-z_]+)(?:\s*\((.*)\))?$/i);
+                    if(own) {
+                        const side=own[1].toLowerCase();
+                        if(!['origin','center','c','top','t','bottom','b','left','l','right','r','tl','tr','bl','br','top_left','top_right','bottom_left','bottom_right'].includes(side)) throw new Error(`Unknown self pivot anchor '${side}'.`);
+                        const args=own[2]?.trim()?this.splitTopLevel(own[2]):[];
+                        if(args.length>2) throw new Error('Self pivot anchors accept at most two offsets.');
+                        const values=args.map(arg=>this.modernNumber(arg,scope));
+                        if(values.some(value=>!Number.isFinite(value))) throw new Error('Self pivot offsets must be finite.');
+                        components.push({kind,values:[{selfAnchor:side,x:values[0]??0,y:values[1]??0}]});
+                    } else components.push({kind,values:[point(raw[0],kind)]});
                 } else if(kind==='perspective') {
                     components.push({kind,values:raw.map(value=>point(value,kind))});
                 } else throw new Error(`Unknown transform component '${kind}'.`);
@@ -10624,7 +10753,7 @@ animation("hurt") {
             const logical = this.modernLogicalTransformValues(transform, scope);
             const components = logical.components.map(component => {
                 if (!['mv','translate','pivot','at','perspective'].includes(component.kind)) return component;
-                return { ...component, values: component.values.map(point => this.pointToRaster(point)) };
+                return { ...component, values: component.values.map(point => ({...point,...this.pointToRaster(point)})) };
             });
             return { ...logical, components, moveX: logical.moveX * this.backend.renderScale,
                 moveY: logical.moveY * this.backend.renderScale,
@@ -10724,6 +10853,114 @@ animation("hurt") {
             return result;
         }
 
+        hasExplicitPivot(pose) {
+            let pivot=false;
+            for(const component of pose?.components||[]) {
+                if(component.kind==='pivot') pivot=true;
+                else if(pivot && ['rot','scale','flip','skew','perspective'].includes(component.kind)) return true;
+            }
+            return false;
+        }
+
+        translationMatrix(x,y) { return [1,0,x,0,1,y,0,0,1]; }
+
+        rasterCenterInLocal(raw) {
+            return [(raw.originX??0)+(raw.width-1)/2,(raw.originY??0)+(raw.height-1)/2];
+        }
+
+        pivotPoint(raw,point) {
+            const c=(this.backend.renderScale-1)/2;
+            if(!point.selfAnchor || point.selfAnchor==='origin') return [point.x+c,point.y+c];
+            const [x,y]=this.anchorPointForRaster(raw,point.selfAnchor);
+            return [(raw.originX??0)+x+point.x,(raw.originY??0)+y+point.y];
+        }
+
+        authoredPivotMatrix(pose,raw,base=null,initialPivot=null) {
+            const identity=[1,0,0,0,1,0,0,0,1];
+            const [cx,cy]=this.rasterCenterInLocal(raw);
+            const mul=(a,b)=>this.multiplyTransformMatrices(a,b);
+            const T=(x,y)=>this.translationMatrix(x,y);
+            const prior=base||identity;
+            let result=identity,pivot=initialPivot?this.mapProjectivePoint(prior,...initialPivot):null;
+            for(const component of pose?.components||[]) {
+                const kind=component.kind;
+                if(['at','mv','translate'].includes(kind)) continue;
+                if(kind==='pivot') { pivot=this.mapProjectivePoint(prior,...this.pivotPoint(raw,component.values[0])); continue; }
+                const center=pivot||this.mapProjectivePoint(prior,cx,cy);
+                let step=this.modernTransformMatrix({components:[component]},raw.width,raw.height);
+                if(kind==='perspective' && pivot) {
+                    // Corner mapping remains in raster coordinates; translate its output
+                    // so the selected authored point is stationary.
+                    step=mul(T(cx,cy),mul(step,T(-cx,-cy)));
+                    const mapped=this.mapProjectivePoint(step,...center);
+                    step=mul(T(center[0]-mapped[0],center[1]-mapped[1]),step);
+                } else step=mul(T(...center),mul(step,T(-center[0],-center[1])));
+                result=mul(result,step);
+            }
+            const matrix=mul(result,prior);
+            this.invertTransformMatrix(matrix);
+            return matrix;
+        }
+
+        lastAuthoredPivot(pose,raw,fallback=null) {
+            const component=(pose?.components||[]).findLast(item=>item.kind==='pivot');
+            return component?this.pivotPoint(raw,component.values[0]):fallback;
+        }
+
+        authoredToRasterMatrix(raw,matrix) {
+            const [cx,cy]=this.rasterCenterInLocal(raw);
+            return this.multiplyTransformMatrices(this.translationMatrix(-cx,-cy),this.multiplyTransformMatrices(matrix,this.translationMatrix(cx,cy)));
+        }
+
+        pivotPlacementDelta(raw,anchor,dx=0,dy=0) {
+            if(anchor==='local') return [raw.originX??0,raw.originY??0];
+            const [x,y]=this.anchorPointForRaster(raw,anchor), c=this.logicalCenterOffset();
+            return [c-x-dx,c-y-dy];
+        }
+
+        // Placement uses the pre-transform reference only on the explicit pivot path.
+        transformedPlacementDelta(raster,anchor,dx=0,dy=0) {
+            if(!raster.pivotSource) return this.pivotPlacementDelta(raster,anchor,dx,dy);
+            const [x,y]=this.pivotPlacementDelta(raster.pivotSource,anchor,dx,dy);
+            return [x+raster.pivotOffsetX,y+raster.pivotOffsetY];
+        }
+
+        legacyToAuthoredMatrix(raw,raster,matrix,anchor,dx=0,dy=0) {
+            const [cx,cy]=this.rasterCenterInLocal(raw);
+            const [a,b]=this.pivotPlacementDelta(raw,anchor,dx,dy);
+            const [u,v]=this.pivotPlacementDelta(raster,anchor,dx,dy);
+            const affine=Math.abs(matrix[6])<1e-12&&Math.abs(matrix[7])<1e-12&&Math.abs(matrix[8]-1)<1e-12;
+            const m=matrix.slice();
+            if(affine) {m[2]=0;m[5]=0;}
+            const minX=raster.minX===undefined||raster.pixels===raw.pixels?-(raw.width/2):raster.minX;
+            const minY=raster.minY===undefined||raster.pixels===raw.pixels?-(raw.height/2):raster.minY;
+            return this.multiplyTransformMatrices(this.translationMatrix((raw.originX??0)+u-a-minX-.5,(raw.originY??0)+v-b-minY-.5),
+                this.multiplyTransformMatrices(m,this.translationMatrix(-cx,-cy)));
+        }
+
+        renderAuthoredPivot(raw,matrix,sampling) {
+            const m=this.authoredToRasterMatrix(raw,matrix);
+            const cx=(raw.width-1)/2,cy=(raw.height-1)/2;
+            const corners=[[-.5-cx,-.5-cy],[raw.width-.5-cx,-.5-cy],[raw.width-.5-cx,raw.height-.5-cy],[-.5-cx,raw.height-.5-cy]];
+            const denominators=corners.map(([x,y])=>m[6]*x+m[7]*y+m[8]);
+            if(denominators.some(d=>!Number.isFinite(d)||Math.abs(d)<1e-10||d*denominators[0]<=0)) throw new Error('Pivot transform crosses the projective horizon.');
+            const mapped=corners.map(([x,y])=>this.mapProjectivePoint(m,x,y));
+            const ox=cx+Math.min(...mapped.map(p=>p[0]))+.5,oy=cy+Math.min(...mapped.map(p=>p[1]))+.5;
+            if(Math.max(Math.abs(ox),Math.abs(oy))>this.backend.maxCoordinateMagnitude) throw new Error('Pivot transform exceeds the supported coordinate range.');
+            const transformed=this.transformForDrawMatrix(raw,m,sampling);
+            const {width,height,originX,originY,anchorFrame}=raw;
+            let transformedFrame=transformed.anchorFrame;
+            if(anchorFrame) {
+                const {x,y,width:w,height:h}=anchorFrame;
+                const points=[[x,y],[x+w-1,y],[x+w-1,y+h-1],[x,y+h-1]].map(([px,py])=>this.mapProjectivePoint(m,px-cx,py-cy));
+                const minX=Math.min(...mapped.map(p=>p[0])),minY=Math.min(...mapped.map(p=>p[1]));
+                const xs=points.map(p=>p[0]-minX-.5),ys=points.map(p=>p[1]-minY-.5);
+                transformedFrame={x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs)+1,height:Math.max(...ys)-Math.min(...ys)+1};
+            }
+            return {...transformed,anchorFrame:transformedFrame,pivotSource:{width,height,originX,originY,anchorFrame},pivotOffsetX:ox,pivotOffsetY:oy,
+                originX:(originX??0)+ox,originY:(originY??0)+oy};
+        }
+
         modernObjectForShape(shape, scope = {}) {
             const args = this.modernArgs(shape, scope);
             const macro = this.programContext.macros[shape.name];
@@ -10741,15 +10978,21 @@ animation("hurt") {
             const original=this.getObjectRaster(node.shape.name,boundArgs,scope,periodicLocal);
             if (!original) return { error: `Unknown object '${node.shape.name}'.` };
             const trimmed = this.getPlacementRaster(original);
-            let pose=null, transformed=trimmed;
+            let pose=null, transformed=trimmed, pivotMatrix=null;
             if (node.applyTransform) {
                 pose=this.modernTransformValues(node.transform,scope);
-                const matrix=this.modernTransformMatrix(pose,trimmed.width,trimmed.height);
-                transformed=this.transformForDrawMatrix(trimmed,matrix,pose.sampling||this.backend.samplingMode);
+                if(this.hasExplicitPivot(pose) || (node.anchor==='pivot' && pose.components.some(c=>c.kind==='pivot'))) {
+                    pivotMatrix=this.authoredPivotMatrix(pose,trimmed);
+                    transformed=this.renderAuthoredPivot(trimmed,pivotMatrix,pose.sampling||this.backend.samplingMode);
+                } else {
+                    const matrix=this.modernTransformMatrix(pose,trimmed.width,trimmed.height);
+                    transformed=this.transformForDrawMatrix(trimmed,matrix,pose.sampling||this.backend.samplingMode);
+                }
             }
             let left, top, referenceX, referenceY;
             const target = node.target;
             const sourceAnchor = node.anchorExplicit ? node.anchor : (node.shape.sourceAnchor || 'center');
+            if(sourceAnchor==='pivot' && !pivotMatrix) return {error:'anchor pivot requires an explicit pivot in the transform.'};
             const sourceDx = this.modernNumber(node.shape.sourceDx ?? '0', scope) * this.backend.renderScale;
             const sourceDy = this.modernNumber(node.shape.sourceDy ?? '0', scope) * this.backend.renderScale;
             if (![sourceDx, sourceDy].every(Number.isFinite)) return { error: 'Shape anchor offsets must resolve to finite numbers.' };
@@ -10796,6 +11039,20 @@ animation("hurt") {
                     left = x + this.logicalCenterOffset() - sourceDx - sx; top = y + this.logicalCenterOffset() - sourceDy - sy;
                 }
             }
+            if(pivotMatrix) {
+                if(sourceAnchor==='pivot') {
+                    const selected=this.lastAuthoredPivot(pose,trimmed);
+                    const mapped=this.mapProjectivePoint(pivotMatrix,...selected);
+                    const px=Math.abs(mapped[0]-selected[0])<1e-9?selected[0]:mapped[0];
+                    const py=Math.abs(mapped[1]-selected[1])<1e-9?selected[1]:mapped[1];
+                    const center=(this.backend.renderScale-1)/2;
+                    left=referenceX+(transformed.originX??0)-(px-center)-sourceDx;
+                    top=referenceY+(transformed.originY??0)-(py-center)-sourceDy;
+                } else {
+                    const [dx,dy]=this.transformedPlacementDelta(transformed,sourceAnchor,sourceDx,sourceDy);
+                    left=referenceX+dx; top=referenceY+dy;
+                }
+            }
             if (node.applyTransform) {
                 const shiftX=pose.absoluteAt ? pose.absoluteAt.x-referenceX : pose.moveX;
                 const shiftY=pose.absoluteAt ? pose.absoluteAt.y-referenceY : pose.moveY;
@@ -10804,24 +11061,34 @@ animation("hurt") {
             if (![left, top].every(Number.isFinite) || Math.abs(left) > this.backend.maxCoordinateMagnitude || Math.abs(top) > this.backend.maxCoordinateMagnitude) {
                 return { error: 'Drawing placement exceeds the supported coordinate range.' };
             }
-            return { original, transformed, left, top, width: transformed.width, height: transformed.height, referenceX, referenceY, boundArgs, pose, sourceDx, sourceDy };
+            return { original, transformed, left, top, width: transformed.width, height: transformed.height, referenceX, referenceY, boundArgs, pose, sourceDx, sourceDy, pivotMatrix, trimmed,
+                pivotData:pivotMatrix?{rawRaster:trimmed,matrix:pivotMatrix,point:this.lastAuthoredPivot(pose,trimmed),anchor:sourceAnchor,anchorDx:sourceDx,anchorDy:sourceDy,sampling:pose.sampling}:null };
         }
 
-        modernDrawHandlePlacement(node, scope = {}, handles = this.instances) {
+        modernDrawHandlePlacement(node, scope = {}, handles = this.instances, offsetX=0, offsetY=0) {
             const source = scope && node.source in scope ? scope[node.source] : handles?.[node.source];
             if (source?.instanceData) this.refreshModernInstance(source.instanceData);
             if (!source?.raster?.pixels || !Number.isFinite(source.width) || !Number.isFinite(source.height)) {
                 return { error: `draw ${node.source} needs an instance or a saved drawable object handle.` };
             }
-            let transformed=source.raster,pose=null;
+            let transformed=source.raster,pose=null,pivotData=source.pivotData||null;
             if(node.applyTransform) {
                 pose=this.modernTransformValues(node.transform,scope);
-                const baseRaster=source.instanceData?.rawRaster || source.raster;
+                const baseRaster=source.instanceData?.rawRaster || source.pivotData?.rawRaster || source.raster;
                 const baseMatrix=source.instanceData?.matrix || [1,0,0,0,1,0,0,0,1];
-                const step=this.modernTransformMatrix(pose,baseRaster.width,baseRaster.height);
-                const combined=this.multiplyTransformMatrices(step,baseMatrix);
-                transformed=this.transformForDrawMatrix(baseRaster,combined,
-                    pose.sampling||source.instanceData?.samplingOverride||this.backend.samplingMode);
+                const sampling=pose.sampling||source.instanceData?.samplingOverride||source.pivotData?.sampling||this.backend.samplingMode;
+                if(this.hasExplicitPivot(pose)||source.instanceData?.pivotMatrix||source.pivotData) {
+                    const raw=this.getPlacementRaster(baseRaster);
+                    const base=source.instanceData?.pivotMatrix||source.pivotData?.matrix||(source.instanceData?this.legacyToAuthoredMatrix(raw,source.raster,baseMatrix,source.instanceData.anchor,source.instanceData.anchorDx,source.instanceData.anchorDy):null);
+                    const inherited=source.instanceData?.pivotPoint||source.pivotData?.point;
+                    const matrix=this.authoredPivotMatrix(pose,raw,base,inherited);
+                    transformed=this.renderAuthoredPivot(raw,matrix,sampling);
+                    pivotData={rawRaster:raw,matrix,point:this.lastAuthoredPivot(pose,raw,inherited),sampling};
+                } else {
+                    const step=this.modernTransformMatrix(pose,baseRaster.width,baseRaster.height);
+                    const combined=this.multiplyTransformMatrices(step,baseMatrix);
+                    transformed=this.transformForDrawMatrix(baseRaster,combined,sampling);
+                }
             }
             const centerX=source.left+(source.width-1)/2;
             const centerY=source.top+(source.height-1)/2;
@@ -10837,19 +11104,21 @@ animation("hurt") {
                     if (!point?.__pixelDslPoint) return {error:`Unknown coordinate point '${target.name}'. Assign it from grid.anchor() or an object.anchor() first.`};
                     ({x:referenceX, y:referenceY} = this.pointToRaster(point));
                 } else if (target.kind==='pointExpr') {
-                    const point=this.modernRasterPoint(target.expression, scope, handles, 0, 0,0,()=>{});
+                    const point=this.modernRasterPoint(target.expression, scope, handles, transformed.pivotSource?offsetX:0, transformed.pivotSource?offsetY:0,0,()=>{});
                     if (!point) return {error:`Draw target '${target.expression}' must resolve to a coordinate point.`};
                     referenceX=point.x; referenceY=point.y;
                 } else if (target.kind==='grid') {
                     const [gridX,gridY]=this.anchorPoint(this.canvasWidth,this.canvasHeight,target.side);
                     referenceX=gridX+this.modernNumber(target.dx??'0',scope)*this.backend.renderScale-this.logicalCenterOffset();
                     referenceY=gridY+this.modernNumber(target.dy??'0',scope)*this.backend.renderScale-this.logicalCenterOffset();
+                    if(transformed.pivotSource){referenceX-=offsetX;referenceY-=offsetY;}
                 } else if (target.kind==='attach') {
                     const attached=handles?.[target.handle]||scope[target.handle];
                     if (!attached) return {error:`Unknown drawing handle '${target.handle}'. Draw it first and assign it to a variable.`};
                     const point=this.anchorPointForHandle(attached,target.side);
                     referenceX=attached.left+point[0]+this.modernNumber(target.dx??'0',scope)*this.backend.renderScale-this.logicalCenterOffset();
                     referenceY=attached.top+point[1]+this.modernNumber(target.dy??'0',scope)*this.backend.renderScale-this.logicalCenterOffset();
+                    if(transformed.pivotSource&&!attached.__pixelDslVirtualHandle){referenceX-=offsetX;referenceY-=offsetY;}
                 }
             }
             if(node.applyTransform) {
@@ -10863,12 +11132,12 @@ animation("hurt") {
                 const left=centerX-(transformed.width-1)/2;
                 const top=centerY-(transformed.height-1)/2;
                 return {source,transformed,left,top,width:transformed.width,height:transformed.height,
-                    referenceX:source.originX??centerX,referenceY:source.originY??centerY};
+                    referenceX:source.originX??centerX,referenceY:source.originY??centerY,pivotData:pivotData||(source.instanceData?.pivotMatrix?{rawRaster:source.instanceData.rawRaster,matrix:source.instanceData.pivotMatrix,point:source.instanceData.pivotPoint,anchor:source.instanceData.anchor,anchorDx:source.instanceData.anchorDx,anchorDy:source.instanceData.anchorDy,sampling:source.instanceData.samplingOverride}:null)};
             }
             const newAnchor = node.anchorExplicit || hasTarget;
-            const anchor = newAnchor ? (node.anchor || 'center') : (source.instanceData?.anchor || 'center');
-            const anchorDx = newAnchor ? 0 : (source.instanceData?.anchorDx || 0);
-            const anchorDy = newAnchor ? 0 : (source.instanceData?.anchorDy || 0);
+            const anchor = newAnchor ? (node.anchor || 'center') : (source.instanceData?.anchor || (transformed.pivotSource&&source.pivotData?.anchor) || 'center');
+            const anchorDx = newAnchor ? 0 : (source.instanceData?.anchorDx || (transformed.pivotSource&&source.pivotData?.anchorDx) || 0);
+            const anchorDy = newAnchor ? 0 : (source.instanceData?.anchorDy || (transformed.pivotSource&&source.pivotData?.anchorDy) || 0);
             let left,top;
             if(anchor==='local') {
                 left=referenceX+(transformed.originX??0);
@@ -10878,11 +11147,15 @@ animation("hurt") {
                 left=referenceX+this.logicalCenterOffset()-ax-anchorDx;
                 top=referenceY+this.logicalCenterOffset()-ay-anchorDy;
             }
+            if(transformed.pivotSource) {
+                const [dx,dy]=this.transformedPlacementDelta(transformed,anchor,anchorDx,anchorDy);
+                left=referenceX+dx+offsetX;top=referenceY+dy+offsetY;
+            }
             if (![left,top,referenceX,referenceY].every(Number.isFinite) ||
                 Math.max(Math.abs(left),Math.abs(top),Math.abs(referenceX),Math.abs(referenceY))>this.backend.maxCoordinateMagnitude)
                 return {error:'Drawing placement exceeds the supported coordinate range.'};
             return {source,transformed,left,top,width:transformed.width,height:transformed.height,
-                referenceX,referenceY};
+                referenceX,referenceY,pivotData:transformed.pivotSource?{...(pivotData||{rawRaster:source.instanceData?.rawRaster,matrix:source.instanceData?.pivotMatrix,point:source.instanceData?.pivotPoint,sampling:source.instanceData?.samplingOverride}),anchor,anchorDx,anchorDy}:null};
         }
 
         resolveSpriteGeometry(args, scope, handles = this.instances, offsetX = 0, offsetY = 0, override = null) {
@@ -11136,7 +11409,7 @@ animation("hurt") {
             }
             for (const key of Object.keys(value)) {
                 // Raster storage and parsed sprite maps are read-only during measurement.
-                copy[key] = key==='pixels' || key==='raster' || key==='rawRaster' || key==='map'
+                copy[key] = key==='pixels' || key==='raster' || key==='rawRaster' || key==='map' || key==='globalValues'
                     ? value[key] : this.cloneBoundsValue(value[key], seen);
             }
             return copy;
@@ -11185,7 +11458,7 @@ animation("hurt") {
         measureModernMacroBounds(macro, args = []) {
             let minX=0,minY=0,maxX=0,maxY=0;
             const include=(x1,y1,x2,y2)=>{ if (![x1,y1,x2,y2].every(Number.isFinite)) return; minX=Math.min(minX,x1,x2); minY=Math.min(minY,y1,y2); maxX=Math.max(maxX,x1,x2); maxY=Math.max(maxY,y1,y2); };
-            const rootScope = Object.create(null);
+            const rootScope = this.createObjectScope();
             macro.params.forEach((param,index)=>{ const value = args[index] === undefined ? '' : args[index]; rootScope[param]=value; rootScope[String(index+1)]=value; });
             const encode = value => {
                 if (value?.__pixelDslPoint) return `(${value.x}, ${value.y})`;
@@ -11275,7 +11548,7 @@ animation("hurt") {
                         if (node.type==='draw') include(placement.left,placement.top,placement.left+placement.width-1,placement.top+placement.height-1);
                         if (node.handle) {
                             const handle={__pixelDslHandle:true,left:placement.left,top:placement.top,width:placement.width,height:placement.height,
-                                originX:placement.referenceX,originY:placement.referenceY,raster:placement.transformed || {pixels:placement.pixels,width:placement.width,height:placement.height},
+                                originX:placement.referenceX,originY:placement.referenceY,raster:placement.transformed || {pixels:placement.pixels,width:placement.width,height:placement.height},pivotData:placement.pivotData,
                                 part:placement.part || this.makeModernObjectPart(node.shape.name,placement.original,placement)};
                             handles[node.handle]=handle; scope[node.handle]=handle;
                         }
@@ -11292,7 +11565,7 @@ animation("hurt") {
                         include(placement.left,placement.top,placement.left+placement.width-1,placement.top+placement.height-1);
                         if (node.handle) {
                             const handle={__pixelDslHandle:true,left:placement.left,top:placement.top,width:placement.width,height:placement.height,
-                                originX:placement.referenceX,originY:placement.referenceY,raster:placement.transformed};
+                                originX:placement.referenceX,originY:placement.referenceY,raster:placement.transformed,pivotData:placement.pivotData};
                             handles[node.handle]=handle; scope[node.handle]=handle;
                         }
                         return;
@@ -11366,7 +11639,7 @@ animation("hurt") {
                 originX:0,originY:0,placement:{x:0,y:0},hasPlacement:true};
             this.backend.width=bounds.width; this.backend.height=bounds.height; this.backend.grid=this.makeRaster(this.backend.width,this.backend.height); this.instances=Object.create(null);
             this.activeScene=scene;
-            const scope=Object.create(null);
+            const scope=this.createObjectScope();
             macro.params.forEach((param,index)=>{ const value = args[index] === undefined ? '' : args[index]; scope[param]=value; scope[String(index+1)]=value; });
             this.renderingMacroScopes.push(scope);
             if(periodic)this.periodicLocalPixels=previousPeriodicPixels+area;
@@ -11704,10 +11977,11 @@ animation("hurt") {
                 objectName:node.shape.name,raster:placement.transformed,part:scene};
             if (!this.activeInstanceData) {
                 const pose=placement.pose || this.modernTransformValues(node.transform,scope);
-                const instanceData={objectName:node.shape.name,args:placement.boundArgs,originX:placement.referenceX,originY:placement.referenceY,
+                const instanceData={objectName:node.shape.name,args:placement.boundArgs,globalValues:this.captureGlobalValues(),originX:placement.referenceX,originY:placement.referenceY,
                     anchor:sourceAnchor,anchorDx:placement.sourceDx,anchorDy:placement.sourceDy,
-                    transform:pose,matrix:node.applyTransform?this.modernTransformMatrix(pose,placement.original.width,placement.original.height):[1,0,0,0,1,0,0,0,1],samplingOverride:pose.sampling || null,
-                    applyTransform:!!node.applyTransform,overrides:Object.create(null),dirty:false,scene,rawRaster:placement.original,raster:placement.transformed,handle};
+                    transform:pose,pivotMatrix:placement.pivotMatrix,pivotPoint:placement.pivotMatrix?this.lastAuthoredPivot(pose,placement.trimmed):null,
+                    offsetX,offsetY,matrix:placement.pivotMatrix?this.authoredToRasterMatrix(placement.trimmed,placement.pivotMatrix):node.applyTransform?this.modernTransformMatrix(pose,placement.original.width,placement.original.height):[1,0,0,0,1,0,0,0,1],samplingOverride:pose.sampling || null,
+                    applyTransform:!!node.applyTransform,overrides:Object.create(null),dirty:false,scene,rawRaster:placement.pivotMatrix?placement.trimmed:placement.original,raster:placement.transformed,handle};
                 handle.instanceData=instanceData;
                 this.refreshModernInstance(instanceData);
             }
@@ -11734,14 +12008,23 @@ animation("hurt") {
             const previous=source.instanceData;
             const step=this.modernTransformValues(node.transform,scope);
             if(!previous.rawRaster?.pixels) throw new Error('Instance is missing its untransformed source raster.');
-            const stepMatrix=this.modernTransformMatrix(step,previous.rawRaster.width,previous.rawRaster.height);
-            const matrix=node.replacePose ? stepMatrix : this.multiplyTransformMatrices(stepMatrix,previous.matrix || [1,0,0,0,1,0,0,0,1]);
+            const pivotActive=this.hasExplicitPivot(step)||(!node.replacePose&&previous.pivotMatrix);
+            const raw= pivotActive?this.getPlacementRaster(previous.rawRaster):previous.rawRaster;
+            let pivotMatrix=null,matrix;
+            if(pivotActive) {
+                const base=node.replacePose?null:previous.pivotMatrix||this.legacyToAuthoredMatrix(raw,previous.raster,previous.matrix,previous.anchor,previous.anchorDx,previous.anchorDy);
+                pivotMatrix=this.authoredPivotMatrix(step,raw,base,node.replacePose?null:previous.pivotPoint);
+                matrix=this.authoredToRasterMatrix(raw,pivotMatrix);
+            } else {
+                const stepMatrix=this.modernTransformMatrix(step,raw.width,raw.height);
+                matrix=node.replacePose?stepMatrix:this.multiplyTransformMatrices(stepMatrix,previous.matrix||[1,0,0,0,1,0,0,0,1]);
+            }
             const originX=step.absoluteAt?step.absoluteAt.x:previous.originX+step.moveX;
             const originY=step.absoluteAt?step.absoluteAt.y:previous.originY+step.moveY;
-            const data={...previous,originX,originY,transform:step,matrix,samplingOverride:step.sampling||previous.samplingOverride||null,
+            const data={...previous,originX,originY,transform:step,matrix,pivotMatrix,pivotPoint:pivotMatrix?this.lastAuthoredPivot(step,raw,node.replacePose?null:previous.pivotPoint):null,rawRaster:raw,applyTransform:pivotActive||previous.applyTransform,samplingOverride:step.sampling||previous.samplingOverride||null,
                 overrides:Object.assign(Object.create(null),previous.overrides||{}),
                 scene:this.cloneModernPartTree(previous.scene),dirty:false,handle:null};
-            data.raster=this.transformForDrawMatrix(data.rawRaster,matrix,data.samplingOverride||this.backend.samplingMode);
+            data.raster=pivotMatrix?this.renderAuthoredPivot(raw,pivotMatrix,data.samplingOverride||this.backend.samplingMode):this.transformForDrawMatrix(data.rawRaster,matrix,data.samplingOverride||this.backend.samplingMode);
             const anchor=data.anchor||'center';
             let left,top;
             if(anchor==='local') {
@@ -11752,6 +12035,11 @@ animation("hurt") {
                 left=data.originX+this.logicalCenterOffset()-ax-(data.anchorDx||0);
                 top=data.originY+this.logicalCenterOffset()-ay-(data.anchorDy||0);
             }
+            if(pivotMatrix) {
+                const [dx,dy]=this.transformedPlacementDelta(data.raster,anchor,data.anchorDx,data.anchorDy);
+                left=data.originX+dx+(data.offsetX??0);top=data.originY+dy+(data.offsetY??0);
+            }
+            if(!pivotMatrix&&previous.pivotMatrix) {left+=data.offsetX??0;top+=data.offsetY??0;}
             const handle={...source,left,top,width:data.raster.width,height:data.raster.height,
                 originX:data.originX,originY:data.originY,raster:data.raster,part:data.scene,instanceData:data};
             data.handle=handle;
@@ -11793,7 +12081,7 @@ animation("hurt") {
             if(node.handle) {
                 const handle={__pixelDslHandle:true,left:offsetX+placement.left,top:offsetY+placement.top,width:placement.width,height:placement.height,
                     originX:placement.referenceX,originY:placement.referenceY,objectName:primitiveReplacement?undefined:node.shape.name,
-                    raster:primitiveReplacement?{pixels:primitiveReplacement.pixels,width:primitiveReplacement.width,height:primitiveReplacement.height}:placement.transformed};
+                    raster:primitiveReplacement?{pixels:primitiveReplacement.pixels,width:primitiveReplacement.width,height:primitiveReplacement.height}:placement.transformed,pivotData:placement.pivotData};
                 const scene=primitiveReplacement?primitiveReplacement.part:this.makeModernObjectPart(node.shape.name,placement.original,placement,offsetX,offsetY);
                 scene.instanceData=this.activeInstanceData||null;
                 handle.part=scene; handle.instanceData=this.activeInstanceData||null;
@@ -11807,12 +12095,12 @@ animation("hurt") {
         }
 
         executeModernHandleDraw(node, offsetX, offsetY, scope) {
-            const placement=this.modernDrawHandlePlacement(node,scope,this.instances);
+            const placement=this.modernDrawHandlePlacement(node,scope,this.instances,offsetX,offsetY);
             if(placement.error) throw new Error(placement.error);
             this.compositeRaster(placement.transformed.pixels,placement.left,placement.top,'over');
             if(node.handle) {
                 const handle={__pixelDslHandle:true,left:placement.left,top:placement.top,width:placement.width,height:placement.height,
-                    originX:placement.referenceX,originY:placement.referenceY,raster:placement.transformed};
+                    originX:placement.referenceX,originY:placement.referenceY,raster:placement.transformed,pivotData:placement.pivotData};
                 this.instances[node.handle]=handle;
                 scope[node.handle]=handle;
             }
@@ -11862,6 +12150,7 @@ animation("hurt") {
                         case 'colors': for(const entry of node.entries){this.currentDslLine=entry.lineNum;this.colors[entry.name]=this.canonicalColor(this.modernColor(entry.value,scope))||String(entry.value);this.backend.blendCache.clear();this.clearSourceOverCache();} break;
                         case 'color': if(!node.name||node.value===undefined) throw new Error('color(name, value) needs a name and a color.'); this.colors[node.name]=this.canonicalColor(this.modernColor(node.value,scope))||String(node.value);this.backend.blendCache.clear();this.clearSourceOverCache();break;
                         case 'memberAssign': {
+                            if (node.path.startsWith('global.')) throw new Error('global.* is read-only.');
                             this.assignModernInstanceMember(node, scope);
                             break;
                         }
@@ -12001,7 +12290,12 @@ animation("hurt") {
                     }
                 } catch(error) {
                     if(error && (error.dslLine || error.dslFatal)) throw error;
-                    if(measuring) { if(node.type!=='memberAssign') throw error; }
+                    if(measuring) {
+                        if(node.type!=='memberAssign') {
+                            if (/^(Undefined (?:numeric|point|global) variable|Global '.*' is not a readable value|anchor pivot requires)/.test(error?.message||'')) error.dslLine=node.lineNum||this.currentDslLine||1;
+                            throw error;
+                        }
+                    }
                     else this.recordDiagnostic(node.lineNum||this.currentDslLine||1,error?.message||String(error));
                 }
             }
@@ -12264,6 +12558,7 @@ animation("hurt") {
             const ticks = program.filter(node => node.type === 'tick');
             const setup = program.filter(node => !['tick','animMode','animOption'].includes(node.type));
             const setupScope = Object.create(null);
+            this.globalScope = setupScope;
             this.executeModernBlock(setup, 0, 0, setupScope, 0);
             if (this.errors.length) return;
 
@@ -12299,6 +12594,7 @@ animation("hurt") {
                 this.expressionFunctionCalls = 0;
                 this.loopIterations = 0;
                 const scope = this.cloneAnimationScope(setupScope, this.instances);
+                this.globalScope = scope;
 
                 let duration;
                 try {
@@ -12327,6 +12623,7 @@ animation("hurt") {
                 if (this.errors.length) break;
             }
 
+            this.globalScope = setupScope;
             this.animationFrames = frames;
             this.animationFrameCount = frames.length;
             this.instances = this.cloneAnimationInstances(preservedInstances);
@@ -12423,7 +12720,8 @@ animation("hurt") {
                 this.availableAnimations = [];
                 this.selectedAnimationName = null;
                 this.animationFrames = [];
-                this.executeModernBlock(program, 0, 0, Object.create(null), 0);
+                this.globalScope = Object.create(null);
+                this.executeModernBlock(program, 0, 0, this.globalScope, 0);
             }
         }
 
@@ -12902,7 +13200,11 @@ animation("hurt") {
                     }
                     case 'method': {
                         const target = child(ast.target), args = ast.args.map(child), property = ast.name, lower = property.toLowerCase();
+                        let base = ast.target;
+                        while (base.type === 'index' || base.type === 'property') base = base.target;
+                        const globalTarget = base.type === 'variable' && base.name === 'global';
                         return scope => {
+                            if (globalTarget && ['push','pop','insert','remove','clear','reverse','sort'].includes(lower)) throw new Error('global.* is read-only; copy the array first.');
                             const value = target(scope), values = new Array(args.length);
                             for (let i = 0; i < args.length; i++) values[i] = args[i](scope);
                             if (typeof value === 'string' && value.toLowerCase() === 'grid' && anchorNames.has(lower)) {
@@ -12924,6 +13226,7 @@ animation("hurt") {
                     }
                     case 'property': {
                         const target = child(ast.target), property = ast.name, lower = property.toLowerCase();
+                        if (ast.target.type === 'variable' && ast.target.name === 'global') return () => context.readGlobalValue(property);
                         return scope => {
                             const value = target(scope);
                             if (value?.__pixelDslPoint === true && (lower === 'x' || lower === 'y')) return value[lower];
@@ -13002,7 +13305,7 @@ animation("hurt") {
             try {
                 return context.evaluateCompiledDslExpression(compiled, scope);
             } catch (error) {
-                if (strict || error?.dslFatal || error?.pixelDslTupleMath || error?.pixelDslFunctionError) throw error;
+                if (strict || error?.dslFatal || error?.pixelDslTupleMath || error?.pixelDslFunctionError || error?.pixelDslGlobalError) throw error;
                 return NaN;
             }
         }
@@ -13836,7 +14139,7 @@ animation("hurt") {
                                     targetMatch = targetText.match(/^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)(?:\s*\((.*?)\))?$/);
                                     if (targetMatch && (!targetText.includes('(') || context.matchingParen(targetText,targetText.indexOf('(')) === targetText.length - 1)) {
                                         const side=targetMatch[2].toLowerCase();
-                                        if (!anchors.has(side) || side==='local') target={kind:'pointExpr',expression:targetText};
+                                        if (targetMatch[1]==='global' || !anchors.has(side) || side==='local') target={kind:'pointExpr',expression:targetText};
                                         const vals=(targetMatch[3]||'').trim()?context.splitTopLevel(targetMatch[3]):[];
                                         if (!target) target={kind:'attach',handle:targetMatch[1],side,dx:vals[0]||'0',dy:vals[1]||'0'};
                                     } else {
@@ -13861,7 +14164,8 @@ animation("hurt") {
                         break;
                     }
                     const anchors = new Set(['center','c','top','t','bottom','b','left','l','right','r','tl','tr','bl','br','top_left','top_right','bottom_left','bottom_right']);
-                    if (!anchors.has(anchor)) blockError(lineNum, `Unknown placement anchor '${anchor}'.`);
+                    if (!anchors.has(anchor) && anchor !== 'pivot') blockError(lineNum, `Unknown placement anchor '${anchor}'.`);
+                    if (anchor === 'pivot' && (isInstance || match[1])) blockError(lineNum, 'anchor pivot currently supports unassigned object draws only; use an explicit local pivot for saved handles or instances.');
                     let target;
                     if (targetText.toLowerCase() === 'local') {
                         if (anchorExplicit || shape.sourceAnchorExplicit)
@@ -13880,7 +14184,7 @@ animation("hurt") {
                             targetMatch = targetText.match(/^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)(?:\s*\((.*?)\))?$/);
                             if (targetMatch && (!targetText.includes('(') || context.matchingParen(targetText,targetText.indexOf('(')) === targetText.length - 1)) {
                                 const side = targetMatch[2].toLowerCase();
-                                if (!anchors.has(side) || side === 'local') target={kind:'pointExpr',expression:targetText};
+                                if (targetMatch[1]==='global' || !anchors.has(side) || side === 'local') target={kind:'pointExpr',expression:targetText};
                                 const vals = (targetMatch[3] || '').trim() ? context.splitTopLevel(targetMatch[3]) : [];
                                 if (!target) target = { kind: 'attach', handle: targetMatch[1], side, dx: vals[0] || '0', dy: vals[1] || '0' };
                             } else {
@@ -14009,13 +14313,13 @@ animation("hurt") {
                     if (withTail) {
                         const positionSpec = tail.slice(0, withTail.index).trim();
                         const poseSpec = withTail[1].trim();
-                        if (/^(?:trans\s+.+|none)$/i.test(poseSpec) || program.modernTransforms?.[poseSpec]) {
+                        if (/^(?:trans\s+.+|none|global\.[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*)$/i.test(poseSpec)) {
                             const position = positionSpec
                                 ? context.parseModernTransform(`trans ${positionSpec}`)
                                 : { components: [], sampling: null };
                             const pose = context.modernTransform(poseSpec);
                             return { type: 'instanceTransform', name, source,
-                                transform: { components: [...position.components, ...pose.components], sampling: pose.sampling ?? position.sampling ?? null },
+                                transform: {position,pose},
                                 replacePose: true, lineNum };
                         }
                     }
@@ -14752,6 +15056,7 @@ animation("hurt") {
         reset(options = {}) {
             this.scope = Object.create(null);
             this.ready = this.runtime.prepareRender(options);
+            this.runtime.globalScope = this.scope;
             return this.result();
         }
 
